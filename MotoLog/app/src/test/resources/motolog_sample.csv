@@ -1,0 +1,45 @@
+make;model;plate;year;initial_odometer;type;date;odometer;cost;note;source_kind;amount;unit_price;source_capacity;source_consumption;full;skipped_previous;category;name;insurer;policy_number;valid_until;annual;inspection_station;inspection_next;service_category;workshop;parts_cost;labor_cost;service_next;service_next_odometer;installment_no;installments_total;leasing_next;recurrence;other_next;reminders
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20427;150540;23708;Miasto;PETROL_95;38.3;619;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20441;151117;26313;Trasa krajowa;PETROL_95;42.1;625;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20458;151731;26797;Autostrada A4;PETROL_95;42.4;632;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20472;152302;26987;Miasto;PETROL_95;42.3;638;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20489;152910;27434;Trasa w górach;PETROL_95;42.6;644;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20503;153475;26496;Miasto;PETROL_95;40.7;651;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20517;154077;26871;Miasto;PETROL_95;40.9;657;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20531;154636;27780;Trasa krajowa;PETROL_95;41.9;663;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20548;155232;28256;Autostrada A4;PETROL_95;42.3;668;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20562;155785;27230;Miasto;PETROL_95;40.4;674;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20578;156375;28043;Trasa w górach;PETROL_95;41.3;679;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20592;156922;24507;Miasto;PETROL_95;39.4;622;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20609;157506;26741;Miasto;PETROL_95;43.2;619;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20623;158047;23313;Trasa krajowa;PETROL_95;37.3;625;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20639;158625;25912;Autostrada A4;PETROL_95;41;632;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20653;159240;29795;Miasto;PETROL_95;46.7;638;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20670;159812;26533;Trasa w górach;PETROL_95;41.2;644;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20684;160421;27733;Miasto;PETROL_95;42.6;651;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20701;160987;27134;Miasto;PETROL_95;41.3;657;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20715;161590;28376;Trasa krajowa;PETROL_95;42.8;663;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20731;162150;28056;Autostrada A4;PETROL_95;42;668;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20745;162747;27769;Miasto;PETROL_95;41.2;674;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20762;163301;27092;Trasa w górach;PETROL_95;39.9;679;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;REFUELING;20776;163892;25751;Miasto;PETROL_95;41.4;622;50;7;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20423;;124000;Leasing · rata 1/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;1;36;20454;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20454;;124000;Leasing · rata 2/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;2;36;20485;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20485;;124000;Leasing · rata 3/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;3;36;20513;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20513;;124000;Leasing · rata 4/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;4;36;20544;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20544;;124000;Leasing · rata 5/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;5;36;20574;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20574;;124000;Leasing · rata 6/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;6;36;20605;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20605;;124000;Leasing · rata 7/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;7;36;20635;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20635;;124000;Leasing · rata 8/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;8;36;20666;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20666;;124000;Leasing · rata 9/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;9;36;20697;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20697;;124000;Leasing · rata 10/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;10;36;20727;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20727;;124000;Leasing · rata 11/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;11;36;20758;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20758;;124000;Leasing · rata 12/36;;;;50;7;;;LEASING;Rata leasingowa;;;;;;;;;;;;;12;36;20788;MONTHLY;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20458;151731;168000;Polisa OC/AC na 2026;;;;50;7;;;INSURANCE;Polisa OC/AC;PZU;PZU/2026/00123;20822;false;;;;;;;;;;;;;;Polisa – 7 dni przed końcem~20815~09:00|Polisa – 1 dzień przed końcem~20821~09:00
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20593;156922;14900;Badanie techniczne;;;;50;7;;;INSPECTION;Badanie techniczne;;;;;OKRĘGOWA STACJA KONTROLI RZESZÓW;20957;;;;;;;;;;;;Przegląd – 7 dni przed terminem~20950~09:00
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20494;152910;48000;Przegląd okresowy;;;;50;7;;;SERVICE;Wymiana oleju i filtrów;;;;;;;OIL_FILTERS;Auto-Serwis Kowalski;22000;26000;20858;167910;;;;;;Serwis – 7 dni przed terminem~20851~09:00
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20648;158625;76000;Przegląd okresowy;;;;50;7;;;SERVICE;Klocki i tarcze przód;;;;;;;BRAKES;Serwis Hamulców Duda;42000;34000;21012;178625;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20732;162150;30000;Sezon zimowy;;;;50;7;;;SERVICE;Wymiana opon na zimowe;;;;;;;TIRES_WHEELS;Opony Rzeszów;21000;9000;21096;;;;;;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20527;154077;8000;Detailing wnętrza;;;;50;7;;;OTHER;Mycie i sprzątanie;;;;;;;;;;;;;;;;NONE;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20606;156922;12000;Wyjazd służbowy;;;;50;7;;;OTHER;Parking lotnisko;;;;;;;;;;;;;;;;NONE;;
+Toyota;Corolla 1.6;RZ 1KT;2020;150000;EXPENSE;20708;160987;2500;Uzupełnienie;;;;50;7;;;OTHER;Płyn do spryskiwaczy;;;;;;;;;;;;;;;;NONE;;

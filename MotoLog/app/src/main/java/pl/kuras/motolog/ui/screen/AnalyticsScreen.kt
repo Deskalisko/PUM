@@ -1,0 +1,990 @@
+package pl.kuras.motolog.ui.screen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.Card
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.data.local.RefuelingPoint
+import pl.kuras.motolog.domain.logic.AnalyticsPeriod
+import pl.kuras.motolog.domain.logic.ConsumptionCalculator
+import pl.kuras.motolog.domain.logic.ConsumptionWindow
+import pl.kuras.motolog.domain.logic.ConsumptionWindows
+import pl.kuras.motolog.domain.logic.ForecastCalculator
+import pl.kuras.motolog.domain.model.Entry
+import pl.kuras.motolog.domain.model.FuelKind
+import pl.kuras.motolog.domain.model.ExpenseCategory
+import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.ui.AppViewModel
+import pl.kuras.motolog.ui.components.FormDateField
+import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.components.OutlineActionButton
+import pl.kuras.motolog.ui.components.PrimaryButton
+import pl.kuras.motolog.ui.components.VehicleSelector
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+private val LimeGradient = listOf(Color(0xFFD9FF9D), Color(0xFFBDF56F))
+private val DarkInk = Color(0xFF17270B)
+private val InkMuted = Color(0xFF3F5526)
+private val PL = Locale("pl", "PL")
+
+private data class ChartBar(val label: String, val display: String, val value: Double)
+
+private data class PlannedItem(val name: String, val vehicleName: String, val date: LocalDate, val cost: Long)
+
+private data class VehicleComparison(val vehicle: Vehicle, val total: Long, val perKm: Double?, val km: Long)
+
+private fun fuelKindOrder(kind: FuelKind): Int = when (kind) {
+    FuelKind.ELECTRIC -> 0
+    FuelKind.PETROL_95, FuelKind.PETROL_98 -> 1
+    FuelKind.DIESEL -> 2
+    FuelKind.LPG -> 3
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AnalyticsScreen(
+    vm: AppViewModel,
+    onAddVehicle: () -> Unit = {},
+    onEditVehicle: (Long) -> Unit = {}
+) {
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
+    val allEntries by vm.allEntries.collectAsStateWithLifecycle()
+    val active by vm.activeVehicle.collectAsStateWithLifecycle()
+
+    // Domyslnie analizy pokazuja aktualnie wybrany pojazd (nie "wszystkie").
+    var scopeAll by remember { mutableStateOf(false) }
+    var rangeMode by rememberSaveable { mutableIntStateOf(6) }
+    var customFrom by remember { mutableStateOf<Long?>(null) }
+    var customTo by remember { mutableStateOf<Long?>(null) }
+    var showCustom by remember { mutableStateOf(false) }
+    var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
+
+    val today = LocalDate.now()
+    val scoped = remember(allEntries, scopeAll, active) {
+        if (scopeAll || active == null) allEntries else allEntries.filter { it.vehicleId == active!!.id }
+    }
+
+    val (start, end) = remember(today, rangeMode, customFrom, customTo) {
+        AnalyticsPeriod.resolve(today, rangeMode, customFrom, customTo)
+    }
+
+    val periodEntries = remember(scoped, start, end) {
+        scoped.filter { entry ->
+            val date = LocalDate.ofEpochDay(entry.date)
+            !date.isBefore(start) && !date.isAfter(end)
+        }
+    }
+
+    val vehicleById = remember(vehicles) { vehicles.associateBy { it.id } }
+    val forecast = remember(scoped, today) { ForecastCalculator.compute(scoped, today) }
+    val nextMonth = today.plusMonths(1)
+    val nextMonthStart = nextMonth.withDayOfMonth(1)
+    val nextMonthEnd = nextMonthStart.plusMonths(1)
+    val nextMonthLabel = nextMonth.month.getDisplayName(TextStyle.FULL, PL) + " " + nextMonth.year
+
+    val plannedItems = remember(scoped, nextMonthStart, nextMonthEnd) {
+        scoped.mapNotNull { entry ->
+            val nextDate = nextDateOf(entry) ?: return@mapNotNull null
+            val date = LocalDate.ofEpochDay(nextDate)
+            if (date.isBefore(nextMonthStart) || !date.isBefore(nextMonthEnd)) null
+            else PlannedItem(
+                name = entry.expense?.name ?: "Wydatek",
+                vehicleName = vehicleById[entry.vehicleId]?.displayName ?: "Pojazd",
+                date = date,
+                cost = entry.cost
+            )
+        }.sortedBy { it.date }
+    }
+
+    val allEntriesByVehicle = remember(allEntries, vehicles, today) {
+        vehicles.map { vehicle ->
+            val entries = allEntries.filter { it.vehicleId == vehicle.id }
+            vehicle to ForecastCalculator.compute(entries, today)
+        }
+    }
+
+    val periodTotal = periodEntries.sumOf { it.cost }
+    val monthCount = when {
+        rangeMode == 0 -> maxOf(1, ChronoUnit.DAYS.between(start, end).toDouble().div(30.0).toInt())
+        else -> rangeMode
+    }
+    val periodStartEpoch = start.toEpochDay()
+    val periodEndEpoch = end.toEpochDay()
+
+    val bars = remember(periodEntries, rangeMode, periodStartEpoch, periodEndEpoch) {
+        buildBars(periodEntries, start, end, rangeMode, periodStartEpoch, periodEndEpoch)
+    }
+
+    val currentMonthKey = DateUtils.currentMonthKey()
+    val currentMonthEntries = scoped.filter { DateUtils.monthKey(it.date) == currentMonthKey }
+    val currentMonthCost = currentMonthEntries.sumOf { it.cost }
+    val previousMonth = today.minusMonths(1)
+    val previousMonthKey = String.format(Locale.ROOT, "%04d-%02d", previousMonth.year, previousMonth.monthValue)
+    val previousMonthCost = scoped.filter { DateUtils.monthKey(it.date) == previousMonthKey }.sumOf { it.cost }
+    val monthDiff = if (previousMonthCost > 0) ((currentMonthCost - previousMonthCost) * 100 / previousMonthCost).toInt() else 0
+    val avgPerEntry = if (currentMonthEntries.isEmpty()) 0L else currentMonthCost / currentMonthEntries.size
+    val maxEntryCost = currentMonthEntries.maxOfOrNull { it.cost } ?: 1L
+
+    // Dostepne rodzaje paliwa: dla jednego pojazdu jego zrodla, dla "wszystkie" -
+    // suma typow ze wszystkich pojazdow (Prad, Pb95, LPG...).
+    val fuelKindOptions = remember(scopeAll, vehicles, active) {
+        if (scopeAll) {
+            vehicles.flatMap { it.sources }.map { it.kind }.distinct().sortedBy(::fuelKindOrder)
+        } else {
+            active?.sources?.map { it.kind }?.distinct() ?: emptyList()
+        }
+    }
+    LaunchedEffect(scopeAll, fuelKindOptions) {
+        if (sourceIndex !in fuelKindOptions.indices) sourceIndex = 0
+    }
+    val selectedKind = fuelKindOptions.getOrNull(sourceIndex) ?: fuelKindOptions.firstOrNull()
+    val fuelPoints = remember(scoped, selectedKind, scopeAll, active, vehicles) {
+        // Spalanie liczone OSOBNO dla wybranego rodzaju - inaczej pelne tankowanie benzyny
+        // laczy sie z ladowaniem pradu i daje puste/przeklamane punkty.
+        val points = scoped.sortedBy { it.date }.mapNotNull { entry ->
+            val ref = entry.refueling ?: return@mapNotNull null
+            val kind = vehicles.firstOrNull { it.id == entry.vehicleId }
+                ?.sources?.firstOrNull { it.id == ref.sourceId }?.kind
+            val matches = if (scopeAll) {
+                selectedKind != null && kind == selectedKind
+            } else {
+                entry.vehicleId == active?.id && kind == selectedKind
+            }
+            if (!matches) return@mapNotNull null
+            val odometer = entry.odometer ?: return@mapNotNull null
+            RefuelingPoint(entry.id, entry.date, odometer, ref.amount, ref.full, ref.skippedPrevious)
+        }
+        ConsumptionCalculator.compute(points)
+    }
+    val fuelBars = remember(fuelPoints, periodEntries) {
+        val allowedIds = periodEntries.map { it.id }.toSet()
+        fuelPoints.points
+            .filter { it.entryId in allowedIds }
+            .map { point ->
+                val date = LocalDate.ofEpochDay(point.date)
+                ChartBar(
+                    label = date.format(DateTimeFormatter.ofPattern("MM-dd", PL)),
+                    display = String.format(PL, "%.1f", point.consumption),
+                    value = point.consumption
+                )
+            }
+    }
+    val fuelAverage = remember(fuelPoints, periodEntries) {
+        val allowedIds = periodEntries.map { it.id }.toSet()
+        val values = fuelPoints.points.filter { it.entryId in allowedIds }.map { it.consumption }
+        if (values.isEmpty()) null else values.average()
+    }
+
+    val fuelCost = periodEntries.filter { it.refueling != null }.sumOf { it.cost }
+    val otherCost = periodTotal - fuelCost
+    val refuelCount = periodEntries.count { it.refueling != null }
+    val expenseCount = periodEntries.count { it.expense != null }
+
+    val comparison = remember(vehicles, periodEntries) {
+        vehicles.map { vehicle ->
+            val entries = periodEntries.filter { it.vehicleId == vehicle.id }
+            val total = entries.sumOf { it.cost }
+            val odometers = entries.mapNotNull { it.odometer }
+            val km = if (odometers.size >= 2) {
+                odometers.max() - odometers.min()
+            } else {
+                val maxOdo = odometers.maxOrNull() ?: 0L
+                (maxOdo - vehicle.initialOdometer).coerceAtLeast(0L)
+            }
+            VehicleComparison(vehicle, total, if (km > 0) total / 100.0 / (km / 100.0) else null, km)
+        }
+    }
+
+    GlowSurface {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                active?.let { current ->
+                    VehicleSelector(
+                        vehicles = vehicles,
+                        active = current,
+                        odometerFor = { vehicle ->
+                            if (vehicle.id == current.id) allEntries.filter { it.vehicleId == current.id }.mapNotNull { it.odometer }.maxOrNull()
+                            else allEntries.filter { it.vehicleId == vehicle.id }.mapNotNull { it.odometer }.maxOrNull()
+                        },
+                        onSelect = { vm.selectVehicle(it) },
+                        onAddVehicle = onAddVehicle,
+                        onEditVehicle = onEditVehicle
+                    )
+                }
+            }
+            item {
+                val scopeOptions = listOf(active?.displayName ?: "Pojazd", "Wszystkie pojazdy")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    scopeOptions.forEachIndexed { index, label ->
+                        SegmentedButton(
+                            selected = if (index == 0) !scopeAll else scopeAll,
+                            onClick = { scopeAll = index == 1 },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = scopeOptions.size),
+                            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        )
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = MaterialTheme.shapes.large) {
+                    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("KOSZTY W TYM MIESIĄCU", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(DateUtils.formatMoney(currentMonthCost), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    if (monthDiff >= 0) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    " " + kotlin.math.abs(monthDiff) + "% względem poprzedniego",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                        Box(Modifier.size(82.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                progress = { (avgPerEntry.toFloat() / maxEntryCost.toFloat()).coerceIn(0f, 1f) },
+                                modifier = Modifier.size(82.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),
+                                strokeWidth = 8.dp
+                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    (avgPerEntry / 100).toString(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text("zł / wpis", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Text("Prognoza na " + nextMonthLabel, style = MaterialTheme.typography.titleMedium)
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = MaterialTheme.shapes.large) {
+                    Box(
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                            .background(Brush.linearGradient(LimeGradient)).padding(20.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("SZACOWANE WYDATKI", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                                Text(DateUtils.formatMoney(forecast.totalGrosze), style = MaterialTheme.typography.displaySmall, color = DarkInk)
+                                Text("paliwo + zaplanowane terminy", style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                            }
+                            Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(
+                                    progress = { forecast.plannedPercent / 100f },
+                                    modifier = Modifier.size(86.dp),
+                                    color = DarkInk,
+                                    trackColor = Color(0x2E1B3108),
+                                    strokeWidth = 9.dp
+                                )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(forecast.plannedPercent.toString() + "%", style = MaterialTheme.typography.titleSmall, color = DarkInk)
+                                    Text("planowane", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    ForecastTile(
+                        label = "ŚREDNIA PALIWA · WYBRANY OKRES",
+                        value = DateUtils.formatMoney(forecast.fuelGrosze),
+                        icon = Icons.Filled.LocalGasStation,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ForecastTile(
+                        label = "POLISY, SERWISY I PRZEGLĄDY",
+                        value = DateUtils.formatMoney(forecast.plannedGrosze),
+                        icon = Icons.Filled.Shield,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.padding(16.dp)) {
+                        if (plannedItems.isEmpty()) {
+                            Text(
+                                "Brak zaplanowanych wydatków w kolejnym miesiącu.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            plannedItems.forEachIndexed { index, item ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(item.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            item.vehicleName + " · " + DateUtils.formatDate(item.date.toEpochDay()),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Text(DateUtils.formatMoney(item.cost), style = MaterialTheme.typography.titleSmall)
+                                }
+                                if (index != plannedItems.lastIndex) HorizontalDivider()
+                            }
+                        }
+                        if (scopeAll && allEntriesByVehicle.any { it.second.totalGrosze > 0 }) {
+                            Spacer(Modifier.height(12.dp))
+                            Text("PROGNOZA ŁĄCZNIE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Spacer(Modifier.height(4.dp))
+                            allEntriesByVehicle.forEach { (vehicle, vehicleForecast) ->
+                                if (vehicleForecast.totalGrosze > 0) {
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            Modifier.size(36.dp).clip(MaterialTheme.shapes.small)
+                                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(Icons.Filled.DirectionsCar, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                        }
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(vehicle.displayName, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                        Text(DateUtils.formatMoney(vehicleForecast.totalGrosze), style = MaterialTheme.typography.titleSmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Koszty w czasie", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Text(rangeLabel(rangeMode, customFrom, customTo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(3, 6, 12).forEach { months ->
+                                FilterChip(
+                                    selected = rangeMode == months,
+                                    onClick = { rangeMode = months },
+                                    label = { Text(months.toString() + " mies.") },
+                                    shape = CircleShape,
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        labelColor = MaterialTheme.colorScheme.onSurface,
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                )
+                            }
+                            FilterChip(
+                                selected = rangeMode == 0,
+                                onClick = { showCustom = true },
+                                label = { Text("Własny") },
+                                shape = CircleShape,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        if (bars.isEmpty()) {
+                            Text(
+                                "Brak wpisów w wybranym zakresie.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 16.dp)
+                            )
+                        } else {
+                            ScrollableBars(bars = bars, highlightLast = true, highlightColor = MaterialTheme.colorScheme.primary)
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            SummaryCell("KOSZTY W OKRESIE", DateUtils.formatMoney(periodTotal), Modifier.weight(1f))
+                            SummaryCell("ŚREDNIO / MIES.", DateUtils.formatMoney(if (monthCount <= 0) 0L else periodTotal / monthCount), Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+            item {
+                if (!scopeAll) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (selectedKind == FuelKind.ELECTRIC) "Zużycie energii" else "Zużycie paliwa",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                if (fuelAverage == null) "brak danych" else "śr. " + String.format(PL, "%.1f", fuelAverage) + " " + (selectedKind?.unit ?: "l") + "/100 km",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (fuelKindOptions.size > 1) {
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                fuelKindOptions.forEachIndexed { index, kind ->
+                                    FilterChip(
+                                        selected = selectedKind == kind,
+                                        onClick = { sourceIndex = index },
+                                        label = { Text(kind.label) },
+                                        shape = CircleShape,
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            labelColor = MaterialTheme.colorScheme.onSurface,
+                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        if (fuelBars.isEmpty()) {
+                            Text(
+                                "Brak danych o spalaniu w tym zakresie.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            ScrollableBars(
+                                bars = fuelBars,
+                                highlightLast = false,
+                                highlightColor = MaterialTheme.colorScheme.primary,
+                                barUseGradient = true
+                            )
+                        }
+                        }
+                    }
+                }
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Kategorie wydatków", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Text(DateUtils.formatMoney(periodTotal), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        val categoryTotal = periodTotal.coerceAtLeast(1L)
+                        CategoryRow("Paliwo", fuelCost, categoryTotal, MaterialTheme.colorScheme.primary, Icons.Filled.LocalGasStation)
+                        ExpenseCategory.values().forEach { category ->
+                            val sum = periodEntries.filter { it.expense?.category == category }.sumOf { it.cost }
+                            CategoryRow(
+                                name = category.label,
+                                amount = sum,
+                                total = categoryTotal,
+                                color = MaterialTheme.colorScheme.secondary,
+                                icon = categoryIcon(category)
+                            )
+                        }
+                    }
+                }
+            }
+            if (vehicles.size > 1) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Porównanie pojazdów", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text("koszt całkowity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            val maxTotal = comparison.maxOfOrNull { it.total }?.coerceAtLeast(1L) ?: 1L
+                            comparison.forEachIndexed { index, row ->
+                                VehicleComparisonRow(row, maxTotal, active?.id == row.vehicle.id)
+                                if (index != comparison.lastIndex) Spacer(Modifier.height(10.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AnalyticsTile("PALIWO", DateUtils.formatMoney(fuelCost), accent = true, modifier = Modifier.weight(1f))
+                        AnalyticsTile("POZOSTAŁE", DateUtils.formatMoney(otherCost), modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AnalyticsTile("TANKOWANIA", refuelCount.toString(), modifier = Modifier.weight(1f))
+                        AnalyticsTile("WYDATKI", expenseCount.toString(), modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+
+    if (showCustom) {
+        ModalBottomSheet(
+            onDismissRequest = { showCustom = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            CustomRangeSheet(
+                initialFrom = customFrom,
+                initialTo = customTo,
+                onDismiss = { showCustom = false },
+                onApply = { from, to ->
+                    customFrom = from
+                    customTo = to
+                    rangeMode = 0
+                    showCustom = false
+                }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CustomRangeSheet(
+    initialFrom: Long?,
+    initialTo: Long?,
+    onDismiss: () -> Unit,
+    onApply: (Long?, Long?) -> Unit
+) {
+    var draftFrom by remember { mutableStateOf(initialFrom) }
+    var draftTo by remember { mutableStateOf(initialTo) }
+    var showPicker by remember { mutableStateOf(false) }
+    val valid = draftFrom != null && draftTo != null && draftTo!! >= draftFrom!!
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Niestandardowy zakres", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Filled.Close, contentDescription = "Zamknij")
+            }
+        }
+        Box(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.primaryContainer).padding(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text("WYBRANY OKRES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(rangePreview(draftFrom, draftTo), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth()) {
+            OutlineActionButton(if (draftFrom == null) "Wybierz zakres dat" else "Zmień zakres dat") {
+                showPicker = true
+            }
+        }
+        if (draftFrom != null && draftTo != null && draftTo!! < draftFrom!!) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Data końcowa nie może być wcześniejsza od początkowej.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f)) {
+                OutlineActionButton("Anuluj", onClick = onDismiss)
+            }
+            Box(Modifier.weight(1f)) {
+                PrimaryButton("Zastosuj", enabled = valid, onClick = { onApply(draftFrom, draftTo) })
+            }
+        }
+    }
+
+    if (showPicker) {
+        val pickerState = rememberDateRangePickerState(
+            initialSelectedStartDateMillis = draftFrom?.let { epochDayToUtcMillis(it) },
+            initialSelectedEndDateMillis = draftTo?.let { epochDayToUtcMillis(it) }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    draftFrom = pickerState.selectedStartDateMillis?.let { utcMillisToEpochDay(it) }
+                    draftTo = pickerState.selectedEndDateMillis?.let { utcMillisToEpochDay(it) }
+                    showPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) { Text("Anuluj") }
+            }
+        ) {
+            DateRangePicker(
+                state = pickerState,
+                showModeToggle = false,
+                modifier = Modifier.fillMaxWidth().height(460.dp)
+            )
+        }
+    }
+}
+
+private fun epochDayToUtcMillis(epochDay: Long): Long =
+    LocalDate.ofEpochDay(epochDay).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+private fun utcMillisToEpochDay(millis: Long): Long =
+    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
+
+@Composable
+private fun ForecastTile(label: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(38.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(12.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun ScrollableBars(
+    bars: List<ChartBar>,
+    highlightLast: Boolean,
+    highlightColor: Color,
+    modifier: Modifier = Modifier,
+    barUseGradient: Boolean = false
+) {
+    val maxValue = bars.maxOf { it.value }.coerceAtLeast(1.0)
+    if (bars.size <= 8) {
+        Row(
+            modifier = modifier.fillMaxWidth().height(BAR_AREA_HEIGHT),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            bars.forEachIndexed { index, bar ->
+                BarColumn(
+                    bar = bar,
+                    index = index,
+                    lastIndex = bars.lastIndex,
+                    maxValue = maxValue,
+                    highlightLast = highlightLast,
+                    highlightColor = highlightColor,
+                    barUseGradient = barUseGradient,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    } else {
+        val state = rememberLazyListState()
+        LaunchedEffect(bars.size) {
+            if (bars.isNotEmpty()) state.scrollToItem(bars.lastIndex)
+        }
+        LazyRow(
+            state = state,
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            items(bars.size) { index ->
+                BarColumn(
+                    bar = bars[index],
+                    index = index,
+                    lastIndex = bars.lastIndex,
+                    maxValue = maxValue,
+                    highlightLast = highlightLast,
+                    highlightColor = highlightColor,
+                    barUseGradient = barUseGradient,
+                    modifier = Modifier.width(44.dp)
+                )
+            }
+        }
+    }
+}
+
+private val BAR_AREA_HEIGHT = 156.dp
+
+@Composable
+private fun BarColumn(
+    bar: ChartBar,
+    index: Int,
+    lastIndex: Int,
+    maxValue: Double,
+    highlightLast: Boolean,
+    highlightColor: Color,
+    barUseGradient: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val fraction = (bar.value / maxValue).toFloat().coerceIn(0f, 1f)
+    val isHighlight = highlightLast && index == lastIndex
+    Column(
+        modifier = modifier.height(BAR_AREA_HEIGHT),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Bottom
+    ) {
+        Text(
+            bar.display,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+        Spacer(Modifier.height(6.dp))
+        Box(
+            Modifier.fillMaxWidth(0.52f).height((6f + fraction * 88f).dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(
+                    when {
+                        isHighlight -> SolidColor(highlightColor)
+                        barUseGradient -> Brush.verticalGradient(listOf(highlightColor, highlightColor.copy(alpha = 0.35f)))
+                        else -> SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    }
+                )
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            bar.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun CategoryRow(name: String, amount: Long, total: Long, color: Color, icon: ImageVector) {
+    if (amount <= 0L) return
+    val fraction = (amount.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+    val percent = (amount * 100 / total).toInt()
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(DateUtils.formatMoney(amount) + " · " + percent + "%", style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+            Box(Modifier.fillMaxWidth(fraction).height(8.dp).clip(CircleShape).background(color))
+        }
+    }
+}
+
+@Composable
+private fun VehicleComparisonRow(row: VehicleComparison, maxTotal: Long, active: Boolean) {
+    val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(36.dp).clip(MaterialTheme.shapes.small)
+                    .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Filled.DirectionsCar, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(row.vehicle.displayName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    row.perKm?.let { String.format(PL, "%.2f", it) + " zł/km" } ?: "brak przebiegu",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(DateUtils.formatMoney(row.total), style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+            Box(
+                Modifier.fillMaxWidth((row.total.toFloat() / maxTotal.toFloat()).coerceIn(0f, 1f))
+                    .height(7.dp).clip(CircleShape).background(color)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AnalyticsTile(label: String, value: String, accent: Boolean = false, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                value,
+                style = MaterialTheme.typography.titleLarge,
+                color = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+private fun buildBars(entries: List<Entry>, start: LocalDate, end: LocalDate, rangeMode: Int, startEpoch: Long, endEpoch: Long): List<ChartBar> {
+    val days = ChronoUnit.DAYS.between(start, end)
+    val daily = rangeMode == 0 && days <= 45
+    return if (daily) {
+        val byDay = entries.groupBy { it.date }
+        val bars = mutableListOf<ChartBar>()
+        var day = start
+        while (!day.isAfter(end)) {
+            val epoch = day.toEpochDay()
+            val value = byDay[epoch]?.sumOf { it.cost } ?: 0L
+            bars.add(
+                ChartBar(
+                    label = day.format(DateTimeFormatter.ofPattern("dd.MM", PL)),
+                    display = (value / 100).toString(),
+                    value = value.toDouble()
+                )
+            )
+            day = day.plusDays(1)
+        }
+        bars
+    } else {
+        val byMonth = entries.groupBy { DateUtils.monthKey(it.date) }
+        val bars = mutableListOf<ChartBar>()
+        var month = YearMonth.from(start)
+        val lastMonth = YearMonth.from(end)
+        while (!month.isAfter(lastMonth)) {
+            val key = String.format(Locale.ROOT, "%04d-%02d", month.year, month.monthValue)
+            val value = byMonth[key]?.sumOf { it.cost } ?: 0L
+            bars.add(
+                ChartBar(
+                    label = DateUtils.formatShortMonth(month.atDay(1).toEpochDay()).uppercase(PL),
+                    display = (value / 100).toString(),
+                    value = value.toDouble()
+                )
+            )
+            month = month.plusMonths(1)
+        }
+        bars
+    }
+}
+
+private fun nextDateOf(entry: Entry): Long? {
+    val expense = entry.expense ?: return null
+    return expense.policy?.validUntil
+        ?: expense.inspection?.nextDate
+        ?: expense.service?.nextDate
+        ?: expense.leasing?.nextDate
+        ?: expense.other?.nextDate
+}
+
+private fun categoryIcon(category: ExpenseCategory): ImageVector = when (category) {
+    ExpenseCategory.INSURANCE -> Icons.Filled.Shield
+    ExpenseCategory.INSPECTION -> Icons.Filled.Search
+    ExpenseCategory.SERVICE -> Icons.Filled.Build
+    ExpenseCategory.LEASING -> Icons.Filled.Payments
+    ExpenseCategory.OTHER -> Icons.Filled.ReceiptLong
+}
+
+private fun rangeLabel(rangeMode: Int, customFrom: Long?, customTo: Long?): String = when (rangeMode) {
+    3 -> "3 mies."
+    6 -> "6 mies."
+    12 -> "12 mies."
+    else -> rangePreview(customFrom, customTo)
+}
+
+private fun rangePreview(from: Long?, to: Long?): String {
+    if (from == null || to == null) return "Wybierz zakres dat"
+    return DateUtils.formatDate(from) + " – " + DateUtils.formatDate(to)
+}

@@ -1,0 +1,336 @@
+package pl.kuras.motolog.ui
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import pl.kuras.motolog.domain.model.Entry
+import pl.kuras.motolog.domain.model.ExpenseCategory
+import pl.kuras.motolog.ui.screen.AddSheet
+import pl.kuras.motolog.ui.screen.AnalyticsScreen
+import pl.kuras.motolog.ui.screen.CalculatorScreen
+import pl.kuras.motolog.ui.screen.ExpenseCategorySheet
+import pl.kuras.motolog.ui.screen.ExpenseFormScreen
+import pl.kuras.motolog.ui.screen.FuelFormScreen
+import pl.kuras.motolog.ui.screen.HistoryScreen
+import pl.kuras.motolog.ui.screen.HomeScreen
+import pl.kuras.motolog.ui.screen.MoreScreen
+import pl.kuras.motolog.ui.screen.OnboardingScreen
+import pl.kuras.motolog.ui.screen.RemindersScreen
+import pl.kuras.motolog.ui.screen.SettingsScreen
+import pl.kuras.motolog.ui.screen.EmptyGarageScreen
+import pl.kuras.motolog.ui.screen.VehicleFormScreen
+
+object Routes {
+    const val HOME = "home"
+    const val HISTORY = "history"
+    const val ANALYTICS = "analytics"
+    const val REMINDERS = "reminders"
+    const val MORE = "more"
+    const val CALCULATOR = "calculator"
+    const val FUEL = "fuel?entryId={entryId}"
+    const val EXPENSE = "expense/{category}?entryId={entryId}"
+    const val VEHICLE = "vehicle?vehicleId={vehicleId}"
+    const val SETTINGS = "settings"
+    const val TUTORIAL = "tutorial"
+
+    fun fuel(entryId: Long? = null): String = "fuel?entryId=" + (entryId ?: -1L)
+    fun expense(category: ExpenseCategory, entryId: Long? = null): String = "expense/" + category.name + "?entryId=" + (entryId ?: -1L)
+    fun vehicle(vehicleId: Long? = null): String = "vehicle?vehicleId=" + (vehicleId ?: -1L)
+}
+
+private val mainTabRoutes = setOf(Routes.HOME, Routes.HISTORY, Routes.ANALYTICS, Routes.REMINDERS, Routes.MORE)
+
+private fun tabIndex(route: String?): Int = when (route) {
+    Routes.HOME -> 0
+    Routes.HISTORY -> 1
+    Routes.ANALYTICS -> 2
+    Routes.MORE -> 3
+    else -> -1
+}
+
+@Composable
+fun MotoLogRoot(vm: AppViewModel = viewModel()) {
+    val onboarding by vm.onboardingCompleted.collectAsStateWithLifecycle()
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
+    when {
+        !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
+        vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
+        else -> MainNavigation(vm)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainNavigation(vm: AppViewModel) {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route ?: Routes.HOME
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message by vm.message.collectAsStateWithLifecycle()
+    var showAdd by remember { mutableStateOf(false) }
+    var showCategoryPicker by remember { mutableStateOf(false) }
+    val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(message) {
+        val text = message
+        if (text != null) {
+            snackbarHostState.showSnackbar(text)
+            vm.clearMessage()
+        }
+    }
+
+    fun editEntry(entry: Entry) {
+        if (entry.refueling != null) {
+            navController.navigate(Routes.fuel(entry.id))
+        } else {
+            navController.navigate(Routes.expense(entry.expense?.category ?: ExpenseCategory.OTHER, entry.id))
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (currentRoute in mainTabRoutes) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    NavigationBar(containerColor = Color(0xFF000000)) {
+                    val navColors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.Home, contentDescription = null) }, label = { Text("Start") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.History, contentDescription = null) }, label = { Text("Historia") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.BarChart, contentDescription = null) }, label = { Text("Analizy") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.MoreVert, contentDescription = null) }, label = { Text("Więcej") }, colors = navColors)
+                    }
+                }
+            }
+        },
+        floatingActionButton = {
+            if (currentRoute in mainTabRoutes) {
+                FloatingActionButton(
+                    onClick = { showAdd = true },
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(56.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Dodaj")
+                }
+            }
+        },
+        floatingActionButtonPosition = FabPosition.End
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            NavHost(
+                navController = navController,
+                startDestination = Routes.HOME,
+                enterTransition = {
+                    val from = tabIndex(initialState.destination.route)
+                    val to = tabIndex(targetState.destination.route)
+                    if (from >= 0 && to >= 0 && from != to) {
+                        val forward = to > from
+                        slideInHorizontally(
+                            animationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
+                        ) { width ->
+                            if (forward) width else -width
+                        } + fadeIn(tween(200)) +
+                            scaleIn(initialScale = 0.94f, animationSpec = tween(280, easing = FastOutSlowInEasing))
+                    } else {
+                        fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 12 }
+                    }
+                },
+                exitTransition = {
+                    val from = tabIndex(initialState.destination.route)
+                    val to = tabIndex(targetState.destination.route)
+                    if (from >= 0 && to >= 0 && from != to) {
+                        val forward = to > from
+                        slideOutHorizontally(
+                            animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+                        ) { width ->
+                            if (forward) -width / 3 else width / 3
+                        } + fadeOut(tween(160)) +
+                            scaleOut(targetScale = 1.03f, animationSpec = tween(260, easing = FastOutSlowInEasing))
+                    } else {
+                        fadeOut(tween(150))
+                    }
+                },
+                popEnterTransition = {
+                    fadeIn(tween(200)) +
+                        slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 8 } +
+                        scaleIn(initialScale = 0.97f, animationSpec = tween(260))
+                },
+                popExitTransition = {
+                    fadeOut(tween(160)) +
+                        slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 8 }
+                }
+            ) {
+                composable(Routes.HOME) {
+                    HomeScreen(
+                        vm = vm,
+                        onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                        onOpenAnalytics = { navController.navigate(Routes.ANALYTICS) },
+                        onOpenCalculator = { navController.navigate(Routes.CALCULATOR) },
+                        onAddVehicle = { navController.navigate(Routes.vehicle()) },
+                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) },
+                        onOpenTutorial = { navController.navigate(Routes.TUTORIAL) },
+                        onEditEntry = { entry -> editEntry(entry) },
+                        onAdd = { showAdd = true },
+                        onDeleteEntry = { id -> vm.deleteEntry(id) }
+                    )
+                }
+                composable(Routes.HISTORY) {
+                    HistoryScreen(
+                        vm = vm,
+                        onEditEntry = { entry -> editEntry(entry) },
+                        onDeleteEntry = { id -> vm.deleteEntry(id) },
+                        onAddVehicle = { navController.navigate(Routes.vehicle()) },
+                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) }
+                    )
+                }
+                composable(Routes.ANALYTICS) {
+                    AnalyticsScreen(
+                        vm = vm,
+                        onAddVehicle = { navController.navigate(Routes.vehicle()) },
+                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) }
+                    )
+                }
+                composable(Routes.REMINDERS) {
+                    RemindersScreen(
+                        vm = vm,
+                        onOpenExpense = { entryId, category ->
+                            navController.navigate(Routes.expense(category, entryId))
+                        }
+                    )
+                }
+                composable(Routes.MORE) {
+                    MoreScreen(
+                        vm = vm,
+                        onOpenReminders = { navController.navigate(Routes.REMINDERS) },
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenTutorial = { navController.navigate(Routes.TUTORIAL) }
+                    )
+                }
+                composable(Routes.TUTORIAL) {
+                    OnboardingScreen(onDone = { navController.popBackStack() })
+                }
+                composable(Routes.SETTINGS) {
+                    SettingsScreen(vm = vm, onOpenTutorial = { navController.navigate(Routes.TUTORIAL) })
+                }
+                composable(Routes.CALCULATOR) {
+                    CalculatorScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+                composable(
+                    Routes.FUEL,
+                    arguments = listOf(navArgument("entryId") { type = NavType.LongType; defaultValue = -1L })
+                ) { backStackEntry ->
+                    val entryId = backStackEntry.arguments?.getLong("entryId")?.takeIf { it > 0 }
+                    FuelFormScreen(vm = vm, entryId = entryId, onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
+                }
+                composable(
+                    Routes.EXPENSE,
+                    arguments = listOf(
+                        navArgument("category") { type = NavType.StringType },
+                        navArgument("entryId") { type = NavType.LongType; defaultValue = -1L }
+                    )
+                ) { backStackEntry ->
+                    val category = runCatching {
+                        ExpenseCategory.valueOf(backStackEntry.arguments?.getString("category") ?: "")
+                    }.getOrDefault(ExpenseCategory.OTHER)
+                    val entryId = backStackEntry.arguments?.getLong("entryId")?.takeIf { it > 0 }
+                    ExpenseFormScreen(vm = vm, initialCategory = category, entryId = entryId, onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
+                }
+                composable(
+                    Routes.VEHICLE,
+                    arguments = listOf(navArgument("vehicleId") { type = NavType.LongType; defaultValue = -1L })
+                ) { backStackEntry ->
+                    val vehicleId = backStackEntry.arguments?.getLong("vehicleId")?.takeIf { it > 0 }
+                    VehicleFormScreen(vm = vm, vehicleId = vehicleId, onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
+                }
+            }
+        }
+    }
+
+    if (showAdd) {
+        ModalBottomSheet(
+            onDismissRequest = { showAdd = false },
+            sheetState = addSheetState
+        ) {
+            AddSheet(
+                onDismiss = { showAdd = false },
+                onFuel = { showAdd = false; navController.navigate(Routes.fuel()) },
+                onExpense = { showAdd = false; showCategoryPicker = true }
+            )
+        }
+    }
+
+    if (showCategoryPicker) {
+        ModalBottomSheet(
+            onDismissRequest = { showCategoryPicker = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ) {
+            ExpenseCategorySheet(
+                onDismiss = { showCategoryPicker = false },
+                onSelect = { category ->
+                    showCategoryPicker = false
+                    navController.navigate(Routes.expense(category))
+                }
+            )
+        }
+    }
+}
