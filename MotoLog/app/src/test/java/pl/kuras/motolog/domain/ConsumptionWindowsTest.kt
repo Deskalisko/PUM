@@ -44,7 +44,7 @@ class ConsumptionWindowsTest {
 
         val last = ConsumptionWindows.compute(points, ConsumptionWindow.LAST)
         assertEquals(1, last.intervalCount)
-        assertEquals(5.0, last.average!!, 0.001) // 25 l / 500 km
+        assertEquals(5.0, last.average!!, 0.001) 
 
         val lastThree = ConsumptionWindows.compute(points, ConsumptionWindow.LAST_THREE)
         assertEquals(3, lastThree.intervalCount)
@@ -59,14 +59,14 @@ class ConsumptionWindowsTest {
             point(2, 110, 500, 35.0)
         )
         val result = ConsumptionWindows.compute(points, ConsumptionWindow.LAST_THREE)
-        // jeden cykl -> LAST_THREE go zawiera, wiec nie ma fallbacku
+        
         assertEquals(1, result.intervalCount)
 
         val singleFull = listOf(point(1, 100, 0, 40.0))
         val empty = ConsumptionWindows.compute(singleFull, ConsumptionWindow.LAST)
         assertNull(empty.average)
         assertEquals(0, empty.intervalCount)
-        // brak jakichkolwiek cykli -> nie ma na co awaryjnie zejsc, zostaje wybrane okno
+        
         assertEquals(ConsumptionWindow.LAST, empty.windowUsed)
     }
 }

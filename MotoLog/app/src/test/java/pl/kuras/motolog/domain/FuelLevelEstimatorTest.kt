@@ -58,7 +58,7 @@ class FuelLevelEstimatorTest {
         val entries = listOf(
             fill(1, 0, 0, 40.0),
             fill(2, 5, 500, 40.0),
-            // dolewka od polowy do pelna, zapisana jako niepelne tankowanie
+            
             Entry(
                 id = 3L,
                 vehicleId = 1L,
@@ -71,7 +71,7 @@ class FuelLevelEstimatorTest {
             )
         )
         val estimate = FuelLevelEstimator.estimate(vehicle, entries, todayEpochDay = 7)
-        // 50 l - (200 km * 8/100) + 10 l dolewki = 44 l
+        
         assertEquals(44.0, estimate.perSource.first().remaining, 0.001)
     }
 

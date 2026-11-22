@@ -2,11 +2,11 @@ package pl.kuras.motolog.domain.logic
 
 import java.time.LocalDate
 
-/**
- * Zakres dat dla ekranu Analizy.
- * Dla zakresow miesiecznych konczy sie ostatnim dniem biezacego miesiaca,
- * zeby wpisy z data przyszla w ramach tego miesiaca nie wypadaly z podsumowan.
- */
+
+
+
+
+
 object AnalyticsPeriod {
 
     fun resolve(

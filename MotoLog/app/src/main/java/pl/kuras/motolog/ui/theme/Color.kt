@@ -2,7 +2,7 @@ package pl.kuras.motolog.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta wdrożona 2026-11-22 (zmierzony kontrast WCAG w MEMORY.md)
+
 val Background = Color(0xFF070907)
 val Surface = Color(0xFF101510)
 val Surface2 = Color(0xFF161C15)

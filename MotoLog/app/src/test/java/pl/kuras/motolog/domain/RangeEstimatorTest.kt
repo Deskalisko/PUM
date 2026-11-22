@@ -56,7 +56,7 @@ class RangeEstimatorTest {
 
         assertEquals(6.5, petrol.average!!, 0.001)
         assertEquals(55.0 / 6.5 * 100.0, petrol.rangeKm!!, 0.01)
-        // pojazd dwuzrodlowy -> referencyjne 18 kWh/100 z profilu zamiast historii mieszanej
+        
         assertEquals(18.0, electric.average!!, 0.001)
         assertEquals(petrol.rangeKm!! + electric.rangeKm!!, summary.totalKm, 0.01)
         assertEquals(300.0 / 600.0, summary.alternativeShare!!, 0.001)
@@ -78,7 +78,7 @@ class RangeEstimatorTest {
         )
         val summary = RangeEstimator.summarize(phev, entries, ConsumptionWindow.ALL)
         val petrol = summary.perSource.first { it.kind == FuelKind.PETROL_95 }
-        // historyczne 2 l/100 jest niemiarodajne; bez zadeklarowanego zuzycia uzywamy 7.0
+        
         assertEquals(7.0, petrol.average!!, 0.001)
         assertEquals(55.0 / 7.0 * 100.0, petrol.rangeKm!!, 0.01)
     }
@@ -109,7 +109,7 @@ class RangeEstimatorTest {
         )
         val last = RangeEstimator.summarize(phev, entries, ConsumptionWindow.LAST)
         val all = RangeEstimator.summarize(phev, entries, ConsumptionWindow.ALL)
-        // ostatni cykl byl "gorszy" (9 l/100) niz srednia, wiec zasieg musi sie roznic
+        
         assertTrue(last.totalKm < all.totalKm)
         assertTrue(last.totalKm > 0.0 && all.totalKm > 0.0)
         assertTrue(last.totalKm < 2000.0 && all.totalKm < 2000.0)
@@ -144,10 +144,10 @@ class RangeEstimatorTest {
             )
         )
         val entries = listOf(
-            // benzyna: rzadkie tankowania, srednio 8 l/100
+            
             Entry(1L, 2L, EntryType.REFUELING, 100, 1000L, 100L, null, RefuelingDetail(3L, 40.0, 0L, true, false)),
             Entry(2L, 2L, EntryType.REFUELING, 200, 1700L, 100L, null, RefuelingDetail(3L, 56.0, 0L, true, false)),
-            // LPG: czeste tankowania, srednio 11 l/100
+            
             Entry(3L, 2L, EntryType.REFUELING, 100, 1000L, 100L, null, RefuelingDetail(4L, 55.0, 0L, true, false)),
             Entry(6L, 2L, EntryType.REFUELING, 110, 1500L, 100L, null, RefuelingDetail(4L, 55.0, 0L, true, false)),
             Entry(7L, 2L, EntryType.REFUELING, 150, 2000L, 100L, null, RefuelingDetail(4L, 55.0, 0L, true, false)),
@@ -163,7 +163,7 @@ class RangeEstimatorTest {
         assertEquals(42.0 / 11.0 * 100.0, lpg.rangeKm!!, 0.01)
         assertEquals(petrol.rangeKm!! + lpg.rangeKm!!, summary.totalKm, 0.01)
         assertEquals(FuelKind.LPG, summary.alternativeKind)
-        // LPG przejechane 1000 km z calkowitych 2000 km
+        
         assertEquals(0.5, summary.alternativeShare!!, 0.001)
     }
 }

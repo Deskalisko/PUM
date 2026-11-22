@@ -120,7 +120,7 @@ fun AnalyticsScreen(
     val allEntries by vm.allEntries.collectAsStateWithLifecycle()
     val active by vm.activeVehicle.collectAsStateWithLifecycle()
 
-    // Domyslnie analizy pokazuja aktualnie wybrany pojazd (nie "wszystkie").
+    
     var scopeAll by remember { mutableStateOf(false) }
     var rangeMode by rememberSaveable { mutableIntStateOf(6) }
     var customFrom by remember { mutableStateOf<Long?>(null) }
@@ -194,8 +194,8 @@ fun AnalyticsScreen(
     val avgPerEntry = if (currentMonthEntries.isEmpty()) 0L else currentMonthCost / currentMonthEntries.size
     val maxEntryCost = currentMonthEntries.maxOfOrNull { it.cost } ?: 1L
 
-    // Dostepne rodzaje paliwa: dla jednego pojazdu jego zrodla, dla "wszystkie" -
-    // suma typow ze wszystkich pojazdow (Prad, Pb95, LPG...).
+    
+    
     val fuelKindOptions = remember(scopeAll, vehicles, active) {
         if (scopeAll) {
             vehicles.flatMap { it.sources }.map { it.kind }.distinct().sortedBy(::fuelKindOrder)
@@ -208,8 +208,8 @@ fun AnalyticsScreen(
     }
     val selectedKind = fuelKindOptions.getOrNull(sourceIndex) ?: fuelKindOptions.firstOrNull()
     val fuelPoints = remember(scoped, selectedKind, scopeAll, active, vehicles) {
-        // Spalanie liczone OSOBNO dla wybranego rodzaju - inaczej pelne tankowanie benzyny
-        // laczy sie z ladowaniem pradu i daje puste/przeklamane punkty.
+        
+        
         val points = scoped.sortedBy { it.date }.mapNotNull { entry ->
             val ref = entry.refueling ?: return@mapNotNull null
             val kind = vehicles.firstOrNull { it.id == entry.vehicleId }

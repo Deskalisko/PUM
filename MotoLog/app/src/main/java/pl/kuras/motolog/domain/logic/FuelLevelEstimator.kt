@@ -22,13 +22,13 @@ data class FuelLevelEstimate(
     val daysSinceLastEntry: Long
 )
 
-/**
- * Szacuje, ile paliwa zostalo w zbiornikach "na dzisiaj" - bez czekania na nowy wpis.
- * Bierze ostatnie pelne tankowanie/ladowanie, km juz zapisane od tego momentu
- * oraz dorzuca sredni dzienny przebieg za dni od ostatniego wpisu.
- * To jest zasieg PRZEWIDYWANY; kalkulator po "Sprawdz teraz" liczy realny
- * na podstawie wpisanego aktualnego przebiegu.
- */
+
+
+
+
+
+
+
 object FuelLevelEstimator {
 
     fun estimate(
@@ -66,7 +66,7 @@ object FuelLevelEstimator {
             val knownKm = (maxOdometer - (lastFull.odometer ?: maxOdometer)).coerceAtLeast(0L)
             val estimatedKm = knownKm + projectedKm
             val used = estimatedKm / 100.0 * average
-            // Dolewki "od polowy do pelna" (full = false) dodaja paliwo ponad ostatnie pelne tankowanie.
+            
             val partialAdded = entries
                 .filter {
                     it.date > lastFull.date &&

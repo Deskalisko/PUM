@@ -21,13 +21,13 @@ data class RangeSummary(
     val alternativeShare: Double?
 )
 
-/**
- * Zasieg liczony osobno dla kazdego zrodla (pojemnosc / srednie zuzycie * 100).
- * Dla pojazdow dwuzrodlowych (PHEV, LPG+benzyna) uzywane jest zuzycie referencyjne
- * z profilu, bo historia mieszana zaniza spalanie kazdego zrodla osobno.
- * a wynik calkowity to suma zrodel. Udzial km na pradzie liczony z cykli
- * pomiedzy pelnymi ladowaniami wzgledem calego przebiegu z historii.
- */
+
+
+
+
+
+
+
 object RangeEstimator {
 
     fun summarize(vehicle: Vehicle, entries: List<Entry>, window: ConsumptionWindow): RangeSummary {
@@ -47,7 +47,7 @@ object RangeEstimator {
             )
         }
 
-        // "Alternatywne" zrodlo to elektryk (PHEV) albo LPG; dla niego liczymy udzial km.
+        
         val alternative = vehicle.sources.firstOrNull { it.kind == FuelKind.ELECTRIC }
             ?: vehicle.sources.firstOrNull { it.kind == FuelKind.LPG }
         val totalRefuelCost = entries.filter { it.refueling != null }.sumOf { it.cost }
@@ -66,11 +66,11 @@ object RangeEstimator {
         )
     }
 
-    /**
-     * W pojezdzie z LPG albo napedem elektrycznym benzyna czesto sluzy tylko do rozruchu,
-     * wiec historyczne l/100 jest zanizone. Dla takiego "rezerwowego" petrolu bierzemy
-     * zadeklarowane zuzycie z profilu, a jak go brak - bezpieczna wartosc domyslna.
-     */
+    
+
+
+
+
     fun adjustedReference(
         vehicle: Vehicle,
         source: PowerSource,
@@ -80,8 +80,8 @@ object RangeEstimator {
         val reference = source.consumption.takeIf { it > 0.0 } ?: defaultConsumption(source.kind)
         val windowAvg = windowStats.average?.takeIf { it > 0.0 } ?: return reference
         val allAvg = allStats.average?.takeIf { it > 0.0 } ?: return reference
-        // Referencja z profilu, skorygowana o to, jak w wybranym oknie zmienilo sie
-        // obserwowane zuzycie wzgledem calej historii (0.7..1.4).
+        
+        
         val factor = (windowAvg / allAvg).coerceIn(0.7, 1.4)
         return reference * factor
     }
@@ -94,14 +94,14 @@ object RangeEstimator {
     ): Double? {
         val multiSource = vehicle.sources.size > 1
         if (multiSource) {
-            // Bez choc jednego pelnego cyklu w historii nie znamy nawet przyblizonego zuzycia
-            // (nowy pojazd / zrodlo nigdy nie tankowane) - nie pokazujemy wymyslonego zasiegu.
+            
+            
             if (allStats.intervalCount == 0) return null
-            // Historia mieszana (prad + benzyna / LPG + benzyna) jest zanizona, ale jej
-            // zmiana miedzy oknami nadal niesie informacje o stylu jazdy - skalujemy referencje.
+            
+            
             return adjustedReference(vehicle, source, windowStats, allStats)
         }
-        // Jedno zrodlo: historyczne okno jest wiarygodne; brak historii = brak zasiegu.
+        
         return windowStats.average?.takeIf { it > 0.0 }
     }
 

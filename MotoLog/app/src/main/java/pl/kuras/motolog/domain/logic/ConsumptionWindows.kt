@@ -17,11 +17,11 @@ data class WindowStats(
     val windowUsed: ConsumptionWindow
 )
 
-/**
- * Liczy zuzycie w oknach: ostatni cykl, ostatnie 3 cykle albo cala historia.
- * Cykl = pelne tankowanie -> nastepne pelne tankowanie; czesciowe sa pomijane,
- * a flaga "pominieto ostatnie tankowanie" resetuje poczatek cyklu.
- */
+
+
+
+
+
 object ConsumptionWindows {
 
     data class Interval(

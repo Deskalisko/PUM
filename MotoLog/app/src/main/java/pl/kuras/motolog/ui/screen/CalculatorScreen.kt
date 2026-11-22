@@ -109,7 +109,12 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
 
             Spacer(Modifier.height(16.dp))
-            var odometerText by remember(lastFull?.id) { mutableStateOf(lastFull?.odometer?.toString() ?: "") }
+            
+            
+            val latestKnownOdometer = remember(entries) { entries.mapNotNull { it.odometer }.maxOrNull() }
+            var odometerText by remember(lastFull?.id, latestKnownOdometer) {
+                mutableStateOf((latestKnownOdometer ?: lastFull?.odometer)?.toString() ?: "")
+            }
             val reference = source.consumption.takeIf { it > 0.0 } ?: defaultReferenceConsumption(source.kind)
             val avg = if (multiSource) {
                 RangeEstimator.adjustedReference(vehicle!!, source, stats, allStats) ?: reference

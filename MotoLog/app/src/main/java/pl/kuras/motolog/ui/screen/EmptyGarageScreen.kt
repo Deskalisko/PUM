@@ -42,10 +42,10 @@ import kotlinx.coroutines.launch
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 
-/**
- * Ekran startowy, gdy w bazie nie ma jeszcze żadnego pojazdu.
- * Dwa równorzędne wejścia: ręczne dodanie pojazdu albo import historii z CSV.
- */
+
+
+
+
 @Composable
 fun EmptyGarageScreen(vm: AppViewModel) {
     val context = LocalContext.current
@@ -65,7 +65,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                 if (text.isNullOrBlank()) {
                     snackbarHostState.showSnackbar("Nie udało się odczytać pliku CSV.")
                 } else {
-                    // Baza jest pusta, więc import zastępujący jest bezpieczny i daje wierną historię.
+                    
                     vm.importCsv(text, replace = true)
                 }
                 readingImport = false

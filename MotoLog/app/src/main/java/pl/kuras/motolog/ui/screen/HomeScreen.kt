@@ -230,8 +230,8 @@ private fun RangeCard(
     onOpenCalculator: () -> Unit
 ) {
     val todayEpoch = LocalDate.now().toEpochDay()
-    // Zasięg PRZEWIDYWANY: ostatnie pełne tankowanie + km już zapisane + szacunek
-    // przejechanych km od ostatniego wpisu (średni dzienny przebieg z historii).
+    
+    
     val estimate = remember(vehicle.id, entries, todayEpoch) {
         FuelLevelEstimator.estimate(vehicle, entries, todayEpoch)
     }
