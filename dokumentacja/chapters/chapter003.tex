@@ -1,14 +1,10 @@
-﻿\chapter{Modelowanie systemu i jego otoczenia}
+\chapter{Modelowanie systemu i jego otoczenia}
 \label{cha:modelowanie_systemu}
 
-W~niniejszym rozdziale opracowano modele analityczno-projektowe systemu \textbf{MotoLog} w~języku UML, obrazujące jego funkcje, przebieg procesów, komunikację między komponentami oraz zmianę stanów obiektów. Modelowanie rozpoczyna diagram przypadków użycia, w~ramach którego zdefiniowano aktorów, wykaz przypadków użycia, ich powiązanie z~wymaganiami funkcjonalnymi oraz szczegółowe scenariusze głównych operacji.
+W~niniejszym rozdziale przedstawiono analityczno-projektowe modele opracowane w~notacji UML, które przekładają wymagania z~Rozdziału~\ref{cha:analiza_wymagan} na formalny opis działania aplikacji. Modelowanie obejmuje cztery uzupełniające się perspektywy: strukturę funkcjonalną i~granice systemu na diagramie przypadków użycia wraz ze scenariuszami kluczowych operacji, szczegółowy przebieg procesów rejestracji tankowania i~wydatku na diagramach aktywności, czasową wymianę komunikatów między komponentami na diagramach sekwencji oraz cykl życia wybranych obiektów na diagramach stanów.
 
-% ==============================================================================
 \section{Diagram przypadków użycia}
 \label{sec:diagram_przypadkow_uzycia}
-
-\subsection{Identyfikacja aktorów}
-\label{subsec:identyfikacja_aktorow}
 
 W~ramach projektowanego systemu zdefiniowano dwóch kluczowych aktorów wchodzących w~interakcję z~aplikacją:
 
@@ -47,47 +43,70 @@ Wyodrębnione przypadki użycia projektowanego systemu (Tabela~\ref{tab:zestawie
     \zrodloLT{3}{Opracowanie własne.}
     \endlastfoot
 
-    \hypertarget{uc:UC01}{UC01} & Zarządzanie profilami pojazdów & Użytkownik \\
+    \hypertarget{uc:UC01}{UC01} & Dodaj profil pojazdu & Użytkownik \\
     \hline
-    \hypertarget{uc:UC02}{UC02} & Przełączanie aktywnego pojazdu & Użytkownik \\
+    \hypertarget{uc:UC02}{UC02} & Edytuj profil pojazdu & Użytkownik \\
     \hline
-    \hypertarget{uc:UC03}{UC03} & Rejestracja wpisu tankowania & Użytkownik \\
+    \hypertarget{uc:UC03}{UC03} & Usuń profil pojazdu & Rozszerzający UC02 \\
     \hline
-    \hypertarget{uc:UC04}{UC04} & Obliczenie średniego zużycia paliwa/energii & Wykorzystywany przez UC03 \\
+    \hypertarget{uc:UC04}{UC04} & Przełącz aktywny pojazd & Użytkownik \\
     \hline
-    \hypertarget{uc:UC05}{UC05} & Kalkulacja zasięgu i~symulacja kosztów & Użytkownik \\
+    \hypertarget{uc:UC05}{UC05} & Zarejestruj tankowanie & Użytkownik \\
     \hline
-    \hypertarget{uc:UC06}{UC06} & Rejestracja wydatku eksploatacyjnego & Użytkownik \\
+    \hypertarget{uc:UC06}{UC06} & Zweryfikuj spójność danych tankowania & Wykorzystywany przez UC05 \\
     \hline
-    \hypertarget{uc:UC07}{UC07} & Konfiguracja i~edycja przypomnień & Rozszerzający UC06 \\
+    \hypertarget{uc:UC07}{UC07} & Oblicz średnie zużycie & Rozszerzający UC05 \\
     \hline
-    \hypertarget{uc:UC08}{UC08} & Wyzwalanie lokalnego powiadomienia & System Android \\
+    \hypertarget{uc:UC08}{UC08} & Skanuj paragon (OCR) & Rozszerzający UC05 \\
     \hline
-    \hypertarget{uc:UC09}{UC09} & Przeglądanie analiz i~prognozy budżetowej & Użytkownik \\
+    \hypertarget{uc:UC09}{UC09} & Oblicz zasięg i~zapotrzebowanie na trasę & Użytkownik \\
     \hline
-    \hypertarget{uc:UC10}{UC10} & Przeglądanie i~edycja historii eksploatacji & Użytkownik \\
+    \hypertarget{uc:UC10}{UC10} & Zarejestruj wydatek eksploatacyjny & Użytkownik \\
     \hline
-    \hypertarget{uc:UC11}{UC11} & Rozpoznawanie danych z~paragonu (OCR) & Rozszerzający UC03 \\
+    \hypertarget{uc:UC11}{UC11} & Konfiguruj przypomnienia & Rozszerzający UC10, UC15 \\
     \hline
-    \hypertarget{uc:UC12}{UC12} & Eksport oraz import historii z~pliku CSV & Użytkownik \\
+    \hypertarget{uc:UC12}{UC12} & Wyzwól lokalne powiadomienie & System Android \\
+    \hline
+    \hypertarget{uc:UC13}{UC13} & Przeglądaj analizy i~prognozę budżetu & Użytkownik \\
+    \hline
+    \hypertarget{uc:UC14}{UC14} & Przeglądaj historię wpisów & Użytkownik \\
+    \hline
+    \hypertarget{uc:UC15}{UC15} & Edytuj wpis w~historii & Rozszerzający UC14 \\
+    \hline
+    \hypertarget{uc:UC16}{UC16} & Usuń wpis z~historii & Rozszerzający UC15 \\
+    \hline
+    \hypertarget{uc:UC17}{UC17} & Eksportuj historię do CSV & Użytkownik \\
+    \hline
+    \hypertarget{uc:UC18}{UC18} & Importuj historię z~CSV & Użytkownik \\
     \hline
 \end{longtable}
 \endgroup
 
-\subsection{Diagram przypadków użycia}
+\subsection{Diagram i~opis relacji}
 \label{subsec:diagram_uc}
 
 \figurename~\ref{fig:diagram_przypadkow_uzycia} przedstawia diagram przypadków użycia projektowanego systemu.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{figures/UseCaseDiagram1.eps}
+    \includegraphics[width=1\linewidth]{figures/diagramy/UseCaseDiagram1.eps}
     \caption{Diagram przypadków użycia}
     \label{fig:diagram_przypadkow_uzycia}
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}
 
-Na diagramie zastosowano relację «include» między przypadkami UC03 i~UC04 -- wyliczenie średniego zużycia paliwa/energii jest obowiązkowym elementem zapisu pełnego tankowania. Relację «extend» wykorzystano przy przypadkach UC11 (opcjonalne pobranie danych z~paragonu przez moduł OCR) oraz UC07 (opcjonalne zdefiniowanie przypomnienia podczas rejestracji wydatku). Pozostałe linie na diagramie stanowią asocjacje wskazujące udział aktorów w~realizacji poszczególnych operacji.
+Na diagramie (\figurename~\ref{fig:diagram_przypadkow_uzycia}) wyróżniono relacje zawierania (\emph{«include»}) oraz rozszerzenia (\emph{«extend»}):
+\begin{itemize}
+    \item \textbf{Relacja «include»:} łączy przypadek \hyperlink{uc:UC05}{UC05} (Zarejestruj tankowanie) z~\hyperlink{uc:UC06}{UC06} (Zweryfikuj spójność danych tankowania), ponieważ kontrola przebiegu oraz kwot (\hyperlink{rb:RB-01}{RB-01}, \hyperlink{rb:RB-04}{RB-04}, \hyperlink{rb:RB-05}{RB-05}) jest obowiązkowym krokiem każdego zapisu.
+    \item \textbf{Relacje «extend»:} modelują operacje opcjonalne lub wywoływane warunkowo:
+    \begin{itemize}
+        \item \hyperlink{uc:UC07}{UC07} (Oblicz średnie zużycie) oraz \hyperlink{uc:UC08}{UC08} (Skanuj paragon) rozszerzają rejestrację tankowania (\hyperlink{uc:UC05}{UC05}),
+        \item \hyperlink{uc:UC11}{UC11} (Konfiguruj przypomnienia) rozszerza dodawanie wydatku (\hyperlink{uc:UC10}{UC10}) oraz edycję wpisu (\hyperlink{uc:UC15}{UC15}),
+        \item \hyperlink{uc:UC03}{UC03} (Usuń profil pojazdu) rozszerza jego edycję (\hyperlink{uc:UC02}{UC02}), a~\hyperlink{uc:UC16}{UC16} (Usuń wpis) rozszerza edycję wpisu (\hyperlink{uc:UC15}{UC15}), która z~kolei wynika z~przeglądania historii (\hyperlink{uc:UC14}{UC14}).
+    \end{itemize}
+\end{itemize}
+Pozostałe połączenia stanowią asocjacje wskazujące bezpośredni udział Użytkownika oraz Systemu Android w~poszczególnych operacjach.
+
 
 \subsection{Powiązanie wymagań funkcjonalnych z diagramem}
 \label{subsec:powiazanie_wf_diagram}
@@ -119,29 +138,29 @@ Każde wymaganie funkcjonalne zdefiniowane wcześniej (Rozdział~\ref{cha:analiz
     \zrodloLT{4}{Opracowanie własne na podstawie analizy wymagań.}
     \endlastfoot
 
-    \hyperlink{wf:WF-01}{WF-01} & Dodawanie profili pojazdów. & Użytkownik & \hyperlink{uc:UC01}{UC01} \\
+    \hyperlink{wf:WF-01}{WF-01} & Dodawanie, edycja i~usuwanie profili pojazdów. & Użytkownik & \hyperlink{uc:UC01}{UC01}, \hyperlink{uc:UC02}{UC02}, \hyperlink{uc:UC03}{UC03} \\
     \hline
-    \hyperlink{wf:WF-02}{WF-02} & Rejestracja tankowania/ładowania. & Użytkownik & \hyperlink{uc:UC03}{UC03} \\
+    \hyperlink{wf:WF-02}{WF-02} & Rejestracja i~walidacja spójności danych tankowania. & Użytkownik & \hyperlink{uc:UC05}{UC05}, \hyperlink{uc:UC06}{UC06} \\
     \hline
-    \hyperlink{wf:WF-03}{WF-03} & Obliczanie średniego zużycia. & ------ & \hyperlink{uc:UC04}{UC04} \\
+    \hyperlink{wf:WF-03}{WF-03} & Obliczanie średniego zużycia. & ------ & \hyperlink{uc:UC07}{UC07} \\
     \hline
-    \hyperlink{wf:WF-04}{WF-04} & Wyliczanie zasięgu pojazdu i~zapotrzebowania na planowaną trasę. & Użytkownik & \hyperlink{uc:UC05}{UC05} \\
+    \hyperlink{wf:WF-04}{WF-04} & Wyliczanie zasięgu pojazdu i~zapotrzebowania na planowaną trasę. & Użytkownik & \hyperlink{uc:UC09}{UC09} \\
     \hline
-    \hyperlink{wf:WF-05}{WF-05} & Rejestracja wydatków eksploatacyjnych z~kategoriami. & Użytkownik & \hyperlink{uc:UC06}{UC06} \\
+    \hyperlink{wf:WF-05}{WF-05} & Rejestracja wydatków eksploatacyjnych z~kategoriami. & Użytkownik & \hyperlink{uc:UC10}{UC10} \\
     \hline
-    \hyperlink{wf:WF-06}{WF-06} & Planowanie przypomnień i~wyzwalanie powiadomień w~tle. & Użytkownik / System Android & \hyperlink{uc:UC07}{UC07}, \hyperlink{uc:UC08}{UC08} \\
+    \hyperlink{wf:WF-06}{WF-06} & Planowanie przypomnień i~wyzwalanie powiadomień w~tle. & Użytkownik / System Android & \hyperlink{uc:UC11}{UC11}, \hyperlink{uc:UC12}{UC12} \\
     \hline
-    \hyperlink{wf:WF-07}{WF-07} & Przeglądanie miesięcznej prognozy wydatków. & Użytkownik & \hyperlink{uc:UC09}{UC09} \\
+    \hyperlink{wf:WF-07}{WF-07} & Przeglądanie miesięcznej prognozy wydatków. & Użytkownik & \hyperlink{uc:UC13}{UC13} \\
     \hline
-    \hyperlink{wf:WF-08}{WF-08} & Przełączanie aktywnego widoku między pojazdami. & Użytkownik & \hyperlink{uc:UC02}{UC02} \\
+    \hyperlink{wf:WF-08}{WF-08} & Przełączanie aktywnego widoku między pojazdami. & Użytkownik & \hyperlink{uc:UC04}{UC04} \\
     \hline
-    \hyperlink{wf:WF-09}{WF-09} & Przeglądanie i~edycja historii eksploatacji. & Użytkownik & \hyperlink{uc:UC10}{UC10} \\
+    \hyperlink{wf:WF-09}{WF-09} & Przeglądanie, edycja i~usuwanie wpisów historii eksploatacji. & Użytkownik & \hyperlink{uc:UC14}{UC14}, \hyperlink{uc:UC15}{UC15}, \hyperlink{uc:UC16}{UC16} \\
     \hline
-    \hyperlink{wf:WF-10}{WF-10} & Zapis i~odczyt danych w~lokalnej bazie offline. & ------ & \hyperlink{uc:UC01}{UC01}, \hyperlink{uc:UC03}{UC03}, \hyperlink{uc:UC06}{UC06}, \hyperlink{uc:UC10}{UC10}, \hyperlink{uc:UC12}{UC12} \\
+    \hyperlink{wf:WF-10}{WF-10} & Zapis i~odczyt danych w~lokalnej bazie offline. & ------ & \hyperlink{uc:UC01}{UC01}--\hyperlink{uc:UC03}{UC03}, \hyperlink{uc:UC05}{UC05}, \hyperlink{uc:UC10}{UC10}, \hyperlink{uc:UC14}{UC14}--\hyperlink{uc:UC18}{UC18} \\
     \hline
-    \hyperlink{wf:WF-11}{WF-11} & Skanowanie paragonu i~odczyt danych przez moduł OCR. & Użytkownik & \hyperlink{uc:UC11}{UC11} \\
+    \hyperlink{wf:WF-11}{WF-11} & Skanowanie paragonu i~odczyt danych przez moduł OCR. & Użytkownik & \hyperlink{uc:UC08}{UC08} \\
     \hline
-    \hyperlink{wf:WF-12}{WF-12} & Eksport oraz import historii z~pliku CSV. & Użytkownik & \hyperlink{uc:UC12}{UC12} \\
+    \hyperlink{wf:WF-12}{WF-12} & Eksport oraz import historii z~pliku CSV. & Użytkownik & \hyperlink{uc:UC17}{UC17}, \hyperlink{uc:UC18}{UC18} \\
     \hline
 \end{longtable}
 \endgroup
@@ -149,17 +168,17 @@ Każde wymaganie funkcjonalne zdefiniowane wcześniej (Rozdział~\ref{cha:analiz
 \subsection{Szczegółowe specyfikacje przypadków użycia}
 \label{subsec:scenariusze_przypadkow_uzycia}
 
-W~wyniku analizy wymagań funkcjonalnych (Rozdział~\ref{cha:analiza_wymagan}) oraz opracowanego modelu funkcjonalnego (\figurename~\ref{fig:diagram_przypadkow_uzycia}) poniżej przedstawiono szczegółowe specyfikacje dwóch kluczowych przypadków użycia: UC03 (wykorzystującego relację «include») oraz UC06 (wykorzystującego relację «extend»).
+W~wyniku analizy wymagań funkcjonalnych (Rozdział~\ref{cha:analiza_wymagan}) oraz opracowanego modelu funkcjonalnego (\figurename~\ref{fig:diagram_przypadkow_uzycia}) poniżej przedstawiono szczegółowe specyfikacje dwóch kluczowych przypadków użycia: UC05 (wykorzystującego relację «include» oraz «extend») oraz UC10 (wykorzystującego relację «extend»).
 
-\noindent\textbf{Przypadek użycia UC03: Rejestracja wpisu tankowania}
+\noindent\textbf{Przypadek użycia UC05: Zarejestruj tankowanie}
 
-Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktualizacją przebiegu i~wyliczeniem średniego zużycia. Poniższe zestawienia definiują jego podstawowe parametry oraz warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc1_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc1}).
+Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfikacją spójności danych, aktualizacją przebiegu i~warunkowym wyliczeniem średniego zużycia. Poniższe zestawienia definiują jego podstawowe parametry oraz warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc1_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc1}).
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\bfseries\arraybackslash}m{4.2cm}|m{\dimexpr\linewidth - 4.2cm - 4\tabcolsep - 3\arrayrulewidth\relax}|}
-    \caption{Parametry przypadku użycia UC03}
+    \caption{Parametry przypadku użycia UC05}
     \label{tab:specyfikacja_uc1_parametry} \\
     \hline
     \rowcolor{tableheader}
@@ -180,17 +199,17 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
     \zrodloLT{2}{Opracowanie własne.}
     \endlastfoot
 
-    Identyfikator & UC03 \\
+    Identyfikator & UC05 \\
     \hline
-    Nazwa & Rejestracja wpisu tankowania \\
+    Nazwa & Zarejestruj tankowanie \\
     \hline
     Aktor główny & Użytkownik \\
     \hline
-    Cel & Wprowadzenie danych o~zrealizowanym tankowaniu, aktualizacja stanu licznika pojazdu oraz obliczenie średniego zużycia paliwa/energii. \\
+    Cel & Wprowadzenie danych o~zrealizowanym tankowaniu, weryfikacja ich spójności, aktualizacja stanu licznika pojazdu oraz opcjonalne obliczenie średniego zużycia paliwa/energii. \\
     \hline
     Warunki początkowe & Aplikacja jest uruchomiona, a~w~systemie istnieje co najmniej jeden aktywny profil pojazdu. \\
     \hline
-    Powiązania & «include» UC04~--~Obliczenie średniego zużycia paliwa/energii, «extend» UC11~--~Rozpoznawanie danych z~paragonu (OCR) \\
+    Powiązania & «include» UC06~--~Zweryfikuj spójność danych tankowania; «extend» UC07~--~Oblicz średnie zużycie; «extend» UC08~--~Skanuj paragon (OCR) \\
     \hline
     Warunki końcowe -- sukces & Nowy wpis tankowania został zapisany w~bazie danych, stan licznika pojazdu zaktualizowany, a~w~przypadku tankowania do pełna (bez pominiętego wcześniejszego wpisu) wyliczono średnie spalanie dla wybranego źródła zasilania. \\
     \hline
@@ -203,7 +222,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\centering\arraybackslash}m{1.2cm}|*{2}{m{\dimexpr(\linewidth - 1.2cm - 6\tabcolsep - 4\arrayrulewidth)/2\relax}|}}
-    \caption{Przebieg główny przypadku użycia UC03}
+    \caption{Przebieg główny przypadku użycia UC05}
     \label{tab:przebieg_glowny_uc1} \\
     \hline
     \rowcolor{tableheader}
@@ -224,18 +243,20 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
     \zrodloLT{3}{Opracowanie własne.}
     \endlastfoot
 
-    \hypertarget{uc03:krok1}{1} & Wybiera opcję dodania nowego tankowania. & Wyświetla formularz z~podpowiedzią bieżącej daty, ostatniego stanu licznika oraz domyślnie zaznaczonym ostatnio tankowanym źródłem zasilania. \\
+    \hypertarget{uc05:krok1}{1} & Wybiera opcję dodania nowego tankowania. & Wyświetla formularz z~podpowiedzią bieżącej daty, ostatniego stanu licznika oraz domyślnie zaznaczonym ostatnio tankowanym źródłem zasilania. \\
     \hline
-    \hypertarget{uc03:krok2}{2} & Potwierdza lub zmienia źródło zasilania oraz wprowadza stan licznika, ilość paliwa/energii i~łączny koszt (ręcznie lub skanując paragon przez OCR -- \hyperlink{uc:UC11}{UC11}). & Na bieżąco przelicza trzecią wartość na podstawie dwóch wpisanych (\hyperlink{rb:RB-04}{RB-04}). \\
+    \hypertarget{uc05:krok2}{2} & Potwierdza lub zmienia źródło zasilania oraz wprowadza stan licznika, ilość paliwa/energii i~łączny koszt (ręcznie lub skanując paragon przez OCR -- \hyperlink{uc:UC08}{UC08}). & Na bieżąco przelicza trzecią wartość na podstawie dwóch wpisanych (\hyperlink{rb:RB-04}{RB-04}). \\
     \hline
-    \hypertarget{uc03:krok3}{3} & Zatwierdza formularz przyciskiem zapisu. & Sprawdza poprawność przebiegu (\hyperlink{rb:RB-01}{RB-01}) oraz daty (\hyperlink{rb:RB-05}{RB-05}) i~wylicza średnie spalanie dla wybranego źródła zasilania (\hyperlink{uc:UC04}{UC04}, \hyperlink{rb:RB-02}{RB-02}). \\
+    \hypertarget{uc05:krok3}{3} & Zatwierdza formularz przyciskiem zapisu. & Weryfikuje spójność danych (\hyperlink{uc:UC06}{UC06}: \hyperlink{rb:RB-01}{RB-01}, \hyperlink{rb:RB-04}{RB-04}, \hyperlink{rb:RB-05}{RB-05}) oraz wylicza średnie spalanie przy tankowaniu do pełna (\hyperlink{uc:UC07}{UC07}, \hyperlink{rb:RB-02}{RB-02}). \\
     \hline
-    \hypertarget{uc03:krok4}{4} & --- & Zapisuje wpis w~bazie danych (\hyperlink{wf:WF-10}{WF-10}) i~aktualizuje stan licznika pojazdu. \\
+    \hypertarget{uc05:krok4}{4} & --- & Zapisuje wpis w~bazie danych (\hyperlink{wf:WF-10}{WF-10}) i~aktualizuje stan licznika pojazdu. \\
     \hline
-    \hypertarget{uc03:krok5}{5} & --- & Wyświetla potwierdzenie zapisu, prezentuje wyliczone spalanie i~odświeża ekran główny. \\
+    \hypertarget{uc05:krok5}{5} & --- & Wyświetla potwierdzenie zapisu, prezentuje wyliczone spalanie i~odświeża ekran główny. \\
     \hline
 \end{longtable}
 \endgroup
+
+
 
 Ścieżki alternatywne oraz reakcje systemu na błędy walidacji i~odczytu OCR definiuje poniższa specyfikacja (Tabela~\ref{tab:scenariusz_alt_uc1}).
 
@@ -243,7 +264,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\centering\arraybackslash}m{1.4cm}|*{2}{m{\dimexpr(\linewidth - 1.4cm - 6\tabcolsep - 4\arrayrulewidth)/2\relax}|}}
-    \caption{Scenariusze alternatywne i~wyjątkowe dla przypadku użycia UC03}
+    \caption{Scenariusze alternatywne i~wyjątkowe dla przypadku użycia UC05}
     \label{tab:scenariusz_alt_uc1} \\
     \hline
     \rowcolor{tableheader}
@@ -264,7 +285,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
     \zrodloLT{3}{Opracowanie własne.}
     \endlastfoot
 
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A1 -- Stan licznika mniejszy lub równy poprzedniemu (\hyperlink{rb:RB-01}{RB-01})}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A1 -- Stan licznika mniejszy lub równy poprzedniemu (po kroku 3, \hyperlink{rb:RB-01}{RB-01})}} \\
     \hline
     A1.1 & --- & Wykrywa, że wprowadzony stan licznika jest mniejszy lub równy wartości z~poprzedniego wpisu. \\
     \hline
@@ -272,19 +293,19 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
     \hline
     A1.3 & Poprawia wartość przebiegu w~formularzu. & Aktualizuje dane w~formularzu i~przelicza brakującą wartość kwotową (\hyperlink{rb:RB-04}{RB-04}). \\
     \hline
-    A1.4 & Ponownie zatwierdza formularz przyciskiem zapisu. & Powraca do weryfikacji w~\hyperlink{uc03:krok3}{kroku~3} przebiegu głównego. \\
+    A1.4 & Ponownie zatwierdza formularz przyciskiem zapisu. & Powraca do weryfikacji w~\hyperlink{uc05:krok3}{kroku~3} przebiegu głównego. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A2 -- Rejestracja z~datą wsteczną (\hyperlink{rb:RB-05}{RB-05})}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A2 -- Rejestracja z~datą wsteczną (po kroku 3, \hyperlink{rb:RB-05}{RB-05})}} \\
     \hline
     A2.1 & --- & Wykrywa, że data wpisu jest wcześniejsza niż data poprzedniego tankowania. \\
     \hline
     A2.2 & --- & Wyświetla okno ostrzegawcze o~możliwym zaburzeniu statystyk z~opcją kontynuacji lub anulowania. \\
     \hline
-    A2.3 & Wybiera anulowanie zapisu lub potwierdza kontynuację. & Po anulowaniu cofa do edycji daty w~\hyperlink{uc03:krok2}{kroku~2}; po potwierdzeniu przechodzi do zapisu w~\hyperlink{uc03:krok4}{kroku~4}. \\
+    A2.3 & Potwierdza chęć zapisu mimo ostrzeżenia. & Weryfikuje warunki wyliczenia spalania (\hyperlink{uc:UC07}{UC07}) i~przechodzi do zapisu w~\hyperlink{uc05:krok4}{kroku~4}. \\
     \hline
-    A2.4 & Wprowadza skorygowaną datę i~ponawia zapis. & Powraca do weryfikacji w~\hyperlink{uc03:krok3}{kroku~3} przebiegu głównego. \\
+    A2.4 & Anuluje zapis i~koryguje datę w~formularzu. & Cofa do edycji w~\hyperlink{uc05:krok2}{kroku~2}, a~po ponownym zatwierdzeniu wraca do~\hyperlink{uc05:krok3}{kroku~3}. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A3 -- Niepełny odczyt danych z~paragonu (\hyperlink{uc:UC11}{UC11})}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A3 -- Niepełny odczyt danych z~paragonu (w trakcie kroku 2, \hyperlink{uc:UC08}{UC08})}} \\
     \hline
     A3.1 & --- & Moduł OCR nie odczytuje wszystkich pól z~fotografii lub rozpoznaje je błędnie. \\
     \hline
@@ -292,26 +313,26 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~aktuali
     \hline
     A3.3 & Powtarza wykonanie zdjęcia paragonu; ręcznie uzupełnia i~koryguje pola formularza (\hyperlink{wf:WF-11}{WF-11}). & Ponownie przetwarza nowy obraz; przelicza brakującą wartość kwotową (\hyperlink{rb:RB-04}{RB-04}). \\
     \hline
-    A3.4 & Zatwierdza uzupełniony formularz przyciskiem zapisu. & Powraca do weryfikacji w~\hyperlink{uc03:krok3}{kroku~3} przebiegu głównego. \\
+    A3.4 & Zatwierdza uzupełniony formularz przyciskiem zapisu. & Powraca do weryfikacji w~\hyperlink{uc05:krok3}{kroku~3} przebiegu głównego. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A4 -- Oznaczenie pominiętego tankowania (\hyperlink{rb:RB-02}{RB-02})}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A4 -- Oznaczenie pominiętego tankowania (w trakcie kroku 2, \hyperlink{rb:RB-02}{RB-02})}} \\
     \hline
     A4.1 & Zaznacza w~formularzu opcję pominięcia poprzedniego tankowania. & Oznacza wpis jako rozpoczynający nowy cykl pomiaru spalania. \\
     \hline
-    A4.2 & Zatwierdza formularz przyciskiem zapisu. & Pomija wyliczenie średniego spalania dla bieżącego wpisu (\hyperlink{rb:RB-02}{RB-02}) i~przechodzi do zapisu w~\hyperlink{uc03:krok4}{kroku~4}. \\
+    A4.2 & Zatwierdza formularz przyciskiem zapisu. & Pomija wyliczenie średniego spalania (\hyperlink{uc:UC07}{UC07}, \hyperlink{rb:RB-02}{RB-02}) i~przechodzi do zapisu w~\hyperlink{uc05:krok4}{kroku~4}. \\
     \hline
 \end{longtable}
 \endgroup
 
-\noindent\textbf{Przypadek użycia UC06: Rejestracja wydatku eksploatacyjnego}
+\noindent\textbf{Przypadek użycia UC10: Zarejestruj wydatek eksploatacyjny}
 
-Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz planowania przypomnień według daty lub przebiegu. Poniższe zestawienia tabelaryczne definiują jego podstawowe parametry i~warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc2_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc2}).
+Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjonalnego planowania przypomnień według daty lub przebiegu. Poniższe zestawienia tabelaryczne definiują jego podstawowe parametry i~warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc2_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc2}).
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\bfseries\arraybackslash}m{4.2cm}|m{\dimexpr\linewidth - 4.2cm - 4\tabcolsep - 3\arrayrulewidth\relax}|}
-    \caption{Parametry przypadku użycia UC06}
+    \caption{Parametry przypadku użycia UC10}
     \label{tab:specyfikacja_uc2_parametry} \\
     \hline
     \rowcolor{tableheader}
@@ -332,9 +353,9 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
     \zrodloLT{2}{Opracowanie własne.}
     \endlastfoot
 
-    Identyfikator & UC06 \\
+    Identyfikator & UC10 \\
     \hline
-    Nazwa & Rejestracja wydatku eksploatacyjnego \\
+    Nazwa & Zarejestruj wydatek eksploatacyjny \\
     \hline
     Aktor główny & Użytkownik \\
     \hline
@@ -342,9 +363,9 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
     \hline
     Warunki początkowe & Aplikacja jest uruchomiona, a~w~systemie istnieje co najmniej jeden aktywny profil pojazdu. \\
     \hline
-    Powiązania & «extend» UC07~--~Konfiguracja i~edycja przypomnień \\
+    Powiązania & «extend» UC11~--~Konfiguruj przypomnienia \\
     \hline
-    Warunki końcowe -- sukces & Informacja o~wydatku została zapisana w~bazie danych, a~zaplanowane powiadomienia zarejestrowano w~systemie. \\
+    Warunki końcowe -- sukces & Informacja o~wydatku została zapisana w~bazie danych, a~ewentualne powiadomienia zarejestrowano w~systemie. \\
     \hline
     Warunki końcowe -- niepowodzenie & Wydatek nie został zapisany. System wyświetlił komunikat o~brakujących lub błędnych danych formularza. \\
     \hline
@@ -355,7 +376,7 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\centering\arraybackslash}m{1.2cm}|*{2}{m{\dimexpr(\linewidth - 1.2cm - 6\tabcolsep - 4\arrayrulewidth)/2\relax}|}}
-    \caption{Przebieg główny przypadku użycia UC06}
+    \caption{Przebieg główny przypadku użycia UC10}
     \label{tab:przebieg_glowny_uc2} \\
     \hline
     \rowcolor{tableheader}
@@ -376,26 +397,28 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
     \zrodloLT{3}{Opracowanie własne.}
     \endlastfoot
 
-    1 & Przechodzi do modułu kosztów i~wybiera dodanie nowego wydatku. & Wyświetla formularz z~wyborem kategorii, kwotą, datą oraz opcją przypomnień. \\
+    \hypertarget{uc10:krok1}{1} & Przechodzi do modułu kosztów i~wybiera dodanie nowego wydatku. & Wyświetla formularz wydatku (kategoria, kwota, data, opcja przypomnień). \\
     \hline
-    2 & Wybiera kategorię wydatku (np. ubezpieczenie, naprawa), podaje kwotę i~datę. & Weryfikuje dane i~proponuje automatyczne przypomnienie 7~dni przed terminem (\hyperlink{rb:RB-03}{RB-03}). \\
+    \hypertarget{uc10:krok2}{2} & Wybiera kategorię wydatku (np. ubezpieczenie, naprawa), podaje kwotę i~datę. & Przeprowadza walidację danych i~dla poprawnych wartości proponuje domyślne przypomnienie 7~dni przed terminem (\hyperlink{rb:RB-03}{RB-03}). \\
     \hline
-    3 & Przechodzi do konfiguracji przypomnień (\hyperlink{uc:UC07}{UC07}). & Umożliwia modyfikację terminu powiadomienia oraz dodanie kolejnych terminów. \\
+    \hypertarget{uc10:krok3}{3} & Opcjonalnie włącza i~konfiguruje terminy przypomnień (\hyperlink{uc:UC11}{UC11}). & Udostępnia edycję terminu oraz dodanie kolejnych powiadomień. \\
     \hline
-    4 & Zatwierdza formularz przyciskiem zapisu. & Zapisuje wydatek w~bazie danych (\hyperlink{wf:WF-10}{WF-10}) oraz rejestruje zaplanowane powiadomienia. \\
+    \hypertarget{uc10:krok4}{4} & Zatwierdza formularz przyciskiem zapisu. & Zapisuje wydatek w~lokalnej bazie (\hyperlink{wf:WF-10}{WF-10}) oraz rejestruje zaplanowane powiadomienia. \\
     \hline
-    5 & --- & Wyświetla potwierdzenie zapisu i~odświeża listę wydatków. \\
+    \hypertarget{uc10:krok5}{5} & --- & Wyświetla potwierdzenie zapisu i~odświeża listę wydatków. \\
     \hline
 \end{longtable}
 \endgroup
 
-Ścieżki alternatywne dla rejestracji wydatku bez planowania przypomnień definiuje poniższa specyfikacja (Tabela~\ref{tab:scenariusz_alt_uc2}).
+\clearpage
+
+Ścieżki alternatywne dla rejestracji wydatku oraz obsługi błędów walidacji definiuje poniższa specyfikacja (Tabela~\ref{tab:scenariusz_alt_uc2}).
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{|>{\centering\arraybackslash}m{1.4cm}|*{2}{m{\dimexpr(\linewidth - 1.4cm - 6\tabcolsep - 4\arrayrulewidth)/2\relax}|}}
-    \caption{Scenariusze alternatywne i~wyjątkowe dla przypadku użycia UC06}
+    \caption{Scenariusze alternatywne i~wyjątkowe dla przypadku użycia UC10}
     \label{tab:scenariusz_alt_uc2} \\
     \hline
     \rowcolor{tableheader}
@@ -416,21 +439,21 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
     \zrodloLT{3}{Opracowanie własne.}
     \endlastfoot
 
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A1 -- Rejestracja wydatku bez planowania przypomnień}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A1 -- Rejestracja wydatku bez planowania przypomnień (w trakcie kroku 3)}} \\
     \hline
-    A1.1 & Pozostawia opcję przypomnień wyłączoną (np. wydatek jednorazowy). & Pomija konfigurację powiadomienia (\hyperlink{uc:UC07}{UC07}) i~oczekuje na zatwierdzenie. \\
+    A1.1 & Pozostawia opcję przypomnień wyłączoną (np. wydatek jednorazowy). & Pomija konfigurację powiadomienia (\hyperlink{uc:UC11}{UC11}) i~oczekuje na zatwierdzenie. \\
     \hline
-    A1.2 & Zatwierdza formularz przyciskiem zapisu. & Zapisuje wydatek w~bazie danych (\hyperlink{wf:WF-10}{WF-10}) bez planowania powiadomień. \\
+    A1.2 & Zatwierdza formularz przyciskiem zapisu. & Zapisuje wydatek w~lokalnej bazie (\hyperlink{wf:WF-10}{WF-10}) bez planowania powiadomień. \\
     \hline
-    A1.3 & --- & Wyświetla potwierdzenie zapisu i~odświeża listę wydatków. \\
+    A1.3 & --- & Przechodzi do potwierdzenia zapisu w~\hyperlink{uc10:krok5}{kroku~5} przebiegu głównego. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A2 -- Brakujące lub błędne dane formularza}} \\
+    \multicolumn{3}{|l|}{\cellcolor{tableheader!50}\textbf{Wariant A2 -- Brakujące lub błędne dane formularza (po kroku 2)}} \\
     \hline
     A2.1 & --- & Wykrywa brak wymaganych pól lub niepoprawną kwotę podczas walidacji danych. \\
     \hline
     A2.2 & --- & Blokuje przejście dalej i~wyświetla komunikat o~błędzie w~formularzu. \\
     \hline
-    A2.3 & Uzupełnia brakujące pola i~poprawia błędne wartości. & Ponownie weryfikuje dane i~wraca do kroku~2 przebiegu głównego. \\
+    A2.3 & Uzupełnia brakujące pola i~poprawia błędne wartości. & Powraca do ponownej walidacji w~\hyperlink{uc10:krok2}{kroku~2} przebiegu głównego. \\
     \hline
 \end{longtable}
 \endgroup
@@ -440,37 +463,37 @@ Proces UC06 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz plano
 \section{Diagramy aktywności}
 \label{sec:diagramy_aktywnosci}
 
-Poniżej opracowano dwa diagramy aktywności UML obrazujące przepływ czynności, podział ról między partycjami oraz warunki decyzyjne dla przypadków użycia: rejestracji wpisu tankowania (UC03) oraz rejestracji wydatku eksploatacyjnego (UC06).
+Poniżej opracowano dwa diagramy aktywności UML obrazujące przepływ czynności, podział ról między partycjami oraz warunki decyzyjne dla przypadków użycia: rejestracji tankowania (UC05) oraz rejestracji wydatku eksploatacyjnego (UC10).
 
 
-\subsection{Diagram aktywności procesu rejestracji wpisu tankowania (UC03)}
+\subsection{Diagram aktywności procesu rejestracji tankowania (UC05)}
 \label{subsec:diagram_aktywnosci_uc03}
 
-Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) przedstawia przepływ czynności dla przypadku użycia UC03. Podzielono go na dwie partycje: \textbf{Użytkownik} oraz \textbf{System}. Przebieg procesu obejmuje następujące kroki:
+Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) przedstawia przepływ czynności dla przypadku użycia UC05. Podzielono go na dwie partycje: \textbf{Użytkownik} oraz \textbf{System}. Przebieg procesu obejmuje następujące kroki:
 
 \begin{enumerate}
     \item Proces rozpoczyna się od stanu początkowego ,,Użytkownik jest na ekranie głównym''.
     \item Użytkownik wykonuje ,,Dodanie nowego tankowania'', co prowadzi do ,,Wyświetlenia formularza'' przez system.
-    \item Następnie pojawia się decyzja ,,Czy skanować paragon?'' (\hyperlink{uc:UC11}{UC11}):
+    \item Następnie pojawia się decyzja ,,Czy skanować paragon?'' (\hyperlink{uc:UC08}{UC08}):
     \begin{itemize}
         \item jeśli tak, użytkownik wykonuje ,,Zdjęcie paragonu'', system realizuje ,,Odczyt danych (OCR)'' oraz ,,Uzupełnienie pól formularza'', po czym użytkownik podejmuje decyzję ,,Czy powtórzyć zdjęcie?'' (\hyperlink{wf:WF-11}{WF-11}): wybór opcji tak cofa do ponownego wykonania zdjęcia, natomiast wybór opcji nie kieruje do ręcznej korekty niepełnych danych (wariant~A3, Tabela~\ref{tab:scenariusz_alt_uc1});
         \item jeśli nie, użytkownik przechodzi bezpośrednio do ręcznego wprowadzenia danych.
     \end{itemize}
-    \item Użytkownik realizuje ,,Wprowadzenie danych lub Korekta błędnych danych'', system na bieżąco wykonuje ,,Przeliczenie ceny jednostkowej'' (\hyperlink{rb:RB-04}{RB-04}), po czym następuje ,,Zatwierdzenie formularza''.
+    \item Użytkownik realizuje ,,Wprowadzenie danych lub Korekta błędnych danych'', system na bieżąco wykonuje ,,Przeliczenie brakującej wartości'' (\hyperlink{rb:RB-04}{RB-04}), po czym następuje ,,Zatwierdzenie formularza''.
     \item System przeprowadza ,,Walidację stanu licznika'' (\hyperlink{rb:RB-01}{RB-01}) i~sprawdza warunek ,,Czy licznik > poprzedniego?'':
     \begin{itemize}
         \item jeśli nie, system wykonuje ,,Wyświetlenie błędnego przebiegu'' (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc1}), a~przepływ wraca do korekty danych w~formularzu;
         \item jeśli tak, proces przechodzi do kontroli chronologii daty.
     \end{itemize}
-    \item System sprawdza decyzję ,,Czy data wpisu >= ostatniego wpisu?'' (\hyperlink{rb:RB-05}{RB-05}):
+    \item System sprawdza decyzję ,,Czy obecna data >= ostatniego wpisu?'' (\hyperlink{rb:RB-05}{RB-05}):
     \begin{itemize}
         \item jeśli nie, system realizuje ,,Ostrzeżenie o~dacie wstecznej'' (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc1}), a~użytkownik podejmuje decyzję ,,Czy zapisać mimo to?'': wybór opcji nie cofa do edycji formularza, natomiast wybór opcji tak pozwala kontynuować zapis;
         \item jeśli tak, proces przechodzi bezpośrednio do kontroli rodzaju tankowania.
     \end{itemize}
     \item System sprawdza warunek ,,Czy tankowanie do pełna?'' (\hyperlink{rb:RB-02}{RB-02}):
     \begin{itemize}
-        \item jeśli tak, system wykonuje ,,Obliczenie śr. spalania od ostatniego tankowania do pełna dla wybranego źródła zasilania'' (\hyperlink{uc:UC04}{UC04});
-        \item jeśli nie, ten krok zostaje pominięty.
+        \item jeśli tak, system sprawdza warunek ,,Czy pominięto tankowanie?'': jeśli nie, wykonuje ,,Obliczenie śr. spalania od ostatniego tankowania do pełna'' (\hyperlink{uc:UC07}{UC07}); jeśli tak, pomija obliczenie i~rozpoczyna nowy cykl;
+        \item jeśli nie, krok obliczenia spalania zostaje pominięty.
     \end{itemize}
     \item Następnie system realizuje ,,Zapis wpisu w~bazie. Aktualizacja stanu licznika'' (\hyperlink{wf:WF-10}{WF-10}) oraz ,,Wyświetlenie potwierdzenia''.
     \item Proces kończy się stanem ,,Zarejestrowane tankowanie''.
@@ -480,33 +503,33 @@ Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) przedstawia 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{figures/ActivityDiagram1.eps}
-    \caption{Diagram aktywności procesu rejestracji wpisu tankowania (UC03)}
+    \includegraphics[width=1\linewidth]{figures/diagramy/Activitydiagram1.eps}
+    \caption{Diagram aktywności procesu rejestracji tankowania (UC05)}
     \label{fig:diagram_aktywnosci_uc03}
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}
 
 \clearpage
 
-\subsection{Diagram aktywności procesu rejestracji wydatku eksploatacyjnego (UC06)}
+\subsection{Diagram aktywności procesu rejestracji wydatku eksploatacyjnego (UC10)}
 \label{subsec:diagram_aktywnosci_uc06}
 
 Kolejny diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) obejmuje partycje \textbf{Użytkownik} oraz \textbf{System} i~realizuje następujące kroki:
 \begin{enumerate}
     \item Proces rozpoczyna się od stanu początkowego ,,Użytkownik w~module kosztów''.
     \item Użytkownik wykonuje ,,Wybór dodania nowego wydatku'', co prowadzi do ,,Wyświetlenia formularza wydatku'' przez system.
-    \item Użytkownik uzupełnia formularz (,,Wybór kategorii, podanie kwoty i~daty'').
+    \item Użytkownik realizuje ,,Uzupełnienie formularza -- kategorii, kwoty i~daty''.
+    \item System przeprowadza ,,Walidację danych'' i~sprawdza warunek ,,Czy dane poprawne?'':
+    \begin{itemize}
+        \item jeśli nie, system realizuje ,,Wyświetlenie komunikatu o~błędzie'' (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc2}), a~przepływ wraca do poprawy formularza przez użytkownika;
+        \item jeśli tak, proces przechodzi do konfiguracji przypomnień.
+    \end{itemize}
     \item Następnie pojawia się decyzja ,,Czy włączono opcję przypomnień?'':
     \begin{itemize}
-        \item jeśli tak, system realizuje ,,Zaproponowanie przypomnienia 7~dni przed terminem'' (\hyperlink{rb:RB-03}{RB-03}), a~użytkownik wykonuje ,,Konfigurację terminów powiadomień'' (\hyperlink{uc:UC07}{UC07});
+        \item jeśli tak, system realizuje ,,Propozycja przypomnienia 7~dni przed'' (\hyperlink{rb:RB-03}{RB-03}), a~użytkownik wykonuje ,,Konfiguracja terminów powiadomień'' (\hyperlink{uc:UC11}{UC11});
         \item jeśli nie, proces pomija konfigurację powiadomień (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc2}).
     \end{itemize}
-    \item Użytkownik wykonuje ,,Zatwierdzenie formularza''.
-    \item System przeprowadza ,,Walidację danych formularza'' i~sprawdza warunek ,,Czy dane poprawne?'':
-    \begin{itemize}
-        \item jeśli nie, system realizuje ,,Wyświetlenie komunikatu o~błędzie'', a~przepływ wraca do poprawy formularza przez użytkownika;
-        \item jeśli tak, system wykonuje ,,Zapis wydatku w~lokalnej bazie'' (\hyperlink{wf:WF-10}{WF-10}) oraz rejestruje zaplanowane powiadomienia.
-    \end{itemize}
+    \item Użytkownik wykonuje ,,Zatwierdzenie formularza'', po czym system zapisuje wydatek w~lokalnej bazie oraz rejestruje zaplanowane powiadomienia (\hyperlink{wf:WF-10}{WF-10}).
     \item Następnie system realizuje ,,Wyświetlenie potwierdzenia i~odświeżenie listy''.
     \item Proces kończy się stanem ,,Zarejestrowany wydatek''.
 \end{enumerate}
@@ -515,8 +538,8 @@ Kolejny diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) obej
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{figures/ActivityDiagram2.eps}
-    \caption{Diagram aktywności procesu rejestracji wydatku eksploatacyjnego (UC06)}
+    \includegraphics[width=1\linewidth]{figures/diagramy/Activitydiagram2.eps}
+    \caption{Diagram aktywności procesu rejestracji wydatku eksploatacyjnego (UC10)}
     \label{fig:diagram_aktywnosci_uc06}
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}

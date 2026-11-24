@@ -86,6 +86,8 @@ W~ramach projektowanego systemu zidentyfikowano następujące grupy interesarius
     \item \textbf{Współwłaściciele i~domownicy (Interesariusze pośredni)} -- osoby niekorzystające bezpośrednio z~aplikacji, ale zainteresowane optymalizacją wspólnego budżetu domowego, terminowością polis ubezpieczeniowych oraz przeglądów technicznych.
 \end{itemize}
 
+\clearpage
+
 % ==============================================================================
 \section{Określenie zakresu projektowanego systemu}
 \label{sec:zakres_systemu}
@@ -152,19 +154,19 @@ Specyfikacja wymagań funkcjonalnych (Tabela~\ref{tab:wymagania_funkcjonalne}) o
     \zrodloLT{2}{Opracowanie własne.}
     \endlastfoot
 
-    \hypertarget{wf:WF-01}{WF-01} & System musi umożliwiać użytkownikowi dodanie profilu pojazdu ze wskazaniem marki, modelu, numeru rejestracyjnego, rocznika, początkowego stanu licznika, maksymalnie dwóch niezależnych źródeł zasilania (Benzyna, Diesel, LPG, Prąd), pojemności zbiornika lub baterii oraz zdjęcia z~pamięci urządzenia. \\
+    \hypertarget{wf:WF-01}{WF-01} & System musi umożliwiać użytkownikowi dodanie profilu pojazdu ze wskazaniem marki, modelu, unikalnego numeru rejestracyjnego, rocznika, początkowego stanu licznika, maksymalnie dwóch niezależnych źródeł zasilania (Benzyna 95/98, Diesel, LPG, Prąd), pojemności zbiornika lub baterii oraz zdjęcia z~pamięci urządzenia. \\
     \hline
     \hypertarget{wf:WF-02}{WF-02} & System musi umożliwiać rejestrowanie wpisu tankowania lub ładowania zawierającego datę, wybór źródła zasilania, stan licznika, ilość paliwa/energii, cenę jednostkową (za litr lub kWh), łączny koszt oraz opcję oznaczenia pominiętego wcześniejszego tankowania, zapewniając automatyczne przeliczanie trzeciej wartości na podstawie dwóch wpisanych. \\
     \hline
     \hypertarget{wf:WF-03}{WF-03} & System musi automatycznie obliczać średnie zużycie paliwa lub energii na 100~km pomiędzy pełnymi tankowaniami, oddzielnie dla każdego zdefiniowanego źródła zasilania w~pojeździe, z~wyjątkiem wpisów oznaczonych jako poprzedzone pominięciem tankowania. \\
     \hline
-    \hypertarget{wf:WF-04}{WF-04} & System musi umożliwiać wyliczanie przewidywanego zasięgu pojazdu (na podstawie ilości paliwa/energii lub budżetu i~ceny jednostkowej) oraz zapotrzebowania na paliwo lub energię dla planowanej trasy, z~uwzględnieniem jednoczesnego zużycia obu źródeł zasilania. \\
+    \hypertarget{wf:WF-04}{WF-04} & System musi umożliwiać wyliczanie przewidywanego zasięgu pojazdu (na podstawie ilości paliwa/energii lub budżetu i~ceny jednostkowej) oraz zapotrzebowania na paliwo lub energię dla planowanej trasy, z~możliwością przełączania źródeł zasilania przy jednoczesnym śledzeniu ich zużycia. \\
     \hline
     \hypertarget{wf:WF-05}{WF-05} & System musi umożliwiać rejestrowanie wydatków eksploatacyjnych z~podziałem na kategorie (naprawa, ubezpieczenie, leasing, przegląd, inne). \\
     \hline
     \hypertarget{wf:WF-06}{WF-06} & System musi umożliwiać planowanie, edycję i~generowanie lokalnych powiadomień o~terminach opłat, przeglądów oraz osiągnięciu przebiegu kolejnego serwisu, w~tym automatyczne tworzenie domyślnego przypomnienia 7~dni przed terminem i~definiowanie wielu własnych przypomnień dla jednego zdarzenia. \\
     \hline
-    \hypertarget{wf:WF-07}{WF-07} & System musi generować prognozę wydatków na nadchodzący miesiąc na podstawie średnich kosztów z~poprzednich miesięcy. \\
+    \hypertarget{wf:WF-07}{WF-07} & System musi generować prognozę wydatków na nadchodzący miesiąc na podstawie średnich kosztów paliwa z~poprzednich miesięcy oraz zaplanowanych zobowiązań eksploatacyjnych. \\
     \hline
     \hypertarget{wf:WF-08}{WF-08} & System musi umożliwiać przełączanie aktywnego widoku między wieloma zdefiniowanymi pojazdami. \\
     \hline
@@ -299,16 +301,14 @@ Zestawienie reguł biznesowych (Tabela~\ref{tab:reguly_biznesowe}) definiuje ogr
     \hline
     \hypertarget{rb:RB-02}{RB-02} & Obliczenie średniego spalania wykonuje się wyłącznie pomiędzy tankowaniami oznaczonymi jako tankowanie do pełna, oddzielnie dla każdego zdefiniowanego źródła zasilania w~pojeździe, z~wyjątkiem sytuacji oznaczenia wpisu jako poprzedzonego pominięciem ostatniego tankowania. \\
     \hline
-    \hypertarget{rb:RB-03}{RB-03} & Dla każdego zdefiniowanego terminu opłaty lub badania technicznego system domyślnie generuje automatyczne przypomnienie 7~dni przed datą zdarzenia, umożliwiając użytkownikowi modyfikację tego terminu, dodanie kolejnych powiadomień oraz ustawienie przypomnienia po osiągnięciu zadanego przebiegu. \\
+    \hypertarget{rb:RB-03}{RB-03} & Dla każdego zdefiniowanego terminu wydatku eksploatacyjnego (np. polisy, badania technicznego, serwisu lub raty) system domyślnie generuje automatyczne przypomnienie 7~dni przed datą zdarzenia, umożliwiając użytkownikowi modyfikację tego terminu, dodanie kolejnych powiadomień oraz ustawienie przypomnienia po osiągnięciu zadanego przebiegu. \\
     \hline
-    \hypertarget{rb:RB-04}{RB-04} & Wartości łącznego kosztu, objętości paliwa oraz ceny jednostkowej za litr muszą być wzajemnie spójne arytmetycznie ($\text{koszt} = \text{objętość} \times \text{cena jednostkowa}$). Wprowadzenie dwóch z~tych wartości powoduje automatyczne przeliczenie trzeciej, a~wykrycie rozbieżności blokuje zapis i~wyświetla komunikat błędu. \\
+    \hypertarget{rb:RB-04}{RB-04} & Wartości łącznego kosztu, ilości paliwa (l) lub energii (kWh) oraz ceny jednostkowej muszą być wzajemnie spójne arytmetycznie ($\text{koszt} = \text{ilość} \times \text{cena jednostkowa}$). Wprowadzenie dwóch z~tych wartości powoduje automatyczne przeliczenie trzeciej, a~wykrycie rozbieżności blokuje zapis i~wyświetla komunikat błędu. \\
     \hline
     \hypertarget{rb:RB-05}{RB-05} & Data i~godzina nowego wpisu tankowania nie może być wcześniejsza niż data ostatniego zarejestrowanego tankowania dla danego pojazdu. Próba rejestracji wpisu wstecznego wymaga wyraźnego potwierdzenia w~oknie dialogowym z~ostrzeżeniem o~możliwym zaburzeniu statystyk historycznych i~przyszłych prognoz lub możliwości anulowania operacji. \\
     \hline
 \end{longtable}
 \endgroup
-
-\clearpage
 
 \subsection{Powiązanie reguł biznesowych z wymaganiami funkcjonalnymi}
 \label{subsec:powiazanie_rb_wf}
@@ -317,7 +317,8 @@ Poniższe zestawienie (Tabela~\ref{tab:powiazania_rb_wf}) pokazuje, które wymag
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{|c|c|}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{|>{\centering\arraybackslash}m{\dimexpr(\linewidth - 4\tabcolsep - 3\arrayrulewidth)/2\relax}|>{\centering\arraybackslash}m{\dimexpr(\linewidth - 4\tabcolsep - 3\arrayrulewidth)/2\relax}|}
     \caption{Powiązanie reguł biznesowych z wymaganiami funkcjonalnymi}
     \label{tab:powiazania_rb_wf} \\
     \hline
@@ -326,20 +327,20 @@ Poniższe zestawienie (Tabela~\ref{tab:powiazania_rb_wf}) pokazuje, które wymag
     \hline
     \endfirsthead
 
-    \multicolumn{2}{c}{\makebox[0pt][c]{\footnotesize\bfseries \tablename\ \thetable{} -- kontynuacja}} \\
+    \multicolumn{2}{c}{\footnotesize\bfseries \tablename\ \thetable{} -- kontynuacja z~poprzedniej strony} \\
     \hline
     \rowcolor{tableheader}
     \textbf{Reguła biznesowa} & \textbf{Powiązane wymaganie funkcjonalne} \\
     \hline
     \endhead
 
-    \multicolumn{2}{r}{\makebox[0pt][r]{\footnotesize\emph{Ciąg dalszy\ldots}}} \\
+    \multicolumn{2}{r}{\footnotesize\emph{Ciąg dalszy na następnej stronie\ldots}} \\
     \endfoot
 
-    \multicolumn{2}{c}{\footnotesize\textit{Źródło:} Opracowanie własne.} \\
+    \zrodloLT{2}{Opracowanie własne.}
     \endlastfoot
 
-    \hyperlink{rb:RB-01}{RB-01} & \hyperlink{wf:WF-02}{WF-02} \\
+    \hyperlink{rb:RB-01}{RB-01} & \hyperlink{wf:WF-02}{WF-02}, \hyperlink{wf:WF-09}{WF-09} \\
     \hline
     \hyperlink{rb:RB-02}{RB-02} & \hyperlink{wf:WF-03}{WF-03} \\
     \hline
