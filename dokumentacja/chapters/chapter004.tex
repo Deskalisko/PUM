@@ -7,7 +7,7 @@ Projektowany system powstaje jako natywna aplikacja mobilna na system Android, d
 \section{Proponowane technologie}
 \label{sec:proponowane_technologie}
 
-Dobór technologii opiera się na pracy offline, szybkim działaniu na bazie w~pamięci telefonu oraz interfejsie zgodnym z~Material Design~3~\cite{compose_docs}. W~przypadku skanowania paragonów proponuje się wariant wbudowany (\emph{bundled}) biblioteki ML~Kit v2~\cite{mlkit_docs}, dzięki czemu odczyt nie wymaga Usług Google Play ani połączenia z~siecią. Z~kolei zamiast ciężkich frameworków wstrzykiwania zależności wystarczy prosty, ręczny kontener zależności. Szczegółowe zestawienie proponowanych rozwiązań zawiera poniższa tabela (Tabela~\ref{tab:stos_technologiczny}).
+Dobór technologii opiera się na pracy offline, szybkim działaniu na bazie w~pamięci telefonu oraz interfejsie zgodnym z~Material Design~3~\cite{compose_docs}. W~przypadku skanowania paragonów proponuje się wariant wbudowany (\emph{bundled}) biblioteki ML~Kit v2~\cite{mlkit_docs}, dzięki czemu odczyt nie wymaga Usług Google Play ani połączenia z~siecią. Z~kolei zamiast ciężkich frameworków wstrzykiwania zależności wystarczy prosty, ręczny kontener zależności. Szczegółowe zestawienie proponowanych rozwiązań zawiera Tabela~\ref{tab:stos_technologiczny}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -71,6 +71,7 @@ Aplikacja zostanie podzielona na cztery warstwy:
 
 Dane przepływają w~jednym kierunku: akcje z~interfejsu trafiają do \texttt{ViewModelu}, który uruchamia walidację i~obliczenia w~warstwie logiki, a~następnie zapisuje wynik przez repozytorium w~korutynach. Zmiany w~bazie automatycznie odświeżają widoki przez strumienie \texttt{Flow} i~\texttt{StateFlow}. Przy zapisie wydatku z~przypomnieniem moduł powiadomień rejestruje alarm w~systemie i~odtwarza go po restarcie telefonu.
 
+\begin{landscape}
 \subsection{Schemat architektury systemu}
 \label{subsec:schemat_architektury}
 
@@ -78,12 +79,12 @@ Rozmieszczenie warstw, główne komponenty oraz kierunek przepływu danych przed
 
 \begin{figure}[H]
     \centering
-    %\includegraphics[width=0.95\linewidth]{figures/diagramy/ArchitekturaSystemu.eps}
-    %chemat architektury
+    \includegraphics[width=1\linewidth, height=0.77\textheight, keepaspectratio]{figures/diagramy/Componentdiagram1.eps}
     \caption{Schemat architektury technicznej projektowanego systemu}
     \label{fig:architektura_systemu}
     \zrodlo{Opracowanie własne.}
 \end{figure}
+\end{landscape}
 
 % ==============================================================================
 \section{Wymagania sprzętowe i~środowiskowe}

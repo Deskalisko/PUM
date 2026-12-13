@@ -1,129 +1,85 @@
-\chapter{Struktura danych i~modeli}
+﻿\chapter{Struktura danych i~modeli}
 \label{cha:struktura_danych}
 
-Fundamentem przechowywania danych będzie relacyjna baza \textbf{SQLite}~\cite{sqlite_docs} zarządzana przez bibliotekę \textbf{Room}~\cite{room_docs}. Plik bazy (\texttt{motolog.db}) trafi do prywatnego katalogu aplikacji na telefonie, co zapewni działanie bez dostępu do sieci, spójność powiązań między wpisami oraz szybkie podsumowania historii i~wykresów. W~niniejszym rozdziale przedstawiono zarówno projekt relacyjnego modelu danych (encje, diagram ERD, klucze, relacje i~normalizację), jak i~obiektową strukturę klas UML odwzorowującą warstwę domenową oraz logikę aplikacji.
+Dane aplikacji będą zapisywane w~relacyjnej bazie SQLite obsługiwanej przez bibliotekę Room. Plik \texttt{motolog.db} trafi do prywatnego katalogu aplikacji na telefonie, dzięki czemu historia pojazdu pozostanie dostępna bez internetu i~zachowa spójność powiązań między wpisami. Rozdział opisuje projekt tej bazy, od tabel i~diagramu ERD po normalizację, a~następnie strukturę klas UML warstwy domenowej i~logiki.
 
 \section{Model danych}
 \label{sec:diagram_erd}
 
-Projektowaną bazę danych podzielono na \textbf{11 encji} odpowiadających rzeczywistym obszarom działania aplikacji:
+Projektowana baza danych składa się z~11 tabel:
 \begin{itemize}
     \item \textbf{\texttt{vehicle}} -- przechowuje profile pojazdów użytkownika (marka, model, unikalny numer rejestracyjny, rocznik, przebieg początkowy, opcjonalna ścieżka zdjęcia oraz znaczniki czasu).
     \item \textbf{\texttt{power\_source}} -- ewidencjonuje źródła zasilania przypisane do pojazdu (rodzaj napędu z~unikalnością w~ramach jednego auta, pojemność zbiornika lub baterii oraz referencyjne zużycie).
-    \item \textbf{\texttt{entry}} -- stanowi wspólną tabelę bazową historii pojazdu (odniesienie do pojazdu, typ wpisu, data, opcjonalny stan licznika, koszt całkowity w~groszach, notatka oraz znaczniki czasu).
-    \item \textbf{\texttt{refueling}} -- zapisuje szczegóły tankowań i~ładowań (powiązane źródło zasilania, ilość paliwa lub energii, cena jednostkowa w~groszach, flaga tankowania do pełna oraz oznaczenie pominiętego wcześniejszego tankowania).
+    \item \textbf{\texttt{entry}} -- wspólna tabela bazowa historii pojazdu (odniesienie do pojazdu, typ wpisu, data, opcjonalny stan licznika, koszt całkowity, notatka i~znaczniki czasu).
+    \item \textbf{\texttt{refueling}} -- zapisuje szczegóły tankowań i~ładowań (powiązane źródło zasilania, ilość paliwa lub energii, cena jednostkowa, flaga tankowania do pełna oraz oznaczenie pominiętego wcześniejszego tankowania).
     \item \textbf{\texttt{expense}} -- przechowuje wspólną część wydatków eksploatacyjnych (kategorię oraz nazwę lub tytuł kosztu).
     \item \textbf{\texttt{policy}} -- gromadzi dane polis ubezpieczeniowych (ubezpieczyciel, numer polisy, data ważności oraz flaga polisy corocznej).
     \item \textbf{\texttt{inspection}} -- przechowuje informacje o~badaniach technicznych (nazwa stacji kontroli pojazdów oraz termin następnego przeglądu).
-    \item \textbf{\texttt{service}} -- ewidencjonuje naprawy i~przeglądy serwisowe (podkategoria z~dziesięciu wariantów, warsztat, opcjonalny podział na koszt części i~robocizny w~groszach oraz data i~przebieg kolejnego serwisu).
+    \item \textbf{\texttt{service}} -- ewidencjonuje naprawy i~przeglądy serwisowe (podkategoria z~dziesięciu wariantów, warsztat, opcjonalny podział na koszt części i~robocizny oraz data i~przebieg kolejnego serwisu).
     \item \textbf{\texttt{leasing}} -- przechowuje dane rat i~zobowiązań leasingowych (numer bieżącej raty, łączna liczba rat, termin kolejnej płatności oraz cykliczność).
     \item \textbf{\texttt{other\_expense}} -- obsługuje wydatki niestandardowe (planowany kolejny termin oraz cykliczność).
     \item \textbf{\texttt{reminder}} -- rejestruje systemowe przypomnienia powiązane z~wydatkami (treść powiadomienia, data oraz godzina wyzwolenia).
 \end{itemize}
 
+\clearpage
+
 \subsection{Diagram związków encji (ERD)}
 \label{subsec:erd}
 
-Wszystkie dane o~pojazdach, tankowaniach, kosztach oraz terminach będą zapisywane na urządzeniu w~strukturze zobrazowanej na poniższym schemacie (\figurename~\ref{fig:diagram_erd}). Główne grupy tabel odpowiadają za profile pojazdów i~ich napędy, wspólną historię wpisów z~podziałem na podtypy oraz harmonogram powiadomień.
+Powiązania między tabelami przedstawia diagram ERD (\figurename~\ref{fig:diagram_erd}). Schemat dzieli bazę na profile pojazdów z~ich źródłami zasilania, wspólną historię wpisów rozbitą na szczegółowe podtypy oraz tabelę przypomnień.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{figures/diagramy/Entityrelationshipdiagram1.eps}
-    \caption{Diagram związków encji (ERD) relacyjnej bazy danych systemu MotoLog}
+    \caption{Diagram związków encji (ERD)}
     \label{fig:diagram_erd}
     \zrodlo{Opracowanie własne.}
 \end{figure}
 
+
+
 \subsection{Specyfikacja kluczy i~opis relacji}
 \label{subsec:relacje_przechowywanie}
 
-Każda encja posiada jednoznaczny klucz główny, a~powiązania między tabelami definiują klucze obce (Tabela~\ref{tab:specyfikacja_kluczy}).
+Klucze główne działają w~bazie według dwóch prostych zasad. Cztery główne tabele (\texttt{vehicle}, \texttt{power\_source}, \texttt{entry} oraz \texttt{reminder}) mają klucz główny \texttt{id} (AUTOINCREMENT). Wszystkie tabele uszczegóławiające (\texttt{refueling}, \texttt{expense} oraz pięć podtypów wydatków) korzystają z~kolumny \texttt{entryId}, która jest jednocześnie ich kluczem głównym i~kluczem obcym, co wymusza relację jeden-do-jednego.
 
-\begingroup
-\renewcommand{\arraystretch}{1.3}
-\setlength{\LTcapwidth}{\linewidth}
-\begin{longtable}{|>{\centering\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{\dimexpr\linewidth - 6.8cm - 6\tabcolsep - 4\arrayrulewidth\relax}|}
-    \caption{Specyfikacja kluczy głównych i~obcych w~bazie danych}
-    \label{tab:specyfikacja_kluczy} \\
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Encja} & \textbf{Klucz główny (PK)} & \textbf{Klucze obce (FK)} \\
-    \hline
-    \endfirsthead
-
-    \multicolumn{3}{c}{\footnotesize\bfseries \tablename\ \thetable{} -- kontynuacja z~poprzedniej strony} \\
-    \hline
-    \rowcolor{tableheader}
-    \textbf{Encja} & \textbf{Klucz główny (PK)} & \textbf{Klucze obce (FK)} \\
-    \hline
-    \endhead
-
-    \multicolumn{3}{r}{\footnotesize\emph{Ciąg dalszy na następnej stronie\ldots}} \\
-    \endfoot
-
-    \zrodloLT{3}{Opracowanie własne.}
-    \endlastfoot
-
-    vehicle & id & --- \\
-    \hline
-    power\_source & id & vehicleId $\rightarrow$ vehicle(id) \\
-    \hline
-    entry & id & vehicleId $\rightarrow$ vehicle(id) \\
-    \hline
-    refueling & entryId & entryId $\rightarrow$ entry(id); sourceId $\rightarrow$ power\_source(id) \\
-    \hline
-    expense & entryId & entryId $\rightarrow$ entry(id) \\
-    \hline
-    policy & entryId & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-    inspection & entryId & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-    service & entryId & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-    leasing & entryId & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-    other\_expense & entryId & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-    reminder & id & entryId $\rightarrow$ expense(entryId) \\
-    \hline
-\end{longtable}
-\endgroup
-
-W~projektowanej bazie danych przewidziano następujące relacje:
+Powiązania między tabelami realizują następujące klucze obce:
 \begin{itemize}
-    \item \textbf{\texttt{vehicle} -- \texttt{power\_source}} -- relacja jeden-do-wielu (jeden pojazd może mieć przypisane maksymalnie dwa różne źródła zasilania).
-    \item \textbf{\texttt{vehicle} -- \texttt{entry}} -- relacja jeden-do-wielu (jeden pojazd gromadzi wiele wpisów historii).
-    \item \textbf{\texttt{entry} -- \texttt{refueling}} oraz \textbf{\texttt{entry} -- \texttt{expense}} -- relacje jeden-do-jednego (każdy wpis ma dokładnie jeden rekord szczegółowy zależnie od typu).
-    \item \textbf{\texttt{power\_source} -- \texttt{refueling}} -- relacja jeden-do-wielu (źródło zasilania wiąże się z~wieloma tankowaniami; blokada \texttt{RESTRICT} chroni źródło z~historią przed przypadkowym usunięciem).
-    \item \textbf{\texttt{expense} -- tabele podtypów} -- relacja jeden-do-jednego z~jedną z~pięciu tabel szczegółowych (\texttt{policy}, \texttt{inspection}, \texttt{service}, \texttt{leasing} lub \texttt{other\_expense}).
-    \item \textbf{\texttt{expense} -- \texttt{reminder}} -- relacja jeden-do-wielu (jeden wydatek może posiadać wiele powiązanych przypomnień).
+    \item \texttt{vehicle(id)} $\rightarrow$ \texttt{power\_source(vehicleId)} -- relacja jeden-do-wielu (maksymalnie dwa różne źródła zasilania na pojazd);
+    \item \texttt{vehicle(id)} $\rightarrow$ \texttt{entry(vehicleId)} -- relacja jeden-do-wielu (historia wpisów przypisana do pojazdu);
+    \item \texttt{entry(id)} $\rightarrow$ \texttt{refueling(entryId)} oraz \texttt{entry(id)} $\rightarrow$ \texttt{expense(entryId)} -- relacje jeden-do-jednego (każdy wpis ma dokładnie jeden rekord szczegółowy zależnie od typu);
+    \item \texttt{power\_source(id)} $\rightarrow$ \texttt{refueling(sourceId)} -- relacja jeden-do-wielu (reguła \texttt{ON DELETE RESTRICT} chroni źródło z~historią tankowań przed przypadkowym usunięciem);
+    \item \texttt{expense(entryId)} $\rightarrow$ \texttt{policy}, \texttt{inspection}, \texttt{service}, \texttt{leasing} oraz \texttt{other\_expense} przez \texttt{entryId} -- relacja jeden-do-jednego z~wybranym podtypem wydatku;
+    \item \texttt{expense(entryId)} $\rightarrow$ \texttt{reminder(entryId)} -- relacja jeden-do-wielu (jeden wydatek może mieć wiele przypomnień).
 \end{itemize}
+
+Dla wszystkich pozostałych relacji ustawiono usuwanie kaskadowe (\texttt{ON DELETE CASCADE}), dzięki czemu usunięcie pojazdu lub wpisu automatycznie kasuje powiązane z~nim rekordy szczegółowe i~przypomnienia.
 
 \subsection{Normalizacja i~charakterystyka przechowywania danych}
 \label{subsec:normalizacja_przechowywanie}
 
-Projekt bazy spełnia zasady trzeciej postaci normalnej (3NF), co eliminuje nadmiarowość oraz anomalie modyfikacji:
+Baza została zaprojektowana zgodnie z~trzecią postacią normalną (3NF), aby uniknąć powielania danych i~problemów przy ich edycji:
 \begin{enumerate}
-    \item \textbf{Pierwsza postać normalna (1NF)} -- każde pole przechowuje wartość atomową, a~każda tabela ma jednoznaczny klucz główny.
-    \item \textbf{Druga postać normalna (2NF)} -- atrybuty niekluczowe zależą od całego klucza głównego, a~wielowartościowe źródła zasilania wydzielono do osobnej tabeli \texttt{power\_source}.
-    \item \textbf{Trzecia postać normalna (3NF)} -- brak zależności przechodnich; podtypy wydatków rozdzielono na osobne tabele 1:1 bez pustych kolumn, a~dane wyliczane (średnie spalanie, zasięg, prognozy) nie są powielane w~bazie.
+    \item 1NF -- każda komórka przechowuje pojedynczą wartość, a~każda tabela ma unikalny klucz główny. Dlatego źródła zasilania pojazdu wyniesiono do osobnej tabeli \texttt{power\_source} zamiast zapisywać je w~jednym polu tabeli \texttt{vehicle}.
+    \item 2NF -- wszystkie kolumny zależą od całego klucza głównego. Każda tabela korzysta z~prostego, jednokolumnowego klucza (\texttt{id} lub \texttt{entryId}), więc nie występują zależności częściowe.
+    \item 3NF -- żadna kolumna nie zależy pośrednio od innych pól poza kluczem. Podtypy wydatków rozbito na osobne tabele 1:1, dzięki czemu nie powstają puste kolumny, a~wartości pochodne (średnie spalanie, zasięg czy prognozy) aplikacja wylicza na bieżąco zamiast zapisywać je w~bazie.
 \end{enumerate}
-
-Od strony technicznej baza będzie działać w~trybie dziennika \textbf{WAL} (\emph{Write-Ahead Logging}), co ułatwia równoległe odczyty podczas zapisu, oraz z~włączonym eksportem schematu pod przyszłe migracje. Kwoty pieniężne przewidziano jako liczby całkowite \texttt{INTEGER} w~groszach zamiast typu zmiennoprzecinkowego, unikalność numeru rejestracyjnego (\texttt{plate}) oraz pary (\texttt{vehicleId, kind}) zablokuje duplikaty, indeksy na kluczach obcych i~kolumnach dat przyspieszą zapytania, a~lekkie ustawienia aplikacji (jak identyfikator aktywnego pojazdu) trafią do \texttt{DataStore}.
 
 % ==============================================================================
 \section{Diagram klas UML}
 \label{sec:diagram_klas}
 
-Diagram klas UML (\figurename~\ref{fig:diagram_klas}) przedstawia statyczną strukturę obiektową aplikacji z~podziałem na warstwę prezentacji, logikę biznesową, warstwę dostępu do danych oraz model domenowy. Na schemacie ujęto kluczowe klasy, interfejs repozytorium, klasę abstrakcyjną dla podtypów wydatków, podstawowe typy wyliczeniowe oraz zachodzące między nimi relacje i~krotności.
+Diagram klas UML (\figurename~\ref{fig:diagram_klas}) pokazuje strukturę obiektową aplikacji w~podziale na prezentację, logikę biznesową, dostęp do danych i~model domenowy. Uwzględnia główne klasy, interfejs repozytorium, klasę abstrakcyjną dla podtypów wydatków, typy wyliczeniowe oraz ich wzajemne powiązania.
 
 Ze względu na złożoność modelu obiektowego przedstawiony diagram został uproszczony względem pełnej wersji:
 \begin{itemize}
-    \item pokrewne klasy logiki biznesowej i~usług połączono w~spójne fasady usługowe (\texttt{ConsumptionCalculator}, \texttt{RangeCalculator}, \texttt{RangeEstimator} oraz \texttt{ForecastCalculator} zgrupowano w~\texttt{AnalyticsService}; \texttt{CsvCodec} i~\texttt{CsvImporter} połączono w~\texttt{CsvService}; natomiast \texttt{OcrHelper}, \texttt{ReceiptParser} oraz \texttt{ReminderScheduler} ujęto jako \texttt{OcrReminderService}), pomijając dodatkową ramkę pakietu;
+    \item pokrewne klasy logiki biznesowej i~usług połączono w~zbiorcze klasy usług (\texttt{ConsumptionCalculator}, \texttt{RangeCalculator}, \texttt{RangeEstimator} oraz \texttt{ForecastCalculator} zgrupowano w~\texttt{AnalyticsService}; \texttt{CsvCodec} i~\texttt{CsvImporter} połączono w~\texttt{CsvService}; natomiast \texttt{OcrHelper}, \texttt{ReceiptParser} oraz \texttt{ReminderScheduler} ujęto jako \texttt{OcrReminderService}), pomijając dodatkową ramkę pakietu;
     \item pozostawiono dwa główne typy wyliczeniowe (\texttt{FuelKind} i~\texttt{ExpenseCategory}) bez trzech pomocniczych enumeracji (\texttt{EntryType}, \texttt{ServiceCategory}, \texttt{Recurrence}) oraz wybranych pól technicznych i~opcjonalnych (\texttt{photoPath}, \texttt{note}, \texttt{skippedPrevious}, \texttt{time}, \texttt{nextOdometer}), które są obecne w~pełnym modelu klas i~diagramie ERD.
 \end{itemize}
 
-\noindent\textit{Pełna, szczegółowa wersja diagramu klas znajduje się w~dołączonym pliku źródłowym \texttt{Projekt\_IO.simp} (diagram \texttt{ClassDiagram1}) oraz jako grafika wysokiej rozdzielczości w~\texttt{figures/diagramy/Classdiagram1.png}, umożliwiająca swobodne przybliżenie wszystkich detali.}
+\clearpage
+
+\noindent\textit{Pełna wersja diagramu klas znajduje się w~pliku źródłowym \texttt{Projekt\_IO.simp} (\texttt{ClassDiagram1}) oraz w~pliku \texttt{figures/diagramy/Classdiagram1.png}.}
 
 \begin{figure}[H]
     \centering
@@ -133,35 +89,35 @@ Ze względu na złożoność modelu obiektowego przedstawiony diagram został up
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}
 
+\clearpage
+
 \subsection{Szczegółowy opis klas, interfejsów i~enumeracji}
 \label{subsec:opis_klas}
 
-Poniżej zestawiono elementy widoczne na \figurename~\ref{fig:diagram_klas} w~podziale na trzy główne warstwy projektowanej aplikacji.
+Elementy widoczne na \figurename~\ref{fig:diagram_klas} podzielono na trzy warstwy odpowiadające architekturze aplikacji.
 
 \noindent\textbf{Warstwa prezentacji i~dostępu do danych}
 \begin{enumerate}
     \item \textbf{Klasa \texttt{AppViewModel}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{vehicles}, \texttt{activeVehicle}, \texttt{entries}, \texttt{reminders} (reaktywny stan interfejsu).
-        \item Operacje: \texttt{selectVehicle(id: Long)}, \texttt{saveVehicle(...)}, \texttt{saveRefueling(...)}, \texttt{saveExpense(...)}.
-        \item Relacje: agregacja (\texttt{1} do \texttt{1}) z~interfejsem \texttt{IEntryRepository} oraz klasą \texttt{SettingsRepository}, a~także zależności z~usługami warstwy logiki biznesowej.
+        \item Rola i~zakres: zarządza stanem ekranów aplikacji (listą pojazdów, aktywnym pojazdem, historią wpisów i~przypomnieniami) oraz obsługuje akcje użytkownika, takie jak zmiana pojazdu czy zapisywanie tankowań i~wydatków.
+        \item Relacja: agregacja z~interfejsem \texttt{IEntryRepository} oraz klasą \texttt{SettingsRepository}, krotność \texttt{1} do \texttt{1} (kontroler korzysta z~obu obiektów, ale istnieją one niezależnie od cyklu życia ekranu).
+        \item Relacja: zależność od usług \texttt{Validation}, \texttt{AnalyticsService}, \texttt{CsvService} i~\texttt{OcrReminderService}.
     \end{itemize}
     \item \textbf{Interfejs \texttt{IEntryRepository} (\texttt{<<interface>>}):}
     \begin{itemize}
-        \item Operacje: \texttt{observeVehicle(id: Long)}, \texttt{entries(vehicleId: Long)}, \texttt{saveVehicle(vehicle: Vehicle)}, \texttt{saveRefueling(...)}, \texttt{saveExpense(...)}, \texttt{deleteEntry(id: Long)}.
-        \item Relacje: jest realizowany przez klasę \texttt{MotoLogRepository} oraz agregowany przez \texttt{AppViewModel}.
+        \item Rola i~zakres: definiuje zestaw operacji dostępu do danych (obserwowanie pojazdu i~jego wpisów, zapisywanie pojazdów, tankowań i~wydatków oraz usuwanie rekordów).
+        \item Relacja: jest agregowany przez \texttt{AppViewModel} oraz realizowany przez klasę \texttt{MotoLogRepository}.
     \end{itemize}
     \item \textbf{Klasa \texttt{MotoLogRepository}:}
     \begin{itemize}
-        \item Atrybut: \texttt{db} (referencja do bazy danych Room).
-        \item Operacje: \texttt{observeVehicle(id)}, \texttt{entries(vehicleId)}, \texttt{saveVehicle(v)}, \texttt{deleteEntry(id)}.
-        \item Relacje: realizacja interfejsu \texttt{IEntryRepository} oraz zależność (\emph{maps}) z~klasą \texttt{Vehicle} i~modelem domenowym.
+        \item Rola i~zakres: przechowuje referencję do lokalnej bazy danych Room (\texttt{db}) i~wykonuje w~niej rzeczywiste operacje odczytu, zapisu i~usuwania wpisów.
+        \item Relacja: realizacja interfejsu \texttt{IEntryRepository} oraz zależność (\emph{maps}) od klasy \texttt{Vehicle} przy zamianie rekordów bazy na obiekty domenowe.
     \end{itemize}
     \item \textbf{Klasa \texttt{SettingsRepository}:}
     \begin{itemize}
-        \item Atrybut: \texttt{dataStore}.
-        \item Operacje: \texttt{setActiveVehicle(id: Long?)}, \texttt{setReminderLeadDays(days: Int)}, \texttt{setNotificationsEnabled(en)}.
-        \item Relacje: jest agregowana przez \texttt{AppViewModel} (\texttt{1} do \texttt{1}).
+        \item Rola i~zakres: przechowuje w~\texttt{DataStore} lekkie ustawienia użytkownika (wybrany pojazd, liczbę dni wyprzedzenia dla przypomnień oraz włączenie powiadomień).
+        \item Relacja: jest agregowana przez klasę \texttt{AppViewModel} (krotność \texttt{1} do \texttt{1}).
     \end{itemize}
 \end{enumerate}
 
@@ -170,23 +126,23 @@ Poniżej zestawiono elementy widoczne na \figurename~\ref{fig:diagram_klas} w~po
     \setcounter{enumi}{4}
     \item \textbf{Klasa \texttt{Validation}:}
     \begin{itemize}
-        \item Operacje: \texttt{vehicle(...)}, \texttt{odometer(...)}, \texttt{refuelingCost(...)}.
-        \item Relacje: zależność od \texttt{AppViewModel} (\emph{validates}) przy kontroli spójności wprowadzanych danych.
+        \item Rola i~zakres: sprawdza poprawność danych przed zapisem (dane pojazdu, ciągłość stanu licznika oraz spójność ilości, ceny i~kosztu tankowania).
+        \item Relacja: jest wykorzystywana przez klasę \texttt{AppViewModel} (zależność).
     \end{itemize}
     \item \textbf{Klasa \texttt{AnalyticsService}:}
     \begin{itemize}
-        \item Operacje: \texttt{computeConsumption(...)}, \texttt{estimateRange(...)}, \texttt{forecastExpenses(...)}.
-        \item Relacje: zależność od \texttt{AppViewModel} (\emph{calculates}) na potrzeby wyznaczania spalania, zasięgu i~prognoz wydatków.
+        \item Rola i~zakres: wylicza na bieżąco średnie spalanie, szacowany zasięg pojazdu oraz prognozę nadchodzących kosztów.
+        \item Relacja: jest wykorzystywana przez klasę \texttt{AppViewModel} (zależność).
     \end{itemize}
     \item \textbf{Klasa \texttt{CsvService}:}
     \begin{itemize}
-        \item Operacje: \texttt{export(v, e)}, \texttt{import(text, replace)}.
-        \item Relacje: zależność od \texttt{AppViewModel} (\emph{CSV}) przy eksporcie i~imporcie historii wpisów.
+        \item Rola i~zakres: odpowiada za eksport historii pojazdu do pliku CSV oraz import danych z~zewnętrznego pliku.
+        \item Relacja: jest wykorzystywana przez klasę \texttt{AppViewModel} (zależność).
     \end{itemize}
     \item \textbf{Klasa \texttt{OcrReminderService}:}
     \begin{itemize}
-        \item Operacje: \texttt{recognizeReceipt(uri)}, \texttt{schedule(rem)}.
-        \item Relacje: zależność od \texttt{AppViewModel} (\emph{OCR}) przy rozpoznawaniu paragonów i~planowaniu powiadomień systemowych.
+        \item Rola i~zakres: rozpoznaje dane ze zdjęć paragonów oraz planuje systemowe przypomnienia o~terminach.
+        \item Relacja: jest wykorzystywana przez klasę \texttt{AppViewModel} (zależność).
     \end{itemize}
 \end{enumerate}
 
@@ -195,14 +151,14 @@ Poniżej zestawiono elementy widoczne na \figurename~\ref{fig:diagram_klas} w~po
     \setcounter{enumi}{8}
     \item \textbf{Klasa \texttt{Vehicle}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{id}, \texttt{make}, \texttt{model}, \texttt{plate}, \texttt{year}, \texttt{initialOdometer}, \texttt{sources}.
-        \item Operacje: \texttt{displayName()}, \texttt{sourceLabels()}.
-        \item Relacje: kompozycja z~klasą \texttt{PowerSource} (\texttt{1} do \texttt{0..2}) oraz asocjacja z~klasą \texttt{Entry} (\texttt{1} do \texttt{0..*}).
+        \item Rola i~zakres: reprezentuje pojedynczy pojazd (marka, model, numer rejestracyjny, rocznik, przebieg początkowy oraz lista źródeł zasilania); udostępnia pomocnicze metody formatujące nazwę i~etykiety napędów.
+        \item Relacja: kompozycja z~klasą \texttt{PowerSource}, krotność \texttt{1} do \texttt{0..2} (jeden pojazd może mieć maksymalnie dwa źródła zasilania, np. benzynę i~LPG, lub chwilowo żadnego).
+        \item Relacja: asocjacja z~klasą \texttt{Entry}, krotność \texttt{1} do \texttt{0..*} (jeden pojazd może mieć wiele wpisów w~historii lub żadnego).
     \end{itemize}
     \item \textbf{Klasa \texttt{PowerSource}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{id}, \texttt{vehicleId}, \texttt{kind}, \texttt{capacity}, \texttt{consumption}.
-        \item Relacje: część kompozycji z~klasą \texttt{Vehicle} oraz asocjacja z~enumeracją \texttt{FuelKind} (\texttt{0..*} do \texttt{1}).
+        \item Rola i~zakres: opisuje konkretne źródło zasilania pojazdu (rodzaj napędu, pojemność zbiornika lub baterii oraz referencyjne zużycie).
+        \item Relacja: jest częścią kompozycji z~klasą \texttt{Vehicle}; dodatkowo asocjacja z~enumeracją \texttt{FuelKind}, krotność \texttt{0..*} do \texttt{1} (każde źródło ma dokładnie jeden rodzaj paliwa lub energii).
     \end{itemize}
     \item \textbf{Enumeracja \texttt{FuelKind} (\texttt{<<enumeration>>}):}
     \begin{itemize}
@@ -210,23 +166,24 @@ Poniżej zestawiono elementy widoczne na \figurename~\ref{fig:diagram_klas} w~po
     \end{itemize}
     \item \textbf{Klasa \texttt{Entry}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{id}, \texttt{vehicleId}, \texttt{type}, \texttt{date}, \texttt{odometer}, \texttt{cost}.
-        \item Relacje: asocjacja z~klasą \texttt{Vehicle} (\texttt{0..*} do \texttt{1}) oraz kompozycje z~klasami \texttt{RefuelingDetail} (\texttt{1} do \texttt{0..1}), \texttt{ExpenseDetail} (\texttt{1} do \texttt{0..1}) i~\texttt{Reminder} (\texttt{1} do \texttt{0..*}).
+        \item Rola i~zakres: stanowi wspólny wpis w~historii pojazdu (typ wpisu, data, stan licznika oraz koszt całkowity).
+        \item Relacja: asocjacja z~klasą \texttt{Vehicle} (krotność \texttt{0..*} do \texttt{1} -- każdy wpis należy do jednego pojazdu).
+        \item Relacja: kompozycja z~klasami \texttt{RefuelingDetail} (\texttt{1} do \texttt{0..1}), \texttt{ExpenseDetail} (\texttt{1} do \texttt{0..1}) oraz \texttt{Reminder} (\texttt{1} do \texttt{0..*}) -- każdy wpis ma jeden rekord szczegółowy zależnie od typu oraz zero lub więcej przypomnień (w~przypadku wydatków).
     \end{itemize}
     \item \textbf{Klasa \texttt{RefuelingDetail}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{sourceId}, \texttt{amount}, \texttt{unitPrice}, \texttt{full}.
-        \item Relacje: część kompozycji z~klasą \texttt{Entry}.
+        \item Rola i~zakres: przechowuje szczegóły tankowania lub ładowania (wskazanie źródła zasilania, ilość, cenę jednostkową oraz informację, czy tankowano do pełna).
+        \item Relacja: jest częścią kompozycji z~klasą \texttt{Entry}.
     \end{itemize}
     \item \textbf{Klasa \texttt{Reminder}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{id}, \texttt{entryId}, \texttt{name}, \texttt{date}.
-        \item Relacje: część kompozycji z~klasą \texttt{Entry}.
+        \item Rola i~zakres: opisuje pojedyncze przypomnienie przypisane do wpisu (identyfikator, nazwę i~datę wyzwolenia).
+        \item Relacja: jest częścią kompozycji z~klasą \texttt{Entry} (w~bazie danych powiązanie ograniczone jest technicznie do tabeli wydatków \texttt{expense}).
     \end{itemize}
     \item \textbf{Klasa \texttt{ExpenseDetail}:}
     \begin{itemize}
-        \item Atrybuty: \texttt{category}, \texttt{name}.
-        \item Relacje: część kompozycji z~klasą \texttt{Entry}, asocjacja z~enumeracją \texttt{ExpenseCategory} (\texttt{0..*} do \texttt{1}) oraz kompozycja z~klasą abstrakcyjną \texttt{ExpenseSubtype} (\texttt{1} do \texttt{0..1}).
+        \item Rola i~zakres: przechowuje wspólne dane wydatku eksploatacyjnego (kategorię oraz nazwę).
+        \item Relacja: jest częścią kompozycji z~klasą \texttt{Entry}, ma asocjację z~enumeracją \texttt{ExpenseCategory} (krotność \texttt{0..*} do \texttt{1} -- każdy wydatek należy do jednej kategorii) oraz kompozycję z~klasą abstrakcyjną \texttt{ExpenseSubtype} (krotność \texttt{1} do \texttt{0..1}).
     \end{itemize}
     \item \textbf{Enumeracja \texttt{ExpenseCategory} (\texttt{<<enumeration>>}):}
     \begin{itemize}
@@ -234,26 +191,20 @@ Poniżej zestawiono elementy widoczne na \figurename~\ref{fig:diagram_klas} w~po
     \end{itemize}
     \item \textbf{Klasa abstrakcyjna \texttt{ExpenseSubtype} (\texttt{<<abstract>>}) i~podklasy szczegółowe:}
     \begin{itemize}
-        \item Atrybut wspólny: \texttt{nextDate}; klasa stanowi część kompozycji z~\texttt{ExpenseDetail} oraz bazę dla pięciu wyspecjalizowanych podklas:
-        \begin{itemize}
-            \item \texttt{PolicyInfo} (\texttt{insurer}, \texttt{policyNo}, \texttt{validUntil}, \texttt{annual}),
-            \item \texttt{InspectionInfo} (\texttt{station}),
-            \item \texttt{ServiceInfo} (\texttt{serviceCat}, \texttt{workshop}, \texttt{partsCost}, \texttt{laborCost}),
-            \item \texttt{LeasingInfo} (\texttt{installmentNo}, \texttt{total}, \texttt{recurrence}),
-            \item \texttt{OtherInfo} (\texttt{recurrence}).
-        \end{itemize}
+        \item Rola i~zakres: gromadzi wspólny termin kolejnego zdarzenia (\texttt{nextDate}) jako część kompozycji z~\texttt{ExpenseDetail} oraz stanowi klasę bazową dla pięciu podklas z~dodatkowymi polami: \texttt{PolicyInfo} (ubezpieczyciel, numer polisy, ważność, czy roczna), \texttt{InspectionInfo} (stacja kontroli), \texttt{ServiceInfo} (podkategoria, warsztat, koszt części i~robocizny), \texttt{LeasingInfo} (numer raty, liczba rat, cykliczność) oraz \texttt{OtherInfo} (cykliczność).
     \end{itemize}
 \end{enumerate}
 
 \subsection{Relacje i~krotności na diagramie klas}
 \label{subsec:relacje_klas}
 
-Powiązania między elementami modelu na \figurename~\ref{fig:diagram_klas} wykorzystują sześć podstawowych typów relacji UML:
+Poniżej podsumowano główne powiązania między elementami na \figurename~\ref{fig:diagram_klas}:
 \begin{itemize}
-    \item \textbf{Agregacja (biały romb):} \texttt{AppViewModel} (\texttt{1}) -- (\texttt{1}) \texttt{IEntryRepository} oraz \texttt{AppViewModel} (\texttt{1}) -- (\texttt{1}) \texttt{SettingsRepository}. Obiekty dostępu do danych i~preferencji będą współistnieć niezależnie od cyklu życia kontrolera widoku.
-    \item \textbf{Kompozycja / silna agregacja (czarny romb):} \texttt{Vehicle} (\texttt{1}) -- (\texttt{0..2}) \texttt{PowerSource}, \texttt{Entry} (\texttt{1}) -- (\texttt{0..1}) \texttt{RefuelingDetail}, \texttt{Entry} (\texttt{1}) -- (\texttt{0..1}) \texttt{ExpenseDetail}, \texttt{Entry} (\texttt{1}) -- (\texttt{0..*}) \texttt{Reminder} oraz \texttt{ExpenseDetail} (\texttt{1}) -- (\texttt{0..1}) \texttt{ExpenseSubtype}. Część składowa nie może istnieć bez obiektu nadrzędnego, co odpowiada regule \texttt{ON DELETE CASCADE} w~relacyjnej bazie danych.
-    \item \textbf{Asocjacja (linia ciągła):} \texttt{Vehicle} (\texttt{1}) -- (\texttt{0..*}) \texttt{Entry} (przypisanie historii wpisów do pojazdu), \texttt{PowerSource} (\texttt{0..*}) -- (\texttt{1}) \texttt{FuelKind} oraz \texttt{ExpenseDetail} (\texttt{0..*}) -- (\texttt{1}) \texttt{ExpenseCategory}.
-    \item \textbf{Dziedziczenie / generalizacja (linia ciągła z~pustym grotem):} klasy \texttt{PolicyInfo}, \texttt{InspectionInfo}, \texttt{ServiceInfo}, \texttt{LeasingInfo} oraz \texttt{OtherInfo} dziedziczą wspólne pole \texttt{nextDate} po klasie abstrakcyjnej \texttt{ExpenseSubtype}.
-    \item \textbf{Realizacja interfejsu (linia przerywana z~pustym grotem):} \texttt{MotoLogRepository} implementuje kontrakt zdefiniowany przez interfejs \texttt{IEntryRepository}.
-    \item \textbf{Zależność (linia przerywana ze strzałką):} \texttt{AppViewModel} korzysta z~usług \texttt{Validation}, \texttt{AnalyticsService}, \texttt{CsvService} i~\texttt{OcrReminderService}, natomiast \texttt{MotoLogRepository} mapuje rekordy bazy SQLite na strukturę domenową (\texttt{Vehicle}).
+    \item \textbf{Agregacja} między \texttt{AppViewModel} a~\texttt{IEntryRepository} i~\texttt{SettingsRepository}: kontroler ekranu korzysta z~repozytorium bazy i~ustawień, ale oba obiekty działają niezależnie -- po zamknięciu lub odtworzeniu ekranu repozytorium i~preferencje nadal istnieją.
+    \item \textbf{Kompozycja} między \texttt{Vehicle} a~\texttt{PowerSource}, \texttt{Entry} a~\texttt{RefuelingDetail}/\texttt{ExpenseDetail}/\texttt{Reminder} oraz \texttt{ExpenseDetail} a~\texttt{ExpenseSubtype}: usunięcie pojazdu kasuje jego źródła zasilania, a~usunięcie wpisu usuwa powiązane szczegóły i~przypomnienia (zgodnie z~\texttt{ON DELETE CASCADE} w~bazie danych).
+    \item \textbf{Asocjacja} między \texttt{Vehicle} a~\texttt{Entry}: dany pojazd gromadzi własną historię wpisów (jeden pojazd może mieć wiele wpisów lub żadnego, a~każdy wpis dotyczy dokładnie jednego pojazdu).
+    \item \textbf{Asocjacja z~enumeracjami} (\texttt{PowerSource} -- \texttt{FuelKind} oraz \texttt{ExpenseDetail} -- \texttt{ExpenseCategory}): każde źródło zasilania ma przypisany jeden rodzaj paliwa, a~każdy wydatek jedną kategorię; wartości te są współdzielone przez wiele obiektów (\texttt{0..*} do \texttt{1}).
+    \item \textbf{Dziedziczenie} od \texttt{ExpenseSubtype}: pięć podtypów wydatków (\texttt{PolicyInfo}, \texttt{InspectionInfo}, \texttt{ServiceInfo}, \texttt{LeasingInfo}, \texttt{OtherInfo}) dziedziczy wspólne pole \texttt{nextDate}, dokładając wyłącznie atrybuty swojej kategorii.
+    \item \textbf{Realizacja interfejsu} między \texttt{MotoLogRepository} a~\texttt{IEntryRepository}: \texttt{MotoLogRepository} implementuje metody zadeklarowane w~interfejsie (oparte na Room/SQLite), dzięki czemu \texttt{AppViewModel} nie jest powiązany bezpośrednio z~bazą danych.
+    \item \textbf{Zależność} od \texttt{AppViewModel} do klas usług oraz od \texttt{MotoLogRepository} do \texttt{Vehicle}: \texttt{AppViewModel} wywołuje \texttt{Validation}, \texttt{AnalyticsService}, \texttt{CsvService} i~\texttt{OcrReminderService} przy konkretnych operacjach, a~\texttt{MotoLogRepository} korzysta z~\texttt{Vehicle} podczas mapowania rekordów z~bazy.
 \end{itemize}

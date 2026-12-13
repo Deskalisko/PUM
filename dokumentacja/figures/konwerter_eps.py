@@ -32,7 +32,7 @@ def konwertuj_na_eps(folder_wejsciowy, folder_wyjsciowy):
         except Exception as blad:
             print(f"Błąd podczas konwersji {plik.name}: {blad}")
 
-wejscie = r"C:\Users\Dominik\OneDrive - Uniwersytet Rzeszowski\Uczelniane pliki\STUDIA\5 SEMESTR\PUM\LABY\Projekt\dokumentacja\figures\diagramy"
+wejscie = r"C:\Users\Dominik\OneDrive - Uniwersytet Rzeszowski\Uczelniane pliki\STUDIA\5 SEMESTR\Inżynieria Programowania\LABY\Projekt\dokumentacja\figures\diagramy"
 wyjscie = wejscie
 
 konwertuj_na_eps(wejscie, wyjscie)

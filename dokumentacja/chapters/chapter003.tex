@@ -550,50 +550,97 @@ Kolejny diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) obej
 \section{Diagramy sekwencji}
 \label{sec:diagramy_sekwencji}
 
-% Diagramy sekwencji (\emph{Sequence Diagrams}) obrazują dynamiczne zachowanie systemu oraz czasowy przebieg interakcji i~komunikacji pomiędzy uczestnikami (aktorami, widokami interfejsu, modelami widoku oraz warstwą bazy danych).
+Diagramy sekwencji pokazują kolejność wymiany komunikatów między użytkownikiem, komponentami projektowanego systemu i~systemem operacyjnym Android w~czasie trwania operacji.
 
+\titlespacing{\subsection}{0pt}{3mm}{2.5mm}
+\subsection{Diagram sekwencji procesu rejestracji tankowania (UC05)}
+\label{subsec:diagram_sekwencji_uc05}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
 
-% \subsection{Diagram sekwencji 1: [Nazwa pierwszej interakcji, np. Dodanie tankowania i aktualizacja statystyk pojazdu]}
-% \label{subsec:diagram_sekwencji_1}
+\noindent Na \figurename~\ref{fig:diagram_sekwencji_uc05} przedstawiono rejestrację tankowania z~użyciem komunikatów synchronicznych oraz zwrotnych. Obejmuje on opcjonalne skanowanie paragonu z~pętlą powtórzeń (,,opt'' i~,,loop''), dwie alternatywne ścieżki po walidacji danych (,,alt'') oraz możliwość wycofania zapisu z~datą wsteczną w~ramce ,,break''.
 
-% % TODO: Wprowadzenie do modelowanej sekwencji interakcji.
+Główne elementy diagramu to:
+\begin{itemize}
+    \item Użytkownik -- inicjuje dodanie tankowania, wprowadza dane oraz decyduje o~skanowaniu paragonu i~zapisie daty wstecznej;
+    \item FuelFormScreen -- ekran formularza obsługujący wprowadzanie danych, przeliczanie brakującej wartości i~wyświetlanie komunikatów;
+    \item OcrHelper / ReceiptParser -- moduł odczytujący ilość paliwa, cenę i~koszt ze zdjęcia paragonu;
+    \item AppViewModel -- kontroler odpowiadający za walidację danych, kontrolę daty wpisu, zlecenie zapisu oraz wyliczenie spalania;
+    \item MotoLogRepository -- warstwa zapisująca wpis tankowania w~transakcji bazy SQLite;
+    \item ConsumptionCalculator -- moduł obliczający średnie spalanie przy tankowaniu do pełna.
+\end{itemize}
 
-% \begin{figure}[H]
-%     \centering
-%     % Miejsce na diagram sekwencji 1
-%     % \includegraphics[width=0.9\linewidth]{figures/fig_seq_tankowanie.pdf}
-%     \caption{Diagram sekwencji interakcji [Nazwa interakcji 1]}
-%     \label{fig:diagram_sekwencji_1}
-%     \zrodlo{Opracowanie własne.}
-% \end{figure}
+Przebieg interakcji:
+\begin{itemize}
+    \item Użytkownik wybiera dodanie nowego tankowania, a~ekran formularza wyświetla puste pola do uzupełnienia.
+    \item Opcjonalnie (fragment ,,opt'') użytkownik uruchamia skanowanie paragonu, a~moduł rozpoznawania tekstu w~pętli przetwarza kolejne zdjęcia do chwili akceptacji i~zwraca odczytane wartości do formularza.
+    \item Użytkownik wpisuje lub koryguje dane, formularz automatycznie przelicza brakującą wartość, po czym użytkownik zatwierdza zapis i~kontroler widoku przeprowadza walidację danych. Diagram pokazuje dwa możliwe scenariusze:
+    \begin{itemize}
+        \item[a)] Błąd przebiegu lub kwot:
+        \begin{itemize}
+            \item kontroler widoku zwraca informację o~błędzie walidacji;
+            \item formularz wyświetla komunikat o~błędzie i~blokuje zapis.
+        \end{itemize}
+        \item[b)] Dane poprawne:
+        \begin{itemize}
+            \item jeśli wpis ma datę wcześniejszą niż ostatnie tankowanie, system wyświetla ostrzeżenie o~dacie wstecznej i~pyta użytkownika o~kontynuację; rezygnacja przerywa zapis i~cofa do formularza, a~akceptacja przekazuje decyzję dalej;
+            \item repozytorium zapisuje wpis tankowania w~transakcji bazy SQLite i~zwraca potwierdzenie;
+            \item przy tankowaniu do pełna bez pominiętego wpisu kalkulator wylicza średnie spalanie;
+            \item na końcu formularz wyświetla użytkownikowi potwierdzenie i~odświeża widok.
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
 
-% % TODO: Opis przebiegu analizowanego scenariusza:
-% % - identyfikacja uczestników (np. :Użytkownik, :AddRefuelingScreen, :RefuelingViewModel, :RefuelingRepository, :RoomDatabase),
-% % - zestawienie i kolejność przesyłanych komunikatów synchronicznych i asynchronicznych,
-% % - zwracane odpowiedzi, walidacja i odświeżenie stanu interfejsu (StateFlow).
+\clearpage
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/diagramy/Sequencediagram1.eps}
+    \caption{Diagram sekwencji procesu rejestracji tankowania (UC05)}
+    \label{fig:diagram_sekwencji_uc05}
+    \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
+\end{figure}
 
-% \subsection{Diagram sekwencji 2: [Nazwa drugiej interakcji, np. Rejestracja wydatku eksploatacyjnego i harmonogramowanie powiadomienia]}
-% \label{subsec:diagram_sekwencji_2}
+\clearpage
 
-% % TODO: Wprowadzenie do drugiej modelowanej interakcji.
+\titlespacing{\subsection}{0pt}{3mm}{2.5mm}
+\subsection{Diagram sekwencji procesu rejestracji wydatku i~przypomnień (UC10)}
+\label{subsec:diagram_sekwencji_uc10}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
 
-% \begin{figure}[H]
-%     \centering
-%     % Miejsce na diagram sekwencji 2
-%     % \includegraphics[width=0.9\linewidth]{figures/fig_seq_powiadomienia.pdf}
-%     \caption{Diagram sekwencji interakcji [Nazwa interakcji 2]}
-%     \label{fig:diagram_sekwencji_2}
-%     \zrodlo{Opracowanie własne.}
-% \end{figure}
+\noindent Na \figurename~\ref{fig:diagram_sekwencji_uc10} przedstawiono przepływ komunikatów podczas dodawania wydatku eksploatacyjnego, konfiguracji przypomnień według daty lub przebiegu oraz późniejszego wyświetlania lokalnych powiadomień. Diagram łączy synchroniczny zapis w~bazie z~asynchronicznym ustawianiem alarmów w~systemie Android i~korzysta z~fragmentów ,,break'', ,,opt'' oraz ,,loop''.
 
-% % TODO: Opis przebiegu analizowanego scenariusza:
-% % - uczestnicy (np. :Użytkownik, :ExpenseScreen, :ExpenseViewModel, :ExpenseRepository, :WorkManager),
-% % - sekwencja wywołań metod i planowania powiadomienia w tle,
-% % - komunikaty zwrotne i obsługa błędów.
+Główne elementy diagramu to:
+\begin{itemize}
+    \item Użytkownik -- wybiera kategorię wydatku, wpisuje dane, opcjonalnie ustawia przypomnienia i~odbiera powiadomienia;
+    \item ExpenseFormScreen -- ekran formularza sprawdzający poprawność pól oraz proponujący domyślny termin przypomnienia;
+    \item AppViewModel -- kontroler koordynujący zapis wydatku z~przypomnieniami i~rejestrację alarmów;
+    \item MotoLogRepository -- warstwa zapisująca wydatek, jego szczegóły i~listę przypomnień w~transakcji bazy SQLite;
+    \item ReminderScheduler -- moduł zlecający kolejne przypomnienia do harmonogramu systemowego;
+    \item System Android -- zewnętrzny system rejestrujący alarmy oraz wyświetlający powiadomienia po nadejściu terminu lub osiągnięciu progu przebiegu.
+\end{itemize}
 
+Przebieg interakcji:
+\begin{itemize}
+    \item Użytkownik wybiera dodanie nowego wydatku i~otrzymuje odpowiedni formularz.
+    \item Po wprowadzeniu danych ekran sprawdza ich poprawność; jeśli pola są puste lub błędne (fragment ,,break''), wyświetla komunikat o~błędzie i~przerywa zapis.
+    \item Jeśli użytkownik włączy opcję przypomnień (fragment ,,opt''), system proponuje domyślny termin siedem dni przed datą zdarzenia i~umożliwia ustawienie przypomnień według daty lub przebiegu.
+    \item Po zatwierdzeniu formularza kontroler przekazuje wydatek wraz z~przypomnieniami do repozytorium, które zapisuje całość w~transakcji bazy SQLite i~zwraca potwierdzenie.
+    \item Gdy lista przypomnień nie jest pusta, kontroler w~pętli (fragment ,,loop'') zleca modułowi harmonogramu zaplanowanie każdego z~nich, a~ten wysyła asynchroniczne żądanie ustawienia alarmu do systemu Android.
+    \item Formularz wyświetla użytkownikowi potwierdzenie zapisu i~odświeża listę wydatków.
+    \item Po nadejściu zaplanowanej daty lub osiągnięciu progu przebiegu system Android wysyła użytkownikowi lokalne powiadomienie.
+\end{itemize}
 
-% \clearpage
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/diagramy/Sequencediagram2.eps}
+    \caption{Diagram sekwencji procesu rejestracji wydatku i~przypomnień (UC10)}
+    \label{fig:diagram_sekwencji_uc10}
+    \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
+\end{figure}
+
+\clearpage
 
 % ==============================================================================
 \section{Diagramy stanów}
