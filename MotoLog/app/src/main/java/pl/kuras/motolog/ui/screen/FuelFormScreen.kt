@@ -1,5 +1,6 @@
 package pl.kuras.motolog.ui.screen
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,9 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -40,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -55,6 +54,7 @@ import pl.kuras.motolog.ui.components.PrimaryButton
 import pl.kuras.motolog.ui.components.SectionTitle
 import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.components.SheetSurface
+import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.ocr.OcrHelper
 import pl.kuras.motolog.ui.ocr.ReceiptParser
 import java.io.File
@@ -118,7 +118,13 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         val file = File(dir, "scan_" + System.currentTimeMillis() + ".jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
         tempUri = uri
-        takePicture.launch(uri)
+        try {
+            takePicture.launch(uri)
+        } catch (_: ActivityNotFoundException) {
+            error = "Brak aplikacji aparatu na urządzeniu."
+        } catch (_: SecurityException) {
+            error = "Brak uprawnień do uruchomienia aparatu."
+        }
     }
 
     val vehicleValue = vehicle
@@ -228,7 +234,7 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                         ),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        Icon(Icons.Filled.Delete, contentDescription = null)
+                        Icon(painterResource(MotoIcons.Delete), contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Usuń tankowanie")
                     }

@@ -1,5 +1,5 @@
 **/wzor/
-
+motolog_demo_flota.csv
 
 # ==========================================
 # LaTeX
@@ -56,3 +56,6 @@ Thumbs.db
 captures/
 .externalNativeBuild/
 .cxx/
+*.jks
+*.keystore
+keystore.properties

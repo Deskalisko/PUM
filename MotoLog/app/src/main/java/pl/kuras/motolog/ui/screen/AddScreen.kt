@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -25,8 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
 fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
@@ -34,7 +32,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Co chcesz dodać?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -42,7 +40,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
             AddOption(
                 title = "Tankowanie",
                 subtitle = "Paliwo lub ładowanie",
-                icon = Icons.Filled.LocalGasStation,
+                iconRes = MotoIcons.LocalGasStation,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.primary,
                 onClick = onFuel,
@@ -51,7 +49,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
             AddOption(
                 title = "Wydatek",
                 subtitle = "Serwis, polisa, leasing",
-                icon = Icons.Filled.ReceiptLong,
+                iconRes = MotoIcons.ReceiptLong,
                 container = MaterialTheme.colorScheme.secondaryContainer,
                 tint = MaterialTheme.colorScheme.secondary,
                 onClick = onExpense,
@@ -66,7 +64,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
 private fun AddOption(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     container: Color,
     tint: Color,
     onClick: () -> Unit,
@@ -83,7 +81,7 @@ private fun AddOption(
                 Modifier.size(48.dp).background(container, MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.height(12.dp))
             Text(title, style = MaterialTheme.typography.titleSmall)

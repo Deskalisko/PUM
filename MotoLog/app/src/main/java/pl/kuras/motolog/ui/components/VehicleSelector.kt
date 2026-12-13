@@ -17,12 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -39,11 +34,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
 fun VehicleSelector(
@@ -69,7 +67,7 @@ fun VehicleSelector(
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
+                shape = MaterialTheme.shapes.large.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
             ) {
                 Column(Modifier.padding(8.dp)) {
@@ -95,9 +93,14 @@ fun VehicleSelector(
                             ) {
                                 val path = v.photoPath
                                 if (path != null) {
-                                    AsyncImage(model = java.io.File(path), contentDescription = null, modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.small))
+                                    AsyncImage(
+                                        model = java.io.File(path),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.small)
+                                    )
                                 } else {
-                                    Icon(Icons.Filled.DirectionsCar, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                                    Icon(painterResource(MotoIcons.DirectionsCar), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
                                 }
                             }
                             Spacer(Modifier.width(12.dp))
@@ -115,16 +118,16 @@ fun VehicleSelector(
                                 }
                             }
                             if (isActive) {
-                                Icon(Icons.Filled.Check, contentDescription = "Aktywny", tint = MaterialTheme.colorScheme.primary)
+                                Icon(painterResource(MotoIcons.Check), contentDescription = "Aktywny", tint = MaterialTheme.colorScheme.primary)
                             }
                             IconButton(onClick = { onEditVehicle(v.id) }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Edytuj pojazd", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                Icon(painterResource(MotoIcons.Edit), contentDescription = "Edytuj pojazd", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     TextButton(onClick = { expanded = false; onAddVehicle() }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(MotoIcons.Add), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Dodaj pojazd")
                     }

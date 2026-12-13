@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,14 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,13 +61,12 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.EntryRow
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.VehiclePill
+import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
+import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.icons.MotoIcons
 import java.time.LocalDate
 import java.time.Month
-
-private val LimeGradient = listOf(Color(0xFFD9FF9D), Color(0xFFBDF56F))
-private val DarkInk = Color(0xFF17270B)
-private val InkMuted = Color(0xFF3F5526)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,8 +89,96 @@ fun HomeScreen(
     val sheetState = rememberModalBottomSheetState()
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
+    val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
 
     GlowSurface {
+        if (isExpanded && vehicle != null) {
+            val v = vehicle!!
+            val sourceSummary = v.sources.joinToString(" + ") { it.kind.label }
+            val currentMonth = DateUtils.currentMonthKey()
+            val monthCost = entries.filter { DateUtils.monthKey(it.date) == currentMonth }.sumOf { it.cost }
+            val maxOdometer = entries.mapNotNull { it.odometer }.maxOrNull() ?: v.initialOdometer
+            val monthName = monthLocative(LocalDate.now().month).uppercase()
+
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                LazyColumn(
+                    modifier = Modifier.weight(0.45f).fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        VehicleSelector(
+                            vehicles = vehicles,
+                            active = v,
+                            odometerFor = { veh ->
+                                if (veh.id == v.id) entries.mapNotNull { it.odometer }.maxOrNull() else null
+                            },
+                            onSelect = { vm.selectVehicle(it) },
+                            onAddVehicle = onAddVehicle,
+                            onEditVehicle = onEditVehicle
+                        )
+                    }
+                    item {
+                        RangeCard(v, entries, sourceSummary, onOpenCalculator)
+                    }
+                    item {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Podsumowanie", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenAnalytics) { Text("Analizy") }
+                        }
+                    }
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                HomeTile("WYDATKI W " + monthName, DateUtils.formatMoney(monthCost), modifier = Modifier.weight(1f))
+                                HomeTile("AKTUALNY PRZEBIEG", DateUtils.formatKm(maxOdometer), modifier = Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                HomeTile("ŹRÓDŁA ZASILANIA", sourceSummary, accent = true, modifier = Modifier.weight(1f))
+                                HomeTile("LICZBA WPISÓW", entries.size.toString(), modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier.weight(0.55f).fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    item {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Ostatnie wpisy", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenHistory) { Text("Pokaż wszystkie") }
+                        }
+                    }
+                    if (entries.isEmpty()) {
+                        item {
+                            Text(
+                                "Brak wpisów. Dodaj pierwsze tankowanie lub wydatek.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 12.dp)
+                            )
+                        }
+                    } else {
+                        items(entries.take(10), key = { it.id }) { entry ->
+                            EntryRow(
+                                entry = entry,
+                                sourceLabel = sourceLabelFor(entry, vehicle),
+                                onClick = { onEditEntry(entry) },
+                                modifier = Modifier.animateItem()
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
@@ -103,7 +192,7 @@ fun HomeScreen(
                             Spacer(Modifier.height(4.dp))
                             Text("Dodaj pierwszy pojazd, aby zacząć.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
-                            TextButton(onClick = onAddVehicle) { Icon(Icons.Filled.Add, contentDescription = null); Text("Dodaj pojazd") }
+                            TextButton(onClick = onAddVehicle) { Icon(painterResource(MotoIcons.Add), contentDescription = null); Text("Dodaj pojazd") }
                             TextButton(onClick = onOpenTutorial) { Text("Zobacz instruktora") }
                         }
                     }
@@ -186,6 +275,7 @@ fun HomeScreen(
                 }
             }
         }
+        }
     }
 
     if (showVehicles) {
@@ -214,7 +304,7 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { showVehicles = false; onAddVehicle() }) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Icon(painterResource(MotoIcons.Add), contentDescription = null)
                     Text("Dodaj pojazd")
                 }
             }
@@ -242,27 +332,29 @@ private fun RangeCard(
     val animatedGauge by animateFloatAsState(gauge, tween(900, easing = FastOutSlowInEasing), label = "gauge")
     val lastEntryDate = entries.maxByOrNull { it.date }?.date
 
+    val heroInk = MaterialTheme.colorScheme.onPrimary
+    val heroMuted = heroInk.copy(alpha = 0.72f)
     Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = MaterialTheme.shapes.large) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.large)
-                .background(Brush.linearGradient(LimeGradient))
+                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.onPrimaryContainer, MaterialTheme.colorScheme.primary)))
                 .padding(20.dp)
         ) {
             Column {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text("PRZEWIDYWANY ZASIĘG", style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                        Text("PRZEWIDYWANY ZASIĘG", style = MaterialTheme.typography.labelSmall, color = heroMuted)
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text(if (hasRange) animatedRange.toString() else "—", style = MaterialTheme.typography.displaySmall, color = DarkInk)
-                            Text(" km", style = MaterialTheme.typography.titleMedium, color = DarkInk)
+                            Text(if (hasRange) animatedRange.toString() else "—", style = MaterialTheme.typography.displaySmall, color = heroInk)
+                            Text(" km", style = MaterialTheme.typography.titleMedium, color = heroInk)
                         }
                     }
                     Button(
                         onClick = onOpenCalculator,
                         shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0x261B3108), contentColor = DarkInk),
+                        colors = ButtonDefaults.buttonColors(containerColor = heroInk.copy(alpha = 0.15f), contentColor = heroInk),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         modifier = Modifier.height(40.dp)
                     ) {
@@ -270,17 +362,22 @@ private fun RangeCard(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color(0x2E1B3108))) {
-                    Box(Modifier.fillMaxWidth(animatedGauge).height(7.dp).clip(CircleShape).background(Color(0xFF17270B)))
-                }
+                LinearProgressIndicator(
+                    progress = { animatedGauge.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                    color = heroInk,
+                    trackColor = heroInk.copy(alpha = 0.18f),
+                    strokeCap = StrokeCap.Round,
+                    drawStopIndicator = {}
+                )
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         "Ostatnio: " + (lastEntryDate?.let { DateUtils.formatDate(it) } ?: "brak wpisów"),
                         style = MaterialTheme.typography.labelSmall,
-                        color = InkMuted
+                        color = heroMuted
                     )
-                    Text(sourceSummary, style = MaterialTheme.typography.labelSmall, color = InkMuted)
+                    Text(sourceSummary, style = MaterialTheme.typography.labelSmall, color = heroMuted)
                 }
             }
         }

@@ -24,6 +24,13 @@ class CsvImporter(private val repository: MotoLogRepository) {
         val rows = CsvCodec.parse(text)
         if (rows.isEmpty()) return Summary(0, 0)
 
+        return repository.runInTransaction {
+            importParsedRows(rows, replace)
+        }
+    }
+
+    private suspend fun importParsedRows(rows: List<Map<String, String>>, replace: Boolean): Summary {
+
         if (replace) {
             repository.vehiclesOnce().forEach { repository.deleteVehicle(it.id) }
         }

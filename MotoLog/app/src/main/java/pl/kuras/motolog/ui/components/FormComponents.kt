@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -47,10 +44,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
 fun SheetHeader(title: String, onClose: () -> Unit) {
@@ -63,7 +61,7 @@ fun SheetHeader(title: String, onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
             }
             Text(
                 title,
@@ -76,12 +74,21 @@ fun SheetHeader(title: String, onClose: () -> Unit) {
 
 @Composable
 fun SheetSurface(content: @Composable () -> Unit) {
+    val widthClass = LocalWindowWidthClass.current
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.extraLarge
     ) {
-        content()
+        if (widthClass == WindowWidthClass.Compact) {
+            content()
+        } else {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.fillMaxSize().widthIn(max = 720.dp)) {
+                    content()
+                }
+            }
+        }
     }
 }
 
@@ -158,7 +165,7 @@ fun FormPicker(label: String, value: String, onClick: () -> Unit, modifier: Modi
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
-            trailingIcon = { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null) },
+            trailingIcon = { Icon(painterResource(MotoIcons.KeyboardArrowDown), contentDescription = null) },
             shape = MaterialTheme.shapes.medium,
             colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
                 unfocusedContainerColor = Color.Transparent,
@@ -181,15 +188,15 @@ fun SectionTitle(title: String, trailing: String? = null) {
 }
 
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, icon: ImageVector? = Icons.Filled.Check, enabled: Boolean = true) {
+fun PrimaryButton(text: String, onClick: () -> Unit, @DrawableRes iconRes: Int? = MotoIcons.Check, enabled: Boolean = true) {
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = MaterialTheme.shapes.large
     ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        if (iconRes != null) {
+            Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge)
@@ -203,21 +210,21 @@ fun OutlineActionButton(text: String, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().height(48.dp),
         shape = MaterialTheme.shapes.large
     ) {
-        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(painterResource(MotoIcons.Add), contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
 @Composable
-fun SourceCardHeader(icon: ImageVector, title: String, subtitle: String) {
+fun SourceCardHeader(@DrawableRes iconRes: Int, title: String, subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(44.dp).clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+            Icon(painterResource(iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

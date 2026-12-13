@@ -12,16 +12,12 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
@@ -32,10 +28,14 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,6 +56,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
+import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
+import pl.kuras.motolog.ui.components.LocalWindowWidthClass
+import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.screen.AddSheet
 import pl.kuras.motolog.ui.screen.AnalyticsScreen
 import pl.kuras.motolog.ui.screen.CalculatorScreen
@@ -103,10 +107,12 @@ private fun tabIndex(route: String?): Int = when (route) {
 fun MotoLogRoot(vm: AppViewModel = viewModel()) {
     val onboarding by vm.onboardingCompleted.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
-    when {
-        !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
-        vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
-        else -> MainNavigation(vm)
+    AdaptiveWindowContainer {
+        when {
+            !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
+            vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
+            else -> MainNavigation(vm)
+        }
     }
 }
 
@@ -138,14 +144,17 @@ private fun MainNavigation(vm: AppViewModel) {
         }
     }
 
+    val widthClass = LocalWindowWidthClass.current
+    val useRail = widthClass != WindowWidthClass.Compact
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            if (currentRoute in mainTabRoutes) {
+            if (!useRail && currentRoute in mainTabRoutes) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    NavigationBar(containerColor = Color(0xFF000000)) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                     val navColors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -153,31 +162,63 @@ private fun MainNavigation(vm: AppViewModel) {
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.Home, contentDescription = null) }, label = { Text("Start") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.History, contentDescription = null) }, label = { Text("Historia") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.BarChart, contentDescription = null) }, label = { Text("Analizy") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(Icons.Filled.MoreVert, contentDescription = null) }, label = { Text("Więcej") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text("Start") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text("Historia") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text("Analizy") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text("Więcej") }, colors = navColors)
                     }
                 }
             }
         },
         floatingActionButton = {
-            if (currentRoute in mainTabRoutes) {
+            if (!useRail && currentRoute in mainTabRoutes) {
                 FloatingActionButton(
                     onClick = { showAdd = true },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = MaterialTheme.shapes.large,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(56.dp)
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = "Dodaj")
+                    Icon(painterResource(MotoIcons.Add), contentDescription = "Dodaj")
                 }
             }
         },
         floatingActionButtonPosition = FabPosition.End
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
-            NavHost(
+        Row(Modifier.fillMaxSize().padding(innerPadding)) {
+            if (useRail && currentRoute in mainTabRoutes) {
+                val railColors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    header = {
+                        Spacer(Modifier.height(8.dp))
+                        FloatingActionButton(
+                            onClick = { showAdd = true },
+                            shape = MaterialTheme.shapes.large,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(56.dp)
+                        ) {
+                            Icon(painterResource(MotoIcons.Add), contentDescription = "Dodaj")
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
+                ) {
+                    NavigationRailItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text("Start") }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text("Historia") }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text("Analizy") }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text("Więcej") }, colors = railColors)
+                }
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            }
+            Box(Modifier.weight(1f).fillMaxSize()) {
+                NavHost(
                 navController = navController,
                 startDestination = Routes.HOME,
                 enterTransition = {
@@ -263,7 +304,10 @@ private fun MainNavigation(vm: AppViewModel) {
                         vm = vm,
                         onOpenReminders = { navController.navigate(Routes.REMINDERS) },
                         onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                        onOpenTutorial = { navController.navigate(Routes.TUTORIAL) }
+                        onOpenTutorial = { navController.navigate(Routes.TUTORIAL) },
+                        onOpenExpense = { entryId, category ->
+                            navController.navigate(Routes.expense(category, entryId))
+                        }
                     )
                 }
                 composable(Routes.TUTORIAL) {
@@ -303,6 +347,7 @@ private fun MainNavigation(vm: AppViewModel) {
                     VehicleFormScreen(vm = vm, vehicleId = vehicleId, onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
                 }
             }
+        }
         }
     }
 

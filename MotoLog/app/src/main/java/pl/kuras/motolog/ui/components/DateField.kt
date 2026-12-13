@@ -2,8 +2,6 @@ package pl.kuras.motolog.ui.components
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -11,7 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.ui.icons.MotoIcons
 import java.util.Calendar
 
 @Composable
@@ -44,7 +44,7 @@ fun DateField(
                     calendar.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }) {
-                Icon(Icons.Filled.DateRange, contentDescription = "Wybierz datę")
+                Icon(painterResource(MotoIcons.DateRange), contentDescription = "Wybierz datę")
             }
         },
         modifier = modifier.fillMaxWidth()

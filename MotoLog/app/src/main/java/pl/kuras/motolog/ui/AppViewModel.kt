@@ -37,6 +37,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    private val _importingCsv = MutableStateFlow(false)
+    val importingCsv: StateFlow<Boolean> = _importingCsv.asStateFlow()
+
     val vehicles: StateFlow<List<Vehicle>> = repository.vehicles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -65,6 +68,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val notificationsEnabled: StateFlow<Boolean> = settings.notificationsEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val notificationPermissionAsked: StateFlow<Boolean> = settings.notificationPermissionAsked
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val onboardingCompleted: StateFlow<Boolean> = settings.onboardingCompleted
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -199,6 +205,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settings.setNotificationsEnabled(enabled) }
     }
 
+    fun markNotificationPermissionAsked() {
+        viewModelScope.launch { settings.setNotificationPermissionAsked(true) }
+    }
+
+    fun showMessage(text: String) {
+        _message.value = text
+    }
+
     fun rescheduleReminders() {
         viewModelScope.launch {
             val application = getApplication<Application>()
@@ -217,12 +231,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun importCsv(text: String, replace: Boolean) {
         viewModelScope.launch {
+            _importingCsv.value = true
             try {
                 val summary = importer.import(text, replace)
                 _message.value = "Zaimportowano: " + summary.vehicles + " pojazdów, " + summary.entries + " wpisów"
                 rescheduleReminders()
             } catch (error: Exception) {
                 _message.value = "Błąd importu: " + (error.message ?: "nieznany")
+            } finally {
+                _importingCsv.value = false
             }
         }
     }

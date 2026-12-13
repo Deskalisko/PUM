@@ -1,5 +1,9 @@
 package pl.kuras.motolog.ui.screen
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -46,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,7 @@ import pl.kuras.motolog.domain.model.Recurrence
 import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceCategory
 import pl.kuras.motolog.domain.model.ServiceInfo
+import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.ErrorText
 import pl.kuras.motolog.ui.components.FormCard
@@ -73,6 +76,7 @@ import pl.kuras.motolog.ui.components.OutlineActionButton
 import pl.kuras.motolog.ui.components.PrimaryButton
 import pl.kuras.motolog.ui.components.SectionTitle
 import pl.kuras.motolog.ui.components.SheetHeader
+import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.components.SheetSurface
 import pl.kuras.motolog.ui.components.TimePickerModal
 
@@ -114,6 +118,10 @@ fun ExpenseFormScreen(
     onDone: () -> Unit,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val notificationsEnabled by vm.notificationsEnabled.collectAsStateWithLifecycle()
+    val notificationPermissionAsked by vm.notificationPermissionAsked.collectAsStateWithLifecycle()
+    var showNotificationRationale by remember { mutableStateOf(false) }
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
     val existing = remember(entryId, entries) { entries.firstOrNull { it.id == entryId } }
@@ -180,12 +188,8 @@ fun ExpenseFormScreen(
         return
     }
 
-    fun save() {
-        val cost = DateUtils.parseMoneyToGrosze(costText)
-        if (cost == null || cost <= 0) {
-            error = "Podaj koszt wydatku."
-            return
-        }
+    fun performSave() {
+        val cost = DateUtils.parseMoneyToGrosze(costText) ?: return
         val policy = if (category == ExpenseCategory.INSURANCE) PolicyInfo(
             insurer.ifBlank { null }, policyNumber.ifBlank { null }, validUntil.takeIf { it > 0 }, false
         ) else null
@@ -241,6 +245,39 @@ fun ExpenseFormScreen(
         )
     }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        vm.markNotificationPermissionAsked()
+        performSave()
+    }
+
+    fun save() {
+        val cost = DateUtils.parseMoneyToGrosze(costText)
+        if (cost == null || cost <= 0) {
+            error = "Podaj koszt wydatku."
+            return
+        }
+        val nextDateForReminder = when (category) {
+            ExpenseCategory.INSURANCE -> validUntil
+            ExpenseCategory.INSPECTION -> inspectionNext
+            ExpenseCategory.SERVICE -> serviceNext
+            ExpenseCategory.LEASING -> leasingNext
+            ExpenseCategory.OTHER -> otherNext
+        }
+        val hasAnyReminder = reminders.isNotEmpty() || (defaultReminderActive && nextDateForReminder > 0)
+        if (hasAnyReminder &&
+            notificationsEnabled &&
+            !notificationPermissionAsked &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !Notifications.hasPermission(context)
+        ) {
+            showNotificationRationale = true
+            return
+        }
+        performSave()
+    }
+
     SheetSurface {
         Column(Modifier.fillMaxSize().imePadding()) {
             SheetHeader(if (entryId == null) shortTitle(category) else "Edycja: " + shortTitle(category), onClose = onBack)
@@ -267,7 +304,7 @@ fun ExpenseFormScreen(
                 FormCard {
                     when (category) {
                         ExpenseCategory.INSURANCE -> {
-                            FormTextField(insurer, { insurer = it }, "Ubezpieczyciel", Modifier.fillMaxWidth(), placeholder = "np. PZU")
+                            FormTextField(insurer, { insurer = it }, "Ubezpieczyciel", Modifier.fillMaxWidth(), placeholder = "np. Ubezpieczyciel")
                             Spacer(Modifier.height(14.dp))
                             FormTextField(policyNumber, { policyNumber = it }, "Numer polisy", Modifier.fillMaxWidth())
                             Spacer(Modifier.height(14.dp))
@@ -380,7 +417,7 @@ fun ExpenseFormScreen(
                             leadingIcon = if (selected) {
                                 {
                                     Icon(
-                                        Icons.Filled.Check,
+                                        painterResource(MotoIcons.Check),
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -412,7 +449,7 @@ fun ExpenseFormScreen(
                         label = { Text(if (showReminderForm) "Anuluj" else "Dodaj własny termin") },
                         leadingIcon = {
                             Icon(
-                                Icons.Filled.Add,
+                                painterResource(MotoIcons.Add),
                                 contentDescription = null,
                                 modifier = Modifier.size(AssistChipDefaults.IconSize)
                             )
@@ -478,7 +515,7 @@ fun ExpenseFormScreen(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 modifier = Modifier.height(36.dp)
                             ) {
-                                Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Usuń", style = MaterialTheme.typography.labelMedium)
                             }
@@ -542,7 +579,7 @@ fun ExpenseFormScreen(
                         ),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Usuń wydatek")
                     }
@@ -597,6 +634,37 @@ fun ExpenseFormScreen(
             initial = reminderTime,
             onDismiss = { showTimePicker = false },
             onConfirm = { reminderTime = it; showTimePicker = false }
+        )
+    }
+
+    if (showNotificationRationale) {
+        AlertDialog(
+            onDismissRequest = {
+                showNotificationRationale = false
+                vm.markNotificationPermissionAsked()
+                performSave()
+            },
+            title = { Text("Powiadomienia o terminach") },
+            text = {
+                Text("Aby wyświetlać lokalne przypomnienia o zbliżającym się terminie, MotoLog potrzebuje zgody na powiadomienia.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showNotificationRationale = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        performSave()
+                    }
+                }) { Text("Zezwól") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showNotificationRationale = false
+                    vm.markNotificationPermissionAsked()
+                    performSave()
+                }) { Text("Nie teraz") }
+            }
         )
     }
 }

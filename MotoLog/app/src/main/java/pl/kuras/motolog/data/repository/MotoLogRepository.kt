@@ -290,4 +290,6 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
     suspend fun deleteEntry(id: Long) {
         entryDao.deleteById(id)
     }
+
+    suspend fun <T> runInTransaction(block: suspend () -> T): T = db.withTransaction { block() }
 }

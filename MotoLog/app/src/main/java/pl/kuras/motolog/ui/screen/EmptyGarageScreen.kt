@@ -1,5 +1,6 @@
 package pl.kuras.motolog.ui.screen
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -12,15 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -36,11 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.components.LocalWindowWidthClass
+import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.icons.MotoIcons
 
 
 
@@ -51,6 +54,8 @@ fun EmptyGarageScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val message by vm.message.collectAsStateWithLifecycle()
+    val importingCsv by vm.importingCsv.collectAsStateWithLifecycle()
+    val widthClass = LocalWindowWidthClass.current
     val snackbarHostState = remember { SnackbarHostState() }
     var showVehicleForm by remember { mutableStateOf(false) }
     var readingImport by remember { mutableStateOf(false) }
@@ -95,10 +100,11 @@ fun EmptyGarageScreen(vm: AppViewModel) {
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         GlowSurface {
-            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
                 Column(
                     Modifier
                         .fillMaxSize()
+                        .then(if (widthClass != WindowWidthClass.Compact) Modifier.widthIn(max = 560.dp) else Modifier)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 24.dp),
                     verticalArrangement = Arrangement.Center
@@ -124,7 +130,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                Icons.Filled.DirectionsCar,
+                                painterResource(MotoIcons.DirectionsCar),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(28.dp)
@@ -143,7 +149,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                                 )
                             }
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
+                                painterResource(MotoIcons.ArrowForward),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -153,8 +159,14 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                     Spacer(Modifier.height(12.dp))
 
                     Card(
-                        onClick = { importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*")) },
-                        enabled = !readingImport,
+                        onClick = {
+                            try {
+                                importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
+                            } catch (_: ActivityNotFoundException) {
+                                vm.showMessage("Brak aplikacji do wyboru pliku.")
+                            }
+                        },
+                        enabled = !readingImport && !importingCsv,
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -165,7 +177,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                Icons.Filled.FileUpload,
+                                painterResource(MotoIcons.FileUpload),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(28.dp)
@@ -173,7 +185,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    if (readingImport) "Wczytywanie…" else "Importuj historię (CSV)",
+                                    if (readingImport || importingCsv) "Importowanie danych…" else "Importuj historię (CSV)",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
@@ -183,11 +195,16 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                                 )
                             }
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowForward,
+                                painterResource(MotoIcons.ArrowForward),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+
+                    if (readingImport || importingCsv) {
+                        Spacer(Modifier.height(12.dp))
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
 
                     Spacer(Modifier.height(16.dp))

@@ -15,18 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.LocalGasStation
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,7 +37,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -54,6 +46,7 @@ import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.theme.Background
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,7 +56,7 @@ fun MotoLogTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composa
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Wróć") }
+                IconButton(onClick = onBack) { Icon(painterResource(MotoIcons.ArrowBack), contentDescription = "Wróć") }
             }
         },
         actions = actions,
@@ -73,10 +66,13 @@ fun MotoLogTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composa
 
 @Composable
 fun GlowSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(
-        modifier = modifier.fillMaxSize().background(Background),
-        content = content
-    )
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), content = content)
+    }
 }
 
 @Composable
@@ -95,9 +91,14 @@ fun VehiclePill(vehicle: Vehicle, onClick: () -> Unit, modifier: Modifier = Modi
             ) {
                 val path = vehicle.photoPath
                 if (path != null) {
-                    AsyncImage(model = java.io.File(path), contentDescription = null, modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.small))
+                    AsyncImage(
+                        model = java.io.File(path),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.small)
+                    )
                 } else {
-                    Icon(Icons.Filled.DirectionsCar, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
+                    Icon(painterResource(MotoIcons.DirectionsCar), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -111,7 +112,7 @@ fun VehiclePill(vehicle: Vehicle, onClick: () -> Unit, modifier: Modifier = Modi
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(painterResource(MotoIcons.KeyboardArrowDown), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -176,22 +177,22 @@ fun entrySubtitle(entry: Entry, sourceLabel: String?): String {
 }
 
 @Composable
-private fun entryIcon(entry: Entry): Triple<ImageVector, Color, Color> {
+private fun entryIcon(entry: Entry): Triple<Int, Color, Color> {
     val expense = entry.expense
     val c = MaterialTheme.colorScheme
     return when {
-        entry.refueling != null -> Triple(Icons.Filled.LocalGasStation, c.primary, c.primaryContainer)
-        expense?.category == ExpenseCategory.INSURANCE -> Triple(Icons.Filled.Shield, c.tertiary, c.tertiaryContainer)
-        expense?.category == ExpenseCategory.INSPECTION -> Triple(Icons.Filled.Search, c.tertiary, c.tertiaryContainer)
-        expense?.category == ExpenseCategory.SERVICE -> Triple(Icons.Filled.Build, c.secondary, c.secondaryContainer)
-        expense?.category == ExpenseCategory.LEASING -> Triple(Icons.Filled.Payments, c.secondary, c.secondaryContainer)
-        else -> Triple(Icons.Filled.ReceiptLong, c.onSurfaceVariant, c.surfaceContainerHighest)
+        entry.refueling != null -> Triple(MotoIcons.LocalGasStation, c.primary, c.primaryContainer)
+        expense?.category == ExpenseCategory.INSURANCE -> Triple(MotoIcons.Shield, c.tertiary, c.tertiaryContainer)
+        expense?.category == ExpenseCategory.INSPECTION -> Triple(MotoIcons.Search, c.tertiary, c.tertiaryContainer)
+        expense?.category == ExpenseCategory.SERVICE -> Triple(MotoIcons.Build, c.secondary, c.secondaryContainer)
+        expense?.category == ExpenseCategory.LEASING -> Triple(MotoIcons.Payments, c.secondary, c.secondaryContainer)
+        else -> Triple(MotoIcons.ReceiptLong, c.onSurfaceVariant, c.surfaceContainerHighest)
     }
 }
 
 @Composable
 fun EntryRow(entry: Entry, sourceLabel: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val (icon, tint, container) = entryIcon(entry)
+    val (iconRes, tint, container) = entryIcon(entry)
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -203,7 +204,7 @@ fun EntryRow(entry: Entry, sourceLabel: String?, onClick: () -> Unit, modifier: 
                 Modifier.size(42.dp).clip(MaterialTheme.shapes.small).background(container),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

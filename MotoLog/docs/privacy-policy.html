@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Polityka prywatności — MotoLog</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 760px; margin: 2rem auto; padding: 0 1.25rem; color: #1a1f18; background: #f8faf6; }
+        h1, h2 { color: #17270b; }
+        .note { background: #edf5e4; border-left: 4px solid #4a7c24; padding: 0.85rem 1rem; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <h1>Polityka prywatności aplikacji MotoLog</h1>
+    <p><strong>Data ostatniej aktualizacji:</strong> 13 grudnia 2026 r.</p>
+
+    <div class="note">
+        <strong>Najważniejsze w skrócie:</strong> MotoLog działa w 100% lokalnie (offline) na Twoim urządzeniu.
+        Aplikacja nie posiada kont użytkowników, nie zawiera reklam, nie korzysta z trackerów analitycznych i nie wysyła Twoich danych na żadne zewnętrzne serwery.
+    </div>
+
+    <h2>1. Administrator i kontakt</h2>
+    <p>W sprawach związanych z prywatnością i działaniem aplikacji MotoLog możesz skontaktować się z twórcą aplikacji pod adresem e-mail: <strong>kontakt@example.com</strong> <!-- PODMIENIĆ PRZED PUBLIKACJĄ -->.</p>
+
+    <h2>2. Jakie dane przetwarza aplikacja</h2>
+    <p>Wszystkie dane wprowadzane przez użytkownika są przechowywane wyłącznie w lokalnej bazie danych (Room/SQLite) oraz ustawieniach aplikacji (DataStore) w pamięci urządzenia:</p>
+    <ul>
+        <li>dane pojazdów (marka, model, numer rejestracyjny, rocznik, źródła zasilania, opcjonalne zdjęcie pojazdu),</li>
+        <li>wpisy historii (tankowania/ładowania, przebieg, koszty, ceny, notatki),</li>
+        <li>wydatki i przypomnienia (serwisy, polisy ubezpieczeniowe, przeglądy, raty leasingu, daty i godziny lokalnych powiadomień),</li>
+        <li>tymczasowe zdjęcia paragonów wykonywane w celu lokalnego odczytu tekstu (OCR).</li>
+    </ul>
+
+    <h2>3. Lokalny odczyt paragonów (OCR) i zdjęcia</h2>
+    <p>Funkcja skanowania paragonów wykorzystuje wbudowany model Google ML Kit Text Recognition (wariant offline/bundled). Rozpoznawanie tekstu odbywa się w całości na urządzeniu. Aplikacja nie ma uprawnienia dostępu do internetu (<code>INTERNET</code>).</p>
+    <p>Wybór zdjęć pojazdów odbywa się przez systemowy selektor zdjęć Androida (Photo Picker), bez dostępu do całej galerii.</p>
+
+    <h2>4. Udostępnianie danych i kopia zapasowa</h2>
+    <p>Aplikacja nie sprzedaje ani nie udostępnia danych osobowych podmiotom trzecim. Automatyczna kopia zapasowa systemu Android (Android Auto Backup) jest wyłączona w konfiguracji aplikacji (<code>allowBackup="false"</code>).</p>
+    <p>Użytkownik może dobrowolnie wyeksportować swoje dane do pliku CSV w wybraną przez siebie lokalizację za pomocą systemowego okna zapisu pliku.</p>
+
+    <h2>5. Przechowywanie i usuwanie danych</h2>
+    <p>Dane pozostają na urządzeniu tak długo, jak długo korzystasz z aplikacji. Możesz w dowolnym momencie usunąć pojedynczy wpis, przypomnienie lub cały pojazd wraz z jego historią w samej aplikacji, a odinstalowanie aplikacji powoduje trwałe usunięcie wszystkich lokalnych danych.</p>
+</body>
+</html>

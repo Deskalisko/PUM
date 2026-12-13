@@ -1,9 +1,11 @@
 package pl.kuras.motolog.ui.screen
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,15 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,16 +36,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import coil.compose.AsyncImage
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.logic.Validation
 import pl.kuras.motolog.domain.model.FuelKind
@@ -62,8 +64,9 @@ import pl.kuras.motolog.ui.components.SectionTitle
 import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.components.SheetSurface
 import pl.kuras.motolog.ui.components.SourceCardHeader
+import pl.kuras.motolog.ui.components.VehiclePhotoCropDialog
+import pl.kuras.motolog.ui.icons.MotoIcons
 import java.io.File
-import java.util.UUID
 
 private data class SourceDraft(val id: Long, val kind: FuelKind, val capacity: String)
 
@@ -73,7 +76,6 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val existing = remember(vehicleId, vehicles) { vehicles.firstOrNull { it.id == vehicleId } }
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     var make by remember(existing) { mutableStateOf(existing?.make ?: "") }
     var model by remember(existing) { mutableStateOf(existing?.model ?: "") }
@@ -81,6 +83,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     var yearText by remember(existing) { mutableStateOf(existing?.year?.toString() ?: "") }
     var odometerText by remember(existing) { mutableStateOf(existing?.initialOdometer?.toString() ?: "") }
     var photoPath by remember(existing) { mutableStateOf(existing?.photoPath) }
+    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
     var sources by remember(existing) {
         mutableStateOf(
             existing?.sources?.map { SourceDraft(it.id, it.kind, it.capacity.toString()) }
@@ -94,17 +97,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
-            scope.launch {
-                val target = withContext(Dispatchers.IO) {
-                    val dir = File(context.filesDir, "vehicles").apply { mkdirs() }
-                    val file = File(dir, UUID.randomUUID().toString() + ".jpg")
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        file.outputStream().use { output -> input.copyTo(output) }
-                    }
-                    file.absolutePath
-                }
-                photoPath = target
-            }
+            pendingCropUri = uri
         }
     }
 
@@ -162,14 +155,23 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
             ) {
                 Spacer(Modifier.height(18.dp))
                 FieldLabel("Zdjęcie pojazdu · opcjonalnie")
-                OutlineActionButton(
-                    text = if (photoPath == null) "Dodaj zdjęcie pojazdu" else "Zmień zdjęcie",
-                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                VehiclePhotoSection(
+                    photoPath = photoPath,
+                    onPick = {
+                        try {
+                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        } catch (_: ActivityNotFoundException) {
+                            vm.showMessage("Brak aplikacji galerii na urządzeniu.")
+                        }
+                    },
+                    onRemove = {
+                        photoPath = null
+                    }
                 )
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FormTextField(make, { make = it }, "Marka", Modifier.weight(1f), placeholder = "np. Toyota")
-                    FormTextField(model, { model = it }, "Model", Modifier.weight(1f), placeholder = "np. Corolla")
+                    FormTextField(make, { make = it }, "Marka", Modifier.weight(1f), placeholder = "np. Marka")
+                    FormTextField(model, { model = it }, "Model", Modifier.weight(1f), placeholder = "np. Model")
                 }
                 Spacer(Modifier.height(16.dp))
                 FormTextField(plate, { plate = it }, "Numer rejestracyjny", Modifier.fillMaxWidth(), placeholder = "np. RZ 12345")
@@ -237,12 +239,112 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                         ),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Usuń pojazd (usuwa historię)")
                     }
                 }
                 Spacer(Modifier.height(36.dp))
+            }
+        }
+    }
+
+    val cropUri = pendingCropUri
+    if (cropUri != null) {
+        VehiclePhotoCropDialog(
+            sourceUri = cropUri,
+            onDismiss = { pendingCropUri = null },
+            onCropped = { croppedPath ->
+                photoPath = croppedPath
+                pendingCropUri = null
+            }
+        )
+    }
+}
+
+@Composable
+internal fun VehiclePhotoSection(
+    photoPath: String?,
+    onPick: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (photoPath == null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painterResource(MotoIcons.DirectionsCar),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Brak zdjęcia pojazdu", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Wyświetlane jako miniatura 1:1 na ekranie startowym.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    FilledTonalButton(onClick = onPick) {
+                        Text("Dodaj zdjęcie")
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    AsyncImage(
+                        model = File(photoPath),
+                        contentDescription = "Podgląd zdjęcia pojazdu",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(84.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text("Podgląd miniatury 1:1", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Tak zdjęcie będzie wyglądać w kafelku pojazdu.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilledTonalButton(onClick = onPick, modifier = Modifier.weight(1f)) {
+                        Text("Zmień")
+                    }
+                    TextButton(
+                        onClick = onRemove,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Usuń")
+                    }
+                }
             }
         }
     }
@@ -261,7 +363,7 @@ private fun SourceEditor(
     capacityError: String? = null
 ) {
     FormCard {
-        SourceCardHeader(Icons.Filled.DirectionsCar, title, "Źródło zasilania")
+        SourceCardHeader(MotoIcons.DirectionsCar, title, "Źródło zasilania")
         Spacer(Modifier.height(16.dp))
         Box {
             FormPicker("Rodzaj paliwa / energii", draft.kind.label, onClick = onOpen)
