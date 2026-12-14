@@ -1,5 +1,6 @@
 package pl.kuras.motolog.domain.logic
 
+import pl.kuras.motolog.domain.model.FuelKind
 import java.time.LocalDate
 
 object Validation {
@@ -42,6 +43,24 @@ object Validation {
             if (Math.abs(expected - cost) > 1L) {
                 errors.add("Koszt nie zgadza się z ilością i ceną jednostkową.")
             }
+        }
+        return errors
+    }
+
+    fun powerSources(sources: List<Pair<FuelKind, Double?>>): List<String> {
+        val errors = mutableListOf<String>()
+        if (sources.isEmpty()) {
+            errors.add("Pojazd musi mieć co najmniej jedno źródło zasilania.")
+            return errors
+        }
+        if (sources.size > 2) {
+            errors.add("Pojazd może mieć maksymalnie 2 źródła zasilania.")
+        }
+        if (sources.map { it.first }.distinct().size != sources.size) {
+            errors.add("Źródła zasilania muszą być różnych rodzajów.")
+        }
+        if (sources.any { (_, cap) -> cap == null || cap < 1.0 || cap > 300.0 }) {
+            errors.add("Pojemność każdego źródła musi być w zakresie 1–300.")
         }
         return errors
     }

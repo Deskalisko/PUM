@@ -104,8 +104,8 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     fun save() {
         val year = yearText.toIntOrNull() ?: 0
         val odometer = DateUtils.parseLong(odometerText)
-        val capacity = sources.firstOrNull()?.capacity?.toDoubleOrNull() ?: 0.0
-        val capacityInvalid = capacity < 1.0 || capacity > 300.0
+        val parsedSources = sources.map { it.kind to DateUtils.parseNumber(it.capacity) }
+        val capacityInvalid = parsedSources.any { (_, cap) -> cap == null || cap < 1.0 || cap > 300.0 }
         odometerError = if (existing != null) null else when {
             odometerText.isBlank() -> "Podaj przebieg w kilometrach."
             odometer == null -> "Przebieg musi być liczbą."
@@ -113,8 +113,11 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
             else -> null
         }
         showCapacityError = capacityInvalid
-        val otherErrors = Validation.vehicle(make, model, plate, year, capacity)
+        val sourceErrors = Validation.powerSources(parsedSources)
             .filterNot { it.startsWith("Pojemność") }
+        val firstCap = parsedSources.firstOrNull()?.second ?: 0.0
+        val otherErrors = Validation.vehicle(make, model, plate, year, firstCap)
+            .filterNot { it.startsWith("Pojemność") } + sourceErrors
         error = otherErrors.takeIf { it.isNotEmpty() }?.joinToString(" ")
         if (otherErrors.isNotEmpty() || odometerError != null || capacityInvalid) {
             return
@@ -134,7 +137,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                             id = draft.id,
                             vehicleId = existing?.id ?: 0L,
                             kind = draft.kind,
-                            capacity = draft.capacity.toDoubleOrNull() ?: 0.0,
+                            capacity = DateUtils.parseNumber(draft.capacity) ?: 0.0,
                             consumption = 0.0
                         )
                     }
@@ -182,6 +185,8 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                 SectionTitle("Źródła zasilania", sources.size.toString() + "/2")
                 Spacer(Modifier.height(12.dp))
                 sources.forEachIndexed { index, draft ->
+                    val capVal = DateUtils.parseNumber(draft.capacity)
+                    val capInvalid = showCapacityError && (capVal == null || capVal < 1.0 || capVal > 300.0)
                     SourceEditor(
                         title = if (index == 0) "Główne źródło" else "Drugie źródło",
                         draft = draft,
@@ -193,7 +198,10 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                             openMenu = -1
                         },
                         onCapacity = { v -> sources = sources.toMutableList().also { it[index] = draft.copy(capacity = v) } },
-                        capacityError = if (showCapacityError) "Pojemność musi być w zakresie 1–300." else null
+                        capacityError = if (capInvalid) "Pojemność musi być w zakresie 1–300." else null,
+                        onRemove = if (index > 0) {
+                            { sources = sources.toMutableList().also { it.removeAt(index) } }
+                        } else null
                     )
                     if (index == sources.lastIndex && sources.size < 2) {
                         Spacer(Modifier.height(12.dp))
@@ -360,7 +368,8 @@ private fun SourceEditor(
     onDismiss: () -> Unit,
     onKind: (FuelKind) -> Unit,
     onCapacity: (String) -> Unit,
-    capacityError: String? = null
+    capacityError: String? = null,
+    onRemove: (() -> Unit)? = null
 ) {
     FormCard {
         SourceCardHeader(MotoIcons.DirectionsCar, title, "Źródło zasilania")
@@ -385,5 +394,14 @@ private fun SourceEditor(
             isError = capacityError != null,
             supportingText = capacityError ?: "Zakres 1–300 " + draft.kind.unit
         )
+        if (onRemove != null) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = onRemove,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text("Usuń źródło")
+            }
+        }
     }
 }
