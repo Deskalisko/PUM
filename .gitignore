@@ -26,7 +26,6 @@ motolog_demo_flota.csv
 # Android Studio & Gradle
 # ==========================================
 # Pliki budowania
-*.apk
 *.aab
 *.ap_
 *.dex
