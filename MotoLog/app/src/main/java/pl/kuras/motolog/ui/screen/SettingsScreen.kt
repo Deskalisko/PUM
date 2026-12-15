@@ -1,9 +1,6 @@
 package pl.kuras.motolog.ui.screen
 
 import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -56,8 +52,6 @@ import pl.kuras.motolog.ui.i18n.UiScale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
-private const val PRIVACY_POLICY_URL = "https://deskalisko.github.io/PUM/privacy-policy.html"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
@@ -71,7 +65,6 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
     val uiScale by vm.uiScale.collectAsStateWithLifecycle()
     var showTimePicker by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
-    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     val deniedMessage = tr("Brak zgody na powiadomienia systemowe.", "Notification permission was not granted.")
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -231,28 +224,6 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
             }
-            Spacer(Modifier.height(12.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                ListItem(
-                    headlineContent = { Text(tr("Polityka prywatności", "Privacy policy"), style = MaterialTheme.typography.titleSmall) },
-                    supportingContent = {
-                        Text(
-                            tr("Informacje o lokalnym przetwarzaniu danych offline", "Information about local offline data processing"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    trailingContent = {
-                        Icon(
-                            painterResource(MotoIcons.KeyboardArrowRight),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    modifier = Modifier.clickable { showPrivacyDialog = true },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                )
-            }
             Spacer(Modifier.height(24.dp))
             Text(
                 tr("MotoLog 1.0 · dane lokalne, 100% offline", "MotoLog 1.0 · local data, 100% offline"),
@@ -306,35 +277,6 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     vm.markNotificationPermissionAsked()
                     vm.setNotificationsEnabled(false)
                 }) { Text(tr("Nie teraz", "Not now")) }
-            }
-        )
-    }
-
-    if (showPrivacyDialog) {
-        val noBrowserMsg = tr("Brak przeglądarki do otwarcia strony.", "No browser available to open the page.")
-        AlertDialog(
-            onDismissRequest = { showPrivacyDialog = false },
-            title = { Text(tr("Polityka prywatności", "Privacy policy")) },
-            text = {
-                Text(
-                    tr(
-                        "MotoLog działa w 100% lokalnie (offline). Dane pojazdów, wydatki, zdjęcia i skany OCR paragonów są przechowywane i przetwarzane wyłącznie na Twoim urządzeniu. Aplikacja nie posiada kont, reklam ani połączenia z internetem.",
-                        "MotoLog works 100% locally (offline). Vehicle data, expenses, photos, and OCR receipt scans are stored and processed exclusively on your device. The app has no accounts, ads, or internet access."
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPrivacyDialog = false
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
-                    } catch (_: ActivityNotFoundException) {
-                        vm.showMessage(noBrowserMsg)
-                    }
-                }) { Text(tr("Otwórz pełną", "Open full")) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPrivacyDialog = false }) { Text(tr("Zamknij", "Close")) }
             }
         )
     }

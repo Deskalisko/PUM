@@ -2,6 +2,7 @@ package pl.kuras.motolog.ui.screen
 
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,6 +79,8 @@ fun MoreScreen(
     var showExportDialog by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showBugReportDialog by remember { mutableStateOf(false) }
 
     val exportOkMsg = tr("Wyeksportowano dane do CSV.", "Data exported to CSV.")
     val exportErrMsg = tr("Nie udało się zapisać pliku CSV.", "Could not save CSV file.")
@@ -152,6 +155,8 @@ fun MoreScreen(
                     item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
                     item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
                     item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
+                    item { MoreItem(MotoIcons.Info, tr("Zgłoś problem", "Report a problem"), tr("Wyślij opis i zrzut ekranu", "Send description and screenshot"), { showBugReportDialog = true }) }
+                    item { MoreItem(MotoIcons.Shield, tr("Polityka prywatności", "Privacy policy"), tr("Informacje o danych offline", "Offline data information"), { showPrivacyDialog = true }) }
                     item {
                         MoreItem(
                             MotoIcons.Settings,
@@ -188,6 +193,8 @@ fun MoreScreen(
                 item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
                 item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
                 item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
+                item { MoreItem(MotoIcons.Info, tr("Zgłoś problem", "Report a problem"), tr("Wyślij opis i zrzut ekranu", "Send description and screenshot"), { showBugReportDialog = true }) }
+                item { MoreItem(MotoIcons.Shield, tr("Polityka prywatności", "Privacy policy"), tr("Informacje o danych offline", "Offline data information"), { showPrivacyDialog = true }) }
                 item { MoreItem(MotoIcons.Settings, tr("Ustawienia", "Settings"), tr("Język, skala, przypomnienia", "Language, scale, reminders"), onOpenSettings) }
             }
         }
@@ -262,6 +269,44 @@ fun MoreScreen(
             dismissButton = {
                 TextButton(onClick = { pendingImport = null }) { Text(tr("Anuluj", "Cancel")) }
             }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        val noBrowserMsg = tr("Brak przeglądarki do otwarcia strony.", "No browser available to open the page.")
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            title = { Text(tr("Polityka prywatności", "Privacy policy")) },
+            text = {
+                Text(
+                    tr(
+                        "Czy chcesz otworzyć politykę prywatności w zewnętrznej przeglądarce?",
+                        "Do you want to open the privacy policy in an external browser?"
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPrivacyDialog = false
+                    try {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://deskalisko.github.io/PUM/privacy-policy.html"))
+                        )
+                    } catch (_: ActivityNotFoundException) {
+                        vm.showMessage(noBrowserMsg)
+                    }
+                }) { Text(tr("Otwórz", "Open")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPrivacyDialog = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
+    }
+
+    if (showBugReportDialog) {
+        BugReportDialog(
+            onDismiss = { showBugReportDialog = false },
+            onResultMessage = { msg -> vm.showMessage(msg) }
         )
     }
 }

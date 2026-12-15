@@ -67,10 +67,10 @@
 <body>
     <header>
         <h1>Polityka prywatności — MotoLog</h1>
-        <p class="meta">Pakiet: <code>pl.kuras.motolog</code> · Aktualizacja: 15 grudnia 2026 r.</p>
+        <p class="meta">Aktualizacja: 15 grudnia 2026 r.</p>
     </header>
 
-    <p>MotoLog działa całkowicie lokalnie na urządzeniu użytkownika. Aplikacja nie ma uprawnienia dostępu do internetu (<code>INTERNET</code>), nie zakłada kont, nie wyświetla reklam i nie wysyła żadnych danych na serwery zewnętrzne.</p>
+    <p>MotoLog działa lokalnie na urządzeniu użytkownika. Aplikacja nie zakłada kont, nie wyświetla reklam, nie używa analityki i nie wysyła w tle żadnych danych na serwery zewnętrzne.</p>
 
     <h2>1. Zakres danych zapisywanych w aplikacji</h2>
     <p>Wszystkie wprowadzone informacje trafiają wyłącznie do lokalnej bazy SQLite (<code>motolog.db</code>) oraz preferencji aplikacji (DataStore) w pamięci wewnętrznej urządzenia:</p>
@@ -87,7 +87,12 @@
     <p>Zdjęcia pojazdów wybierane są przez systemowy selektor Androida (Photo Picker), bez dostępu aplikacji do pozostałych plików w galerii. Wykadrowana miniatura zapisywana jest wyłącznie w prywatnym katalogu aplikacji.</p>
 
     <h2>3. Uprawnienia systemu Android</h2>
-    <p>Aplikacja korzysta jedynie z uprawnień <code>POST_NOTIFICATIONS</code> (wyświetlanie lokalnych przypomnień o terminach) oraz <code>RECEIVE_BOOT_COMPLETED</code> (ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia).</p>
+    <p>Aplikacja korzysta z minimalnego zestawu uprawnień:</p>
+    <ul>
+        <li><code>POST_NOTIFICATIONS</code> — wyświetlanie lokalnych przypomnień o terminach.</li>
+        <li><code>RECEIVE_BOOT_COMPLETED</code> — ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia.</li>
+        <li><code>INTERNET</code> — używane wyłącznie wtedy, gdy użytkownik dobrowolnie wyśle zgłoszenie błędu w zakładce „Więcej → Zgłoś problem” (przesyłany jest opis problemu, podstawowe dane urządzenia oraz opcjonalny zrzut ekranu).</li>
+    </ul>
 
     <h2>4. Kopia zapasowa, eksport CSV i usuwanie danych</h2>
     <p>Automatyczna kopia zapasowa systemu Android jest wyłączona (<code>allowBackup="false"</code>). Dane można wyeksportować do pliku CSV lub zaimportować z pliku CSV za pomocą systemowego selektora plików.</p>
