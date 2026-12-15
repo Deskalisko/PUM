@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import pl.kuras.motolog.data.local.dao.EntryDao
 import pl.kuras.motolog.data.local.dao.ExpenseDao
@@ -43,7 +44,7 @@ import pl.kuras.motolog.data.local.entity.VehicleEntity
         OtherEntity::class,
         ReminderEntity::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -61,6 +62,22 @@ abstract class MotoLogDatabase : RoomDatabase() {
     abstract fun reminderDao(): ReminderDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE leasing ADD COLUMN intervalMonths INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE leasing ADD COLUMN endDate INTEGER")
+                db.execSQL("ALTER TABLE other_expense ADD COLUMN intervalMonths INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE other_expense ADD COLUMN endDate INTEGER")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE leasing ADD COLUMN intervalUnit TEXT NOT NULL DEFAULT 'MONTHS'")
+                db.execSQL("ALTER TABLE other_expense ADD COLUMN intervalUnit TEXT NOT NULL DEFAULT 'MONTHS'")
+            }
+        }
+
         @Volatile
         private var instance: MotoLogDatabase? = null
 
@@ -71,6 +88,7 @@ abstract class MotoLogDatabase : RoomDatabase() {
                     MotoLogDatabase::class.java,
                     "motolog.db"
                 )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                     .build()
                     .also { instance = it }

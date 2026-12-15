@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
@@ -61,7 +62,7 @@ fun SheetHeader(title: String, onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
-                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
             }
             Text(
                 title,
@@ -266,7 +267,7 @@ fun FormDateField(label: String, date: Long?, onDate: (Long) -> Unit, modifier: 
                     show = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("Anuluj") } }
+            dismissButton = { TextButton(onClick = { show = false }) { Text(tr("Anuluj", "Cancel")) } }
         ) { DatePicker(state = state) }
     }
 }

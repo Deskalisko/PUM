@@ -65,6 +65,9 @@ import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.components.SheetSurface
 import pl.kuras.motolog.ui.components.SourceCardHeader
 import pl.kuras.motolog.ui.components.VehiclePhotoCropDialog
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import java.io.File
 
@@ -95,6 +98,13 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     var odometerError by remember { mutableStateOf<String?>(null) }
     var showCapacityError by remember { mutableStateOf(false) }
 
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val noGalleryMsg = tr("Brak aplikacji galerii na urządzeniu.", "No gallery app found on device.")
+    val capRangeError = tr("Pojemność musi być w zakresie 1–300.", "Capacity must be between 1 and 300.")
+    val odoEmptyErr = tr("Podaj przebieg w kilometrach.", "Enter odometer in km.")
+    val odoNumErr = tr("Przebieg musi być liczbą.", "Odometer must be a number.")
+    val odoNegErr = tr("Przebieg nie może być ujemny.", "Odometer cannot be negative.")
+
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
             pendingCropUri = uri
@@ -107,9 +117,9 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
         val parsedSources = sources.map { it.kind to DateUtils.parseNumber(it.capacity) }
         val capacityInvalid = parsedSources.any { (_, cap) -> cap == null || cap < 1.0 || cap > 300.0 }
         odometerError = if (existing != null) null else when {
-            odometerText.isBlank() -> "Podaj przebieg w kilometrach."
-            odometer == null -> "Przebieg musi być liczbą."
-            odometer < 0L -> "Przebieg nie może być ujemny."
+            odometerText.isBlank() -> odoEmptyErr
+            odometer == null -> odoNumErr
+            odometer < 0L -> odoNegErr
             else -> null
         }
         showCapacityError = capacityInvalid
@@ -149,7 +159,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
 
     SheetSurface {
         Column(Modifier.fillMaxSize().imePadding()) {
-            SheetHeader(if (vehicleId == null) "Dodaj pojazd" else "Edytuj pojazd", onClose = onBack)
+            SheetHeader(if (vehicleId == null) tr("Dodaj pojazd", "Add vehicle") else tr("Edytuj pojazd", "Edit vehicle"), onClose = onBack)
             Column(
                 Modifier
                     .weight(1f)
@@ -157,14 +167,14 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                     .padding(horizontal = 20.dp)
             ) {
                 Spacer(Modifier.height(18.dp))
-                FieldLabel("Zdjęcie pojazdu · opcjonalnie")
+                FieldLabel(tr("Zdjęcie pojazdu · opcjonalnie", "Vehicle photo · optional"))
                 VehiclePhotoSection(
                     photoPath = photoPath,
                     onPick = {
                         try {
                             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         } catch (_: ActivityNotFoundException) {
-                            vm.showMessage("Brak aplikacji galerii na urządzeniu.")
+                            vm.showMessage(noGalleryMsg)
                         }
                     },
                     onRemove = {
@@ -173,22 +183,22 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                 )
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FormTextField(make, { make = it }, "Marka", Modifier.weight(1f), placeholder = "np. Marka")
-                    FormTextField(model, { model = it }, "Model", Modifier.weight(1f), placeholder = "np. Model")
+                    FormTextField(make, { make = it }, tr("Marka", "Make"), Modifier.weight(1f), placeholder = tr("np. Marka", "e.g. Make"))
+                    FormTextField(model, { model = it }, tr("Model", "Model"), Modifier.weight(1f), placeholder = tr("np. Model", "e.g. Model"))
                 }
                 Spacer(Modifier.height(16.dp))
-                FormTextField(plate, { plate = it }, "Numer rejestracyjny", Modifier.fillMaxWidth(), placeholder = "np. RZ 12345")
+                FormTextField(plate, { plate = it }, tr("Numer rejestracyjny", "License plate"), Modifier.fillMaxWidth(), placeholder = tr("np. RZ 12345", "e.g. AB 12345"))
                 Spacer(Modifier.height(16.dp))
-                FormTextField(yearText, { yearText = it }, "Rocznik", Modifier.fillMaxWidth(), placeholder = "np. 2020", keyboardType = KeyboardType.Number)
+                FormTextField(yearText, { yearText = it }, tr("Rocznik", "Year"), Modifier.fillMaxWidth(), placeholder = tr("np. 2020", "e.g. 2020"), keyboardType = KeyboardType.Number)
 
                 Spacer(Modifier.height(22.dp))
-                SectionTitle("Źródła zasilania", sources.size.toString() + "/2")
+                SectionTitle(tr("Źródła zasilania", "Power sources"), sources.size.toString() + "/2")
                 Spacer(Modifier.height(12.dp))
                 sources.forEachIndexed { index, draft ->
                     val capVal = DateUtils.parseNumber(draft.capacity)
                     val capInvalid = showCapacityError && (capVal == null || capVal < 1.0 || capVal > 300.0)
                     SourceEditor(
-                        title = if (index == 0) "Główne źródło" else "Drugie źródło",
+                        title = if (index == 0) tr("Główne źródło", "Primary source") else tr("Drugie źródło", "Secondary source"),
                         draft = draft,
                         expanded = openMenu == index,
                         onOpen = { openMenu = index },
@@ -198,14 +208,14 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                             openMenu = -1
                         },
                         onCapacity = { v -> sources = sources.toMutableList().also { it[index] = draft.copy(capacity = v) } },
-                        capacityError = if (capInvalid) "Pojemność musi być w zakresie 1–300." else null,
+                        capacityError = if (capInvalid) capRangeError else null,
                         onRemove = if (index > 0) {
                             { sources = sources.toMutableList().also { it.removeAt(index) } }
                         } else null
                     )
                     if (index == sources.lastIndex && sources.size < 2) {
                         Spacer(Modifier.height(12.dp))
-                        OutlineActionButton("Dodaj drugie źródło") {
+                        OutlineActionButton(tr("Dodaj drugie źródło", "Add second source")) {
                             val used = sources.map { it.kind }.toSet()
                             val next = FuelKind.values().firstOrNull { it !in used } ?: FuelKind.ELECTRIC
                             sources = sources + SourceDraft(0L, next, "")
@@ -216,14 +226,14 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
 
                 if (existing == null) {
                     Spacer(Modifier.height(10.dp))
-                    SectionTitle("Aktualny przebieg")
+                    SectionTitle(tr("Aktualny przebieg", "Current odometer"))
                     Spacer(Modifier.height(12.dp))
                     FormTextField(
                         value = odometerText,
                         onValueChange = { odometerText = it },
-                        label = "Przebieg",
+                        label = tr("Przebieg", "Odometer"),
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = "np. 150000",
+                        placeholder = tr("np. 150000", "e.g. 150000"),
                         keyboardType = KeyboardType.Number,
                         suffix = "km",
                         isError = odometerError != null,
@@ -235,7 +245,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                     ErrorText(error!!)
                 }
                 Spacer(Modifier.height(24.dp))
-                PrimaryButton("Zapisz pojazd", onClick = { save() })
+                PrimaryButton(tr("Zapisz pojazd", "Save vehicle"), onClick = { save() })
                 if (existing != null) {
                     Spacer(Modifier.height(4.dp))
                     Button(
@@ -249,7 +259,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                     ) {
                         Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Usuń pojazd (usuwa historię)")
+                        Text(tr("Usuń pojazd (usuwa historię)", "Delete vehicle (deletes history)"))
                     }
                 }
                 Spacer(Modifier.height(36.dp))
@@ -302,15 +312,15 @@ internal fun VehiclePhotoSection(
                     )
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Brak zdjęcia pojazdu", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Brak zdjęcia pojazdu", "No vehicle photo"), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Wyświetlane jako miniatura 1:1 na ekranie startowym.",
+                        tr("Wyświetlane jako miniatura 1:1 na ekranie startowym.", "Displayed as a 1:1 thumbnail on the home screen."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(8.dp))
                     FilledTonalButton(onClick = onPick) {
-                        Text("Dodaj zdjęcie")
+                        Text(tr("Dodaj zdjęcie", "Add photo"))
                     }
                 }
             }
@@ -322,16 +332,16 @@ internal fun VehiclePhotoSection(
                 ) {
                     AsyncImage(
                         model = File(photoPath),
-                        contentDescription = "Podgląd zdjęcia pojazdu",
+                        contentDescription = tr("Podgląd zdjęcia pojazdu", "Vehicle photo preview"),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(84.dp)
                             .clip(MaterialTheme.shapes.medium)
                     )
                     Column(Modifier.weight(1f)) {
-                        Text("Podgląd miniatury 1:1", style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Podgląd miniatury 1:1", "1:1 thumbnail preview"), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Tak zdjęcie będzie wyglądać w kafelku pojazdu.",
+                            tr("Tak zdjęcie będzie wyglądać w kafelku pojazdu.", "This is how the photo will appear on the vehicle tile."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -344,13 +354,13 @@ internal fun VehiclePhotoSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FilledTonalButton(onClick = onPick, modifier = Modifier.weight(1f)) {
-                        Text("Zmień")
+                        Text(tr("Zmień", "Change"))
                     }
                     TextButton(
                         onClick = onRemove,
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Usuń")
+                        Text(tr("Usuń", "Remove"))
                     }
                 }
             }
@@ -372,13 +382,14 @@ private fun SourceEditor(
     onRemove: (() -> Unit)? = null
 ) {
     FormCard {
-        SourceCardHeader(MotoIcons.DirectionsCar, title, "Źródło zasilania")
+        val isEn = LocalAppLanguage.current == AppLanguage.EN
+        SourceCardHeader(MotoIcons.DirectionsCar, title, tr("Źródło zasilania", "Power source"))
         Spacer(Modifier.height(16.dp))
         Box {
-            FormPicker("Rodzaj paliwa / energii", draft.kind.label, onClick = onOpen)
+            FormPicker(tr("Rodzaj paliwa / energii", "Fuel / energy type"), draft.kind.label(isEn), onClick = onOpen)
             DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
                 FuelKind.values().forEach { kind ->
-                    DropdownMenuItem(text = { Text(kind.label) }, onClick = { onKind(kind) })
+                    DropdownMenuItem(text = { Text(kind.label(isEn)) }, onClick = { onKind(kind) })
                 }
             }
         }
@@ -386,13 +397,13 @@ private fun SourceEditor(
         FormTextField(
             value = draft.capacity,
             onValueChange = onCapacity,
-            label = "Pojemność zbiornika",
+            label = tr("Pojemność zbiornika", "Tank / battery capacity"),
             modifier = Modifier.fillMaxWidth(),
             placeholder = "0",
             keyboardType = KeyboardType.Decimal,
             suffix = draft.kind.unit,
             isError = capacityError != null,
-            supportingText = capacityError ?: "Zakres 1–300 " + draft.kind.unit
+            supportingText = capacityError ?: tr("Zakres 1–300 ", "Range 1–300 ") + draft.kind.unit
         )
         if (onRemove != null) {
             Spacer(Modifier.height(8.dp))
@@ -400,7 +411,7 @@ private fun SourceEditor(
                 onClick = onRemove,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) {
-                Text("Usuń źródło")
+                Text(tr("Usuń źródło", "Remove source"))
             }
         }
     }

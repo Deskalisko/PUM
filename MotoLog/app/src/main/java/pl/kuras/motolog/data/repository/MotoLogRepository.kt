@@ -20,8 +20,10 @@ import pl.kuras.motolog.data.local.entity.RefuelingEntity
 import pl.kuras.motolog.data.local.entity.ReminderEntity
 import pl.kuras.motolog.data.local.entity.ServiceEntity
 import pl.kuras.motolog.data.local.entity.VehicleEntity
+import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.EntryType
+import java.time.LocalDate
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.InspectionInfo
 import pl.kuras.motolog.domain.model.LeasingInfo
@@ -79,6 +81,49 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
 
     suspend fun remindersOnce(): List<Reminder> =
         reminderDao.getAll().map { it.toDomain() }
+
+    suspend fun remindersForEntry(entryId: Long): List<Reminder> =
+        reminderDao.getByEntry(entryId).map { it.toDomain() }
+
+    suspend fun advanceRecurringReminderAfterFire(reminderId: Long, today: LocalDate): Reminder? = db.withTransaction {
+        val current = reminderDao.getById(reminderId) ?: return@withTransaction null
+        val entry = entryDao.getById(current.entryId)?.toDomain() ?: return@withTransaction null
+        val nextDate = RecurrenceSchedule.nextReminderDate(
+            entry = entry,
+            currentReminderEpochDay = current.date,
+            today = today,
+            strictAfterCurrent = true
+        ) ?: return@withTransaction null
+        val updated = current.copy(date = nextDate)
+        reminderDao.update(updated)
+        updated.toDomain()
+    }
+
+    suspend fun syncRecurringReminders(today: LocalDate): List<Reminder> = db.withTransaction {
+        val todayEpoch = today.toEpochDay()
+        val entriesById = entryDao.getAll().associate { it.entry.id to it.toDomain() }
+        val all = reminderDao.getAll()
+        all.map { entity ->
+            val entry = entriesById[entity.entryId]
+            if (entity.date < todayEpoch && entry != null && RecurrenceSchedule.isRecurring(entry)) {
+                val nextDate = RecurrenceSchedule.nextReminderDate(
+                    entry = entry,
+                    currentReminderEpochDay = entity.date,
+                    today = today,
+                    strictAfterCurrent = false
+                )
+                if (nextDate != null && nextDate != entity.date) {
+                    val updated = entity.copy(date = nextDate)
+                    reminderDao.update(updated)
+                    updated.toDomain()
+                } else {
+                    entity.toDomain()
+                }
+            } else {
+                entity.toDomain()
+            }
+        }
+    }
 
     suspend fun refuelingPoints(vehicleId: Long, sourceId: Long): List<RefuelingPoint> =
         refuelingDao.pointsForSource(vehicleId, sourceId)
@@ -272,12 +317,24 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
                     installmentNo = it.installmentNo,
                     installmentsTotal = it.installmentsTotal,
                     nextDate = it.nextDate,
-                    recurrence = it.recurrence
+                    recurrence = it.recurrence,
+                    intervalMonths = it.intervalMonths.coerceAtLeast(1),
+                    endDate = it.endDate,
+                    intervalUnit = it.intervalUnit
                 )
             )
         }
         other?.let {
-            otherDao.insert(OtherEntity(entryId = id, nextDate = it.nextDate, recurrence = it.recurrence))
+            otherDao.insert(
+                OtherEntity(
+                    entryId = id,
+                    nextDate = it.nextDate,
+                    recurrence = it.recurrence,
+                    intervalMonths = it.intervalMonths.coerceAtLeast(1),
+                    endDate = it.endDate,
+                    intervalUnit = it.intervalUnit
+                )
+            )
         }
 
         reminderDao.deleteByEntry(id)

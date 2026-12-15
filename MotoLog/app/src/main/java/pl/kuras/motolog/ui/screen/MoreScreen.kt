@@ -1,6 +1,9 @@
 package pl.kuras.motolog.ui.screen
 
 import android.content.ActivityNotFoundException
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -53,6 +56,7 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
@@ -73,13 +77,23 @@ fun MoreScreen(
 
     var showExportDialog by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
-    var pendingImport by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    val exportOkMsg = tr("Wyeksportowano dane do CSV.", "Data exported to CSV.")
+    val exportErrMsg = tr("Nie udało się zapisać pliku CSV.", "Could not save CSV file.")
+    val importReadErrMsg = tr("Nie udało się odczytać pliku CSV.", "Could not read CSV file.")
+    val noFilePickerMsg = tr("Brak aplikacji do wyboru pliku.", "No file picker app found.")
+    val noFileSaverMsg = tr("Brak aplikacji do zapisu pliku.", "No file saver app found.")
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) {
             scope.launch {
-                val csv = vm.buildCsv(if (selectedIds.isEmpty()) null else selectedIds)
-                context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
+                val ok = runCatching {
+                    val csv = vm.buildCsv(if (selectedIds.isEmpty()) null else selectedIds)
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
+                        ?: error("Output stream unavailable")
+                }.isSuccess
+                vm.showMessage(if (ok) exportOkMsg else exportErrMsg)
             }
         }
     }
@@ -87,7 +101,14 @@ fun MoreScreen(
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                pendingImport = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                val text = runCatching {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                }.getOrNull()
+                if (text.isNullOrBlank()) {
+                    vm.showMessage(importReadErrMsg)
+                } else {
+                    pendingImport = readCsvFileName(context, uri) to text
+                }
             }
         }
     }
@@ -96,7 +117,7 @@ fun MoreScreen(
         try {
             importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
         } catch (_: ActivityNotFoundException) {
-            vm.showMessage("Brak aplikacji do wyboru pliku.")
+            vm.showMessage(noFilePickerMsg)
         }
     }
 
@@ -113,8 +134,8 @@ fun MoreScreen(
                 ) {
                     item {
                         Spacer(Modifier.height(4.dp))
-                        Text("Więcej", style = MaterialTheme.typography.headlineMedium)
-                        Text("Dane, ustawienia i pomoc", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Więcej", "More"), style = MaterialTheme.typography.headlineMedium)
+                        Text(tr("Dane, ustawienia i pomoc", "Data, settings and help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (importingCsv) {
                         item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -122,24 +143,24 @@ fun MoreScreen(
                     item {
                         MoreItem(
                             MotoIcons.Notifications,
-                            "Przypomnienia",
-                            "Terminy i powiadomienia",
+                            tr("Przypomnienia", "Reminders"),
+                            tr("Terminy i powiadomienia", "Due dates & notifications"),
                             onClick = { selectedPane = "reminders" },
                             selected = selectedPane == "reminders"
                         )
                     }
-                    item { MoreItem(MotoIcons.FileDownload, "Eksport danych", "Zapisz historię do CSV", { selectedIds = emptySet(); showExportDialog = true }) }
-                    item { MoreItem(MotoIcons.FileUpload, "Import danych", "Wczytaj CSV (scal lub zastąp)", launchImport) }
+                    item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
+                    item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
+                    item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
                     item {
                         MoreItem(
                             MotoIcons.Settings,
-                            "Ustawienia",
-                            "Przypomnienia, powiadomienia, samouczek",
+                            tr("Ustawienia", "Settings"),
+                            tr("Język, skala, przypomnienia", "Language, scale, reminders"),
                             onClick = { selectedPane = "settings" },
                             selected = selectedPane == "settings"
                         )
                     }
-                    item { MoreItem(MotoIcons.Edit, "Instruktor", "Przejdź ponownie przez samouczek", onOpenTutorial) }
                 }
                 Box(Modifier.weight(0.60f).fillMaxSize()) {
                     if (selectedPane == "settings") {
@@ -157,17 +178,17 @@ fun MoreScreen(
             ) {
                 item {
                     Spacer(Modifier.height(4.dp))
-                    Text("Więcej", style = MaterialTheme.typography.headlineMedium)
-                    Text("Dane, ustawienia i pomoc", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Więcej", "More"), style = MaterialTheme.typography.headlineMedium)
+                    Text(tr("Dane, ustawienia i pomoc", "Data, settings and help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (importingCsv) {
                     item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 }
-                item { MoreItem(MotoIcons.Notifications, "Przypomnienia", "Terminy i powiadomienia", onOpenReminders) }
-                item { MoreItem(MotoIcons.FileDownload, "Eksport danych", "Zapisz historię do CSV", { selectedIds = emptySet(); showExportDialog = true }) }
-                item { MoreItem(MotoIcons.FileUpload, "Import danych", "Wczytaj CSV (scal lub zastąp)", launchImport) }
-                item { MoreItem(MotoIcons.Settings, "Ustawienia", "Przypomnienia, powiadomienia, samouczek", onOpenSettings) }
-                item { MoreItem(MotoIcons.Edit, "Instruktor", "Przejdź ponownie przez samouczek", onOpenTutorial) }
+                item { MoreItem(MotoIcons.Notifications, tr("Przypomnienia", "Reminders"), tr("Terminy i powiadomienia", "Due dates & notifications"), onOpenReminders) }
+                item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
+                item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
+                item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
+                item { MoreItem(MotoIcons.Settings, tr("Ustawienia", "Settings"), tr("Język, skala, przypomnienia", "Language, scale, reminders"), onOpenSettings) }
             }
         }
     }
@@ -175,10 +196,10 @@ fun MoreScreen(
     if (showExportDialog) {
         AlertDialog(
             onDismissRequest = { showExportDialog = false },
-            title = { Text("Eksport CSV") },
+            title = { Text(tr("Eksport CSV", "CSV Export")) },
             text = {
                 Column {
-                    Text("Wybierz pojazdy do eksportu (puste = wszystkie).")
+                    Text(tr("Wybierz pojazdy do eksportu (puste = wszystkie).", "Select vehicles to export (empty = all)."))
                     Spacer(Modifier.height(8.dp))
                     vehicles.forEach { vehicle ->
                         val checked = vehicle.id in selectedIds
@@ -205,34 +226,53 @@ fun MoreScreen(
                     try {
                         exportLauncher.launch("motolog.csv")
                     } catch (_: ActivityNotFoundException) {
-                        vm.showMessage("Brak aplikacji do zapisu pliku.")
+                        vm.showMessage(noFileSaverMsg)
                     }
-                }) { Text("Eksportuj") }
+                }) { Text(tr("Eksportuj", "Export")) }
             },
-            dismissButton = { TextButton(onClick = { showExportDialog = false }) { Text("Anuluj") } }
+            dismissButton = { TextButton(onClick = { showExportDialog = false }) { Text(tr("Anuluj", "Cancel")) } }
         )
     }
 
-    val text = pendingImport
-    if (text != null) {
+    val pending = pendingImport
+    if (pending != null) {
+        val (fileName, csvText) = pending
+        val preview = remember(csvText) { vm.previewCsv(csvText) }
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Import danych") },
-            text = { Text("Scal z istniejącymi danymi czy zastąpić całą bazę?") },
+            title = { Text(tr("Potwierdź import CSV", "Confirm CSV import")) },
+            text = {
+                Text(
+                    tr("Plik: ", "File: ") + fileName + "\n" +
+                        tr(
+                            "Znaleziono: ${preview.vehicles} pojazdów, ${preview.entries} wpisów.\n\nIstniejące dane na telefonie pozostaną bezpieczne — identyczne wpisy zostaną pominięte.",
+                            "Found: ${preview.vehicles} vehicles, ${preview.entries} entries.\n\nExisting data on your device will stay safe — identical entries will be skipped."
+                        )
+                )
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    vm.importCsv(text, replace = false)
-                    pendingImport = null
-                }) { Text("Scal") }
+                TextButton(
+                    onClick = {
+                        vm.importCsv(csvText)
+                        pendingImport = null
+                    },
+                    enabled = preview.entries > 0
+                ) { Text(tr("Importuj", "Import")) }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    vm.importCsv(text, replace = true)
-                    pendingImport = null
-                }) { Text("Zastąp", color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { pendingImport = null }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }
+}
+
+internal fun readCsvFileName(context: Context, uri: Uri): String {
+    val name = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull()
+    return name?.takeIf { it.isNotBlank() } ?: (uri.lastPathSegment ?: "plik.csv")
 }
 
 @Composable

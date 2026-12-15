@@ -20,11 +20,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -32,34 +36,44 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.TimePickerModal
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.UiScale
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
-private const val PRIVACY_POLICY_URL = "https://example.com/motolog/privacy-policy.html"
+private const val PRIVACY_POLICY_URL = "https://deskalisko.github.io/PUM/privacy-policy.html"
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
     val context = LocalContext.current
     val leadDays by vm.reminderLeadDays.collectAsStateWithLifecycle()
     val hour by vm.reminderHour.collectAsStateWithLifecycle()
+    val minute by vm.reminderMinute.collectAsStateWithLifecycle()
+    val formattedTime = hour.toString().padStart(2, '0') + ":" + minute.toString().padStart(2, '0')
     val notifications by vm.notificationsEnabled.collectAsStateWithLifecycle()
+    val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
+    val uiScale by vm.uiScale.collectAsStateWithLifecycle()
     var showTimePicker by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
 
+    val deniedMessage = tr("Brak zgody na powiadomienia systemowe.", "Notification permission was not granted.")
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -68,7 +82,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
             vm.setNotificationsEnabled(true)
         } else {
             vm.setNotificationsEnabled(false)
-            vm.showMessage("Brak zgody na powiadomienia systemowe.")
+            vm.showMessage(deniedMessage)
         }
     }
 
@@ -76,14 +90,75 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
         ) {
-            Text("Ustawienia", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Ustawienia", "Settings"), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
 
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Domyślne przypomnienie", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Język aplikacji", "App language"), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tr("Zmienia język interfejsu natychmiast", "Changes interface language immediately"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    val languages = AppLanguage.values()
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        languages.forEachIndexed { index, lang ->
+                            SegmentedButton(
+                                selected = appLanguage == lang,
+                                onClick = { vm.setAppLanguage(lang) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = languages.size)
+                            ) {
+                                Text(
+                                    if (lang == AppLanguage.PL) "Polski" else "English",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(tr("Skala interfejsu i czcionki", "Interface & font scale"), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tr("Aktualny rozmiar: ", "Current size: ") + uiScale.percentLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    val scales = UiScale.values()
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        scales.forEachIndexed { index, scale ->
+                            val label = when (scale) {
+                                UiScale.SMALL -> tr("Mniejszy", "Smaller")
+                                UiScale.NORMAL -> tr("Normalny", "Normal")
+                                UiScale.LARGE -> tr("Większy", "Larger")
+                            }
+                            SegmentedButton(
+                                selected = uiScale == scale,
+                                onClick = { vm.setUiScale(scale) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = scales.size)
+                            ) {
+                                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(tr("Domyślne przypomnienie", "Default reminder"), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(8.dp))
-                    Text("Dni przed terminem: " + leadDays, style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Dni przed terminem: ", "Days before due date: ") + leadDays, style = MaterialTheme.typography.bodyMedium)
                     Slider(
                         value = leadDays.toFloat(),
                         onValueChange = { vm.setReminderLeadDays(it.toInt()) },
@@ -96,17 +171,17 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                         )
                     )
                     ListItem(
-                        headlineContent = { Text("Godzina przypomnienia", style = MaterialTheme.typography.bodyLarge) },
+                        headlineContent = { Text(tr("Godzina przypomnienia", "Reminder hour"), style = MaterialTheme.typography.bodyLarge) },
                         supportingContent = {
                             Text(
-                                "Domyślna godzina powiadomień",
+                                tr("Domyślna godzina powiadomień", "Default notification time"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },
                         trailingContent = {
                             Text(
-                                hour.toString().padStart(2, '0') + ":00",
+                                formattedTime,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -120,9 +195,9 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
 
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 ListItem(
-                    headlineContent = { Text("Powiadomienia systemowe", style = MaterialTheme.typography.titleSmall) },
+                    headlineContent = { Text(tr("Powiadomienia systemowe", "System notifications"), style = MaterialTheme.typography.titleSmall) },
                     supportingContent = {
-                        Text("Przypomnienia w pasku powiadomień", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Przypomnienia w pasku powiadomień", "Reminders in notification shade"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
                     trailingContent = {
                         Switch(
@@ -156,18 +231,13 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                 )
             }
-            Spacer(Modifier.height(16.dp))
-
-            FilledTonalButton(onClick = onOpenTutorial, modifier = Modifier.fillMaxWidth()) {
-                Text("Instruktor (samouczek)")
-            }
             Spacer(Modifier.height(12.dp))
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 ListItem(
-                    headlineContent = { Text("Polityka prywatności", style = MaterialTheme.typography.titleSmall) },
+                    headlineContent = { Text(tr("Polityka prywatności", "Privacy policy"), style = MaterialTheme.typography.titleSmall) },
                     supportingContent = {
                         Text(
-                            "Informacje o lokalnym przetwarzaniu danych offline",
+                            tr("Informacje o lokalnym przetwarzaniu danych offline", "Information about local offline data processing"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -185,7 +255,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
             Text(
-                "MotoLog 1.0 · dane lokalne, 100% offline",
+                tr("MotoLog 1.0 · dane lokalne, 100% offline", "MotoLog 1.0 · local data, 100% offline"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -195,10 +265,12 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
 
     if (showTimePicker) {
         TimePickerModal(
-            initial = hour.toString().padStart(2, '0') + ":00",
+            initial = formattedTime,
             onDismiss = { showTimePicker = false },
             onConfirm = { picked ->
-                picked.substringBefore(":").toIntOrNull()?.let { vm.setReminderHour(it) }
+                val h = picked.substringBefore(":").toIntOrNull()
+                val m = picked.substringAfter(":", "0").toIntOrNull() ?: 0
+                if (h != null) vm.setReminderTime(h, m)
                 showTimePicker = false
             }
         )
@@ -211,9 +283,14 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                 vm.markNotificationPermissionAsked()
                 vm.setNotificationsEnabled(false)
             },
-            title = { Text("Powiadomienia o terminach") },
+            title = { Text(tr("Powiadomienia o terminach", "Due date notifications")) },
             text = {
-                Text("MotoLog wykorzystuje lokalne powiadomienia wyłącznie do przypomnień o polisach, przeglądach, serwisach i innych terminach pojazdu.")
+                Text(
+                    tr(
+                        "MotoLog wykorzystuje lokalne powiadomienia wyłącznie do przypomnień o polisach, przeglądach, serwisach i innych terminach pojazdu.",
+                        "MotoLog uses local notifications solely to remind you about policies, inspections, services, and other vehicle due dates."
+                    )
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -221,25 +298,29 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                }) { Text("Zezwól") }
+                }) { Text(tr("Zezwól", "Allow")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showNotificationRationale = false
                     vm.markNotificationPermissionAsked()
                     vm.setNotificationsEnabled(false)
-                }) { Text("Nie teraz") }
+                }) { Text(tr("Nie teraz", "Not now")) }
             }
         )
     }
 
     if (showPrivacyDialog) {
+        val noBrowserMsg = tr("Brak przeglądarki do otwarcia strony.", "No browser available to open the page.")
         AlertDialog(
             onDismissRequest = { showPrivacyDialog = false },
-            title = { Text("Polityka prywatności") },
+            title = { Text(tr("Polityka prywatności", "Privacy policy")) },
             text = {
                 Text(
-                    "MotoLog działa w 100% lokalnie (offline). Dane pojazdów, wydatki, zdjęcia i skany OCR paragonów są przechowywane i przetwarzane wyłącznie na Twoim urządzeniu. Aplikacja nie posiada kont, reklam ani połączenia z internetem."
+                    tr(
+                        "MotoLog działa w 100% lokalnie (offline). Dane pojazdów, wydatki, zdjęcia i skany OCR paragonów są przechowywane i przetwarzane wyłącznie na Twoim urządzeniu. Aplikacja nie posiada kont, reklam ani połączenia z internetem.",
+                        "MotoLog works 100% locally (offline). Vehicle data, expenses, photos, and OCR receipt scans are stored and processed exclusively on your device. The app has no accounts, ads, or internet access."
+                    )
                 )
             },
             confirmButton = {
@@ -248,12 +329,12 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
                     } catch (_: ActivityNotFoundException) {
-                        vm.showMessage("Brak przeglądarki do otwarcia strony.")
+                        vm.showMessage(noBrowserMsg)
                     }
-                }) { Text("Otwórz pełną") }
+                }) { Text(tr("Otwórz pełną", "Open full")) }
             },
             dismissButton = {
-                TextButton(onClick = { showPrivacyDialog = false }) { Text("Zamknij") }
+                TextButton(onClick = { showPrivacyDialog = false }) { Text(tr("Zamknij", "Close")) }
             }
         )
     }

@@ -1,5 +1,6 @@
 **/wzor/
 motolog_demo_flota.csv
+**/Filip/
 
 # ==========================================
 # LaTeX
@@ -21,6 +22,7 @@ motolog_demo_flota.csv
 *.toc
 *.vrb
 *.xdv
+*.eps
 
 # ==========================================
 # Android Studio & Gradle

@@ -5,6 +5,7 @@ import pl.kuras.motolog.domain.model.EntryType
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.FuelKind
 import pl.kuras.motolog.domain.model.Recurrence
+import pl.kuras.motolog.domain.model.RecurrenceUnit
 import pl.kuras.motolog.domain.model.ServiceCategory
 
 class Converters {
@@ -22,4 +23,7 @@ class Converters {
 
     @TypeConverter fun recurrenceToString(v: Recurrence): String = v.name
     @TypeConverter fun stringToRecurrence(v: String): Recurrence = Recurrence.valueOf(v)
+
+    @TypeConverter fun recurrenceUnitToString(v: RecurrenceUnit): String = v.name
+    @TypeConverter fun stringToRecurrenceUnit(v: String): RecurrenceUnit = RecurrenceUnit.valueOf(v)
 }

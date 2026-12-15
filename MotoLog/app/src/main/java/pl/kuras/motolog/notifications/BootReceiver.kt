@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import pl.kuras.motolog.MotoLogApp
 
@@ -15,8 +16,10 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val reminders = app.container.repository.remindersOnce()
-                reminders.forEach { ReminderScheduler.schedule(context, it) }
+                if (app.container.settings.notificationsEnabled.first()) {
+                    val reminders = app.container.repository.syncRecurringReminders(java.time.LocalDate.now())
+                    reminders.forEach { ReminderScheduler.schedule(context, it) }
+                }
             } finally {
                 pending.finish()
             }

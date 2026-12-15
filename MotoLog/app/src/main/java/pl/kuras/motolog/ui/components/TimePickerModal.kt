@@ -8,6 +8,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import pl.kuras.motolog.ui.i18n.tr
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,7 +25,7 @@ fun TimePickerModal(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Godzina przypomnienia") },
+        title = { Text(tr("Godzina przypomnienia", "Reminder hour")) },
         text = { TimePicker(state = state) },
         confirmButton = {
             TextButton(onClick = {
@@ -32,7 +33,7 @@ fun TimePickerModal(
             }) { Text("OK") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Anuluj") }
+            TextButton(onClick = onDismiss) { Text(tr("Anuluj", "Cancel")) }
         }
     )
 }

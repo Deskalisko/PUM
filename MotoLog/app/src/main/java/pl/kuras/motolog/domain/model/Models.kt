@@ -63,7 +63,21 @@ data class ServiceInfo(
     val nextDate: Long?,
     val nextOdometer: Long?
 )
-data class LeasingInfo(val installmentNo: Int?, val installmentsTotal: Int?, val nextDate: Long?, val recurrence: Recurrence)
-data class OtherInfo(val nextDate: Long?, val recurrence: Recurrence)
+data class LeasingInfo(
+    val installmentNo: Int?,
+    val installmentsTotal: Int?,
+    val nextDate: Long?,
+    val recurrence: Recurrence,
+    val intervalMonths: Int = 1,
+    val endDate: Long? = null,
+    val intervalUnit: RecurrenceUnit = RecurrenceUnit.MONTHS
+)
+data class OtherInfo(
+    val nextDate: Long?,
+    val recurrence: Recurrence,
+    val intervalMonths: Int = 1,
+    val endDate: Long? = null,
+    val intervalUnit: RecurrenceUnit = RecurrenceUnit.MONTHS
+)
 
 data class Reminder(val id: Long, val entryId: Long, val name: String, val date: Long, val time: String)

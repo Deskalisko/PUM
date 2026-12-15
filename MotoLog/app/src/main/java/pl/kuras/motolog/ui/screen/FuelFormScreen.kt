@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -54,6 +57,9 @@ import pl.kuras.motolog.ui.components.PrimaryButton
 import pl.kuras.motolog.ui.components.SectionTitle
 import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.components.SheetSurface
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.ocr.OcrHelper
 import pl.kuras.motolog.ui.ocr.ReceiptParser
@@ -82,8 +88,13 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     var error by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var tempUri by remember { mutableStateOf<Uri?>(null) }
-    val context = LocalContext.current
+    var tempFile by remember { mutableStateOf<File?>(null) }
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val noCameraAppErr = tr("Brak aplikacji aparatu na urządzeniu.", "No camera app found on device.")
+    val noCameraPermErr = tr("Brak uprawnień do uruchomienia aparatu.", "Missing camera permission.")
+    val missingFieldsErr = tr("Uzupełnij przebieg, ilość i koszt.", "Enter odometer, amount, and cost.")
 
+    val context = LocalContext.current
     fun recomputeCost() {
         val amount = DateUtils.parseNumber(amountText)
         val price = DateUtils.parseNumber(priceText)
@@ -103,13 +114,23 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val uri = tempUri
         if (success && uri != null) {
-            OcrHelper.recognizeFromUri(context, uri) { text ->
+            OcrHelper.recognizeFromUri(
+                context = context,
+                uri = uri,
+                onComplete = {
+                    tempFile?.delete()
+                    tempFile = null
+                }
+            ) { text ->
                 val parsed = ReceiptParser.parse(text)
                 parsed.amount?.let { amountText = String.format(java.util.Locale.ROOT, "%.2f", it) }
                 parsed.unitPrice?.let { priceText = DateUtils.formatMoneyInput(it) }
                 parsed.cost?.let { costText = DateUtils.formatMoneyInput(it) }
                 recomputeCost()
             }
+        } else {
+            tempFile?.delete()
+            tempFile = null
         }
     }
 
@@ -117,19 +138,20 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         val dir = File(context.cacheDir, "ocr").apply { mkdirs() }
         val file = File(dir, "scan_" + System.currentTimeMillis() + ".jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+        tempFile = file
         tempUri = uri
         try {
             takePicture.launch(uri)
         } catch (_: ActivityNotFoundException) {
-            error = "Brak aplikacji aparatu na urządzeniu."
+            error = noCameraAppErr
         } catch (_: SecurityException) {
-            error = "Brak uprawnień do uruchomienia aparatu."
+            error = noCameraPermErr
         }
     }
 
     val vehicleValue = vehicle
     if (vehicleValue == null) {
-        Text("Brak pojazdu.")
+        Text(tr("Brak pojazdu.", "No vehicle."))
         return
     }
 
@@ -139,7 +161,7 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         val cost = DateUtils.parseMoneyToGrosze(costText)
         val price = DateUtils.parseMoneyToGrosze(priceText) ?: 0L
         if (odometer == null || amount == null || cost == null || amount <= 0 || cost <= 0 || price <= 0) {
-            error = "Uzupełnij przebieg, ilość i koszt."
+            error = missingFieldsErr
         } else {
             vm.saveRefueling(
                 entryId = existing?.id,
@@ -160,25 +182,54 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
 
     SheetSurface {
         Column(Modifier.fillMaxSize().imePadding()) {
-            SheetHeader(if (entryId == null) "Nowe tankowanie" else "Edycja tankowania", onClose = onBack)
+            SheetHeader(if (entryId == null) tr("Nowe tankowanie", "New refueling") else tr("Edycja tankowania", "Edit refueling"), onClose = onBack)
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
             ) {
                 Spacer(Modifier.height(18.dp))
-                FormPicker("Data", DateUtils.formatDate(date), onClick = { showDate = true })
+                FormPicker(tr("Data", "Date"), DateUtils.formatDate(date), onClick = { showDate = true })
+                val latestEntryDate = remember(entries, existing?.id) {
+                    entries.filter { it.id != existing?.id }.maxOfOrNull { it.date }
+                }
+                if (latestEntryDate != null && date < latestEntryDate) {
+                    Spacer(Modifier.height(10.dp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painterResource(MotoIcons.Info),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                tr("Wybrana data jest wcześniejsza niż ostatni wpis (", "Selected date is earlier than the last entry (") + DateUtils.formatDate(latestEntryDate) + ").",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
-                OutlineActionButton("Skanuj paragon (OCR)", onClick = { launchScan() })
+                OutlineActionButton(tr("Skanuj paragon (OCR)", "Scan receipt (OCR)"), onClick = { launchScan() })
 
                 Spacer(Modifier.height(22.dp))
-                SectionTitle("Tankowanie")
+                SectionTitle(tr("Tankowanie", "Refueling"))
                 Spacer(Modifier.height(12.dp))
                 FormCard {
                     Box {
-                        val sourceLabel = vehicleValue.sources.firstOrNull { it.id == sourceId }?.kind?.label ?: "Wybierz"
-                        FormPicker("Źródło zasilania", sourceLabel, onClick = { showSources = true })
+                        val sourceLabel = vehicleValue.sources.firstOrNull { it.id == sourceId }?.kind?.label(isEn) ?: tr("Wybierz", "Select")
+                        FormPicker(tr("Źródło zasilania", "Power source"), sourceLabel, onClick = { showSources = true })
                         DropdownMenu(expanded = showSources, onDismissRequest = { showSources = false }) {
                             vehicleValue.sources.forEach { source ->
-                                DropdownMenuItem(text = { Text(source.kind.label) }, onClick = {
+                                DropdownMenuItem(text = { Text(source.kind.label(isEn)) }, onClick = {
                                     sourceId = source.id
                                     showSources = false
                                 })
@@ -187,42 +238,42 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     }
                     Spacer(Modifier.height(14.dp))
                     FormTextField(
-                        odometerText, { odometerText = it }, "Stan licznika", Modifier.fillMaxWidth(),
+                        odometerText, { odometerText = it }, tr("Stan licznika", "Odometer"), Modifier.fillMaxWidth(),
                         placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
                     )
                     Spacer(Modifier.height(14.dp))
                     val unit = vehicleValue.sources.firstOrNull { it.id == sourceId }?.kind?.unit ?: "l"
                     FormTextField(
-                        amountText, { amountText = it; recomputeCost() }, "Ilość paliwa / energii",
+                        amountText, { amountText = it; recomputeCost() }, tr("Ilość paliwa / energii", "Fuel / energy amount"),
                         Modifier.fillMaxWidth(), placeholder = "0", keyboardType = KeyboardType.Decimal, suffix = unit
                     )
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FormTextField(
-                            priceText, { priceText = it; recomputeCost() }, "Cena jedn.",
+                            priceText, { priceText = it; recomputeCost() }, tr("Cena jedn.", "Unit price"),
                             Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
                         )
                         FormTextField(
-                            costText, { costText = it; recomputePrice() }, "Koszt",
+                            costText, { costText = it; recomputePrice() }, tr("Koszt", "Cost"),
                             Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                    SwitchRow("Tankowanie do pełna", full) { full = it }
-                    SwitchRow("Pominięto ostatnie tankowanie", skipped) { skipped = it }
+                    SwitchRow(tr("Tankowanie do pełna", "Full tank"), full) { full = it }
+                    SwitchRow(tr("Pominięto ostatnie tankowanie", "Skipped previous refueling"), skipped) { skipped = it }
                 }
 
                 Spacer(Modifier.height(16.dp))
                 FormTextField(
-                    noteText, { noteText = it }, "Notatka · opcjonalnie", Modifier.fillMaxWidth(),
-                    placeholder = "np. trasa w górach", singleLine = false
+                    noteText, { noteText = it }, tr("Notatka · opcjonalnie", "Note · optional"), Modifier.fillMaxWidth(),
+                    placeholder = tr("np. trasa w górach", "e.g. highway trip"), singleLine = false
                 )
 
                 if (error != null) {
                     ErrorText(error!!)
                 }
                 Spacer(Modifier.height(24.dp))
-                PrimaryButton("Zapisz tankowanie", onClick = { save() })
+                PrimaryButton(tr("Zapisz tankowanie", "Save refueling"), onClick = { save() })
                 if (existing != null) {
                     Spacer(Modifier.height(4.dp))
                     Button(
@@ -236,7 +287,7 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     ) {
                         Icon(painterResource(MotoIcons.Delete), contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Usuń tankowanie")
+                        Text(tr("Usuń tankowanie", "Delete refueling"))
                     }
                 }
                 Spacer(Modifier.height(36.dp))
@@ -247,8 +298,8 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     if (showDeleteConfirm && existing != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Usunąć tankowanie?") },
-            text = { Text("Tej operacji nie można cofnąć. Wpis zostanie usunięty z historii.") },
+            title = { Text(tr("Usunąć tankowanie?", "Delete refueling?")) },
+            text = { Text(tr("Tej operacji nie można cofnąć. Wpis zostanie usunięty z historii.", "This action cannot be undone. The entry will be removed from history.")) },
             confirmButton = {
                 Button(
                     onClick = { vm.deleteEntry(existing.id, onDone = onBack) },
@@ -258,11 +309,11 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     ),
                     shape = MaterialTheme.shapes.small
                 ) {
-                    Text("Usuń")
+                    Text(tr("Usuń", "Delete"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Anuluj") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }
@@ -279,7 +330,7 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     showDate = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Anuluj") } }
+            dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Anuluj", "Cancel")) } }
         ) {
             DatePicker(state = state)
         }

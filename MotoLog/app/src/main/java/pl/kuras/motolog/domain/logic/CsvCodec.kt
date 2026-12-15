@@ -15,7 +15,7 @@ object CsvCodec {
         "inspection_station", "inspection_next",
         "service_category", "workshop", "parts_cost", "labor_cost", "service_next", "service_next_odometer",
         "installment_no", "installments_total", "leasing_next", "recurrence",
-        "other_next", "reminders"
+        "other_next", "reminders", "entry_id", "interval_months", "end_date", "interval_unit"
     )
 
     fun export(vehicles: List<Vehicle>, entries: List<Entry>): String {
@@ -43,7 +43,11 @@ object CsvCodec {
                 expense?.leasing?.installmentNo?.toString() ?: "", expense?.leasing?.installmentsTotal?.toString() ?: "",
                 expense?.leasing?.nextDate?.toString() ?: "", expense?.leasing?.recurrence?.name ?: "",
                 expense?.other?.nextDate?.toString() ?: "",
-                entry.reminders.joinToString("|") { it.name + "~" + it.date + "~" + it.time }
+                entry.reminders.joinToString("|") { it.name + "~" + it.date + "~" + it.time },
+                entry.id.toString(),
+                (expense?.leasing?.intervalMonths ?: expense?.other?.intervalMonths)?.toString() ?: "",
+                (expense?.leasing?.endDate ?: expense?.other?.endDate)?.toString() ?: "",
+                (expense?.leasing?.intervalUnit ?: expense?.other?.intervalUnit)?.name ?: ""
             )
             builder.append(values.joinToString(";") { escape(it) }).append('\n')
         }

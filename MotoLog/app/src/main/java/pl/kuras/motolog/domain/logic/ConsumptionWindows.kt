@@ -31,38 +31,15 @@ object ConsumptionWindows {
         val toDate: Long
     )
 
-    fun intervals(points: List<RefuelingPoint>): List<Interval> {
-        val sorted = points.filter { it.odometer != null }.sortedWith(compareBy({ it.date }, { it.entryId }))
-        val result = mutableListOf<Interval>()
-        var lastFull: RefuelingPoint? = null
-
-        for (point in sorted) {
-            if (point.wasSkipped) {
-                lastFull = if (point.isFull) point else null
-                continue
-            }
-            if (point.isFull) {
-                val previous = lastFull
-                val currentOdometer = point.odometer
-                val previousOdometer = previous?.odometer
-                if (previous != null && currentOdometer != null && previousOdometer != null) {
-                    val distance = currentOdometer - previousOdometer
-                    if (distance > 0) {
-                        result.add(
-                            Interval(
-                                consumption = point.amount / distance.toDouble() * 100.0,
-                                km = distance,
-                                fromDate = previous.date,
-                                toDate = point.date
-                            )
-                        )
-                    }
-                }
-                lastFull = point
-            }
+    fun intervals(points: List<RefuelingPoint>): List<Interval> =
+        ConsumptionCalculator.compute(points).points.map { point ->
+            Interval(
+                consumption = point.consumption,
+                km = point.distanceKm,
+                fromDate = point.fromDate,
+                toDate = point.date
+            )
         }
-        return result
-    }
 
     fun compute(points: List<RefuelingPoint>, requested: ConsumptionWindow): WindowStats {
         val all = intervals(points)

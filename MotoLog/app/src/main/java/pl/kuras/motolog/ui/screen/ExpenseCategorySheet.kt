@@ -30,32 +30,35 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.kuras.motolog.domain.model.ExpenseCategory
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 private data class CategoryOption(
     val category: ExpenseCategory,
-    val title: String,
-    val subtitle: String,
+    val titlePl: String,
+    val titleEn: String,
+    val subtitlePl: String,
+    val subtitleEn: String,
     @DrawableRes val iconRes: Int,
     val container: Color,
     val tint: Color
 )
 
 private val options = listOf(
-    CategoryOption(ExpenseCategory.INSURANCE, "Polisa", "OC, AC, NNW, Assistance", MotoIcons.Shield, Color(0xFF3E3052), Color(0xFFD8BCFA)),
-    CategoryOption(ExpenseCategory.INSPECTION, "Przegląd", "Badanie i następny termin", MotoIcons.Check, Color(0xFF123A47), Color(0xFF8BD9F8)),
-    CategoryOption(ExpenseCategory.SERVICE, "Serwis", "Naprawy, części i warsztat", MotoIcons.Build, Color(0xFF2B471A), Color(0xFFBDF56F)),
-    CategoryOption(ExpenseCategory.LEASING, "Leasing / rata", "Cykliczna płatność", MotoIcons.Payments, Color(0xFF571716), Color(0xFFFFB4AB)),
-    CategoryOption(ExpenseCategory.OTHER, "Inny", "Własna nazwa i termin", MotoIcons.MoreHoriz, Color(0xFF1E251C), Color(0xFFA8B4A4))
+    CategoryOption(ExpenseCategory.INSURANCE, "Polisa", "Insurance", "OC, AC, NNW, Assistance", "Liability, comprehensive, roadside", MotoIcons.Shield, Color(0xFF3E3052), Color(0xFFD8BCFA)),
+    CategoryOption(ExpenseCategory.INSPECTION, "Przegląd", "Inspection", "Badanie i następny termin", "Technical check & next due date", MotoIcons.Check, Color(0xFF123A47), Color(0xFF8BD9F8)),
+    CategoryOption(ExpenseCategory.SERVICE, "Serwis", "Service", "Naprawy, części i warsztat", "Repairs, parts & workshop", MotoIcons.Build, Color(0xFF2B471A), Color(0xFFBDF56F)),
+    CategoryOption(ExpenseCategory.LEASING, "Leasing / rata", "Leasing / loan", "Cykliczna płatność", "Recurring payment", MotoIcons.Payments, Color(0xFF571716), Color(0xFFFFB4AB)),
+    CategoryOption(ExpenseCategory.OTHER, "Inny", "Other", "Własna nazwa i termin", "Custom name & due date", MotoIcons.MoreHoriz, Color(0xFF1E251C), Color(0xFFA8B4A4))
 )
 
 @Composable
 fun ExpenseCategorySheet(onDismiss: () -> Unit, onSelect: (ExpenseCategory) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Rodzaj wydatku", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(tr("Rodzaj wydatku", "Expense category"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             IconButton(onClick = onDismiss) {
-                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -92,9 +95,9 @@ private fun CategoryCard(option: CategoryOption, modifier: Modifier = Modifier, 
                 Icon(painterResource(option.iconRes), contentDescription = null, tint = option.tint, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Text(option.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr(option.titlePl, option.titleEn), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                option.subtitle,
+                tr(option.subtitlePl, option.subtitleEn),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -108,7 +111,7 @@ private fun CategoryCard(option: CategoryOption, modifier: Modifier = Modifier, 
 fun ChangeCategoryButton(onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
-        label = { Text("Zmień rodzaj wydatku") },
+        label = { Text(tr("Zmień rodzaj wydatku", "Change expense category")) },
         leadingIcon = {
             Icon(
                 painterResource(MotoIcons.ArrowForward),

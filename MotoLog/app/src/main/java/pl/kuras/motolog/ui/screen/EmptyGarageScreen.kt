@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +45,7 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 
@@ -59,7 +62,10 @@ fun EmptyGarageScreen(vm: AppViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showVehicleForm by remember { mutableStateOf(false) }
     var readingImport by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
 
+    val readErrMsg = tr("Nie udało się odczytać pliku CSV.", "Could not read CSV file.")
+    val noFilePickerMsg = tr("Brak aplikacji do wyboru pliku.", "No file picker app found.")
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             readingImport = true
@@ -68,10 +74,9 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 }.getOrNull()
                 if (text.isNullOrBlank()) {
-                    snackbarHostState.showSnackbar("Nie udało się odczytać pliku CSV.")
+                    snackbarHostState.showSnackbar(readErrMsg)
                 } else {
-                    
-                    vm.importCsv(text, replace = true)
+                    pendingImport = readCsvFileName(context, uri) to text
                 }
                 readingImport = false
             }
@@ -112,7 +117,10 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                     Text("MotoLog", style = MaterialTheme.typography.headlineLarge)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Nie masz jeszcze żadnego pojazdu. Dodaj pierwszy pojazd albo wczytaj gotową historię z pliku CSV.",
+                        tr(
+                            "Nie masz jeszcze żadnego pojazdu. Dodaj pierwszy pojazd albo wczytaj gotową historię z pliku CSV.",
+                            "You have no vehicles yet. Add your first vehicle or import history from a CSV file."
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -138,12 +146,12 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "Dodaj pojazd",
+                                    tr("Dodaj pojazd", "Add vehicle"),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                                 Text(
-                                    "Ręcznie uzupełnij profil i zacznij od zera.",
+                                    tr("Ręcznie uzupełnij profil i zacznij od zera.", "Fill in vehicle details manually and start fresh."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -163,7 +171,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             try {
                                 importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
                             } catch (_: ActivityNotFoundException) {
-                                vm.showMessage("Brak aplikacji do wyboru pliku.")
+                                vm.showMessage(noFilePickerMsg)
                             }
                         },
                         enabled = !readingImport && !importingCsv,
@@ -185,11 +193,11 @@ fun EmptyGarageScreen(vm: AppViewModel) {
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    if (readingImport || importingCsv) "Importowanie danych…" else "Importuj historię (CSV)",
+                                    if (readingImport || importingCsv) tr("Importowanie danych…", "Importing data…") else tr("Importuj historię (CSV)", "Import history (CSV)"),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
-                                    "Wczytaj plik .csv — pojazdy i wpisy dodadzą się automatycznie.",
+                                    tr("Wczytaj plik .csv — pojazdy i wpisy dodadzą się automatycznie.", "Load a .csv file — vehicles and entries will be added automatically."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -209,12 +217,43 @@ fun EmptyGarageScreen(vm: AppViewModel) {
 
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        "Import na pustej bazie zastępuje dane — nic nie tracisz.",
+                        tr("Wczytaj historię pojazdów i wpisów z pliku CSV.", "Load vehicle and entry history from a CSV file."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
+    }
+
+    val pending = pendingImport
+    if (pending != null) {
+        val (fileName, csvText) = pending
+        val preview = remember(csvText) { vm.previewCsv(csvText) }
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text(tr("Potwierdź import CSV", "Confirm CSV import")) },
+            text = {
+                Text(
+                    tr("Plik: ", "File: ") + fileName + "\n" +
+                        tr(
+                            "Znaleziono: ${preview.vehicles} pojazdów, ${preview.entries} wpisów.",
+                            "Found: ${preview.vehicles} vehicles, ${preview.entries} entries."
+                        )
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vm.importCsv(csvText)
+                        pendingImport = null
+                    },
+                    enabled = preview.entries > 0
+                ) { Text(tr("Importuj", "Import")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImport = null }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
     }
 }

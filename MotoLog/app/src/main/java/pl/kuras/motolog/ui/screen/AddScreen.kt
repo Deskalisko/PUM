@@ -24,22 +24,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
 fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Co chcesz dodać?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(tr("Co chcesz dodać?", "What would you like to add?"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             IconButton(onClick = onDismiss) {
-                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             AddOption(
-                title = "Tankowanie",
-                subtitle = "Paliwo lub ładowanie",
+                title = tr("Tankowanie", "Refueling"),
+                subtitle = tr("Paliwo lub ładowanie", "Fuel or charging"),
                 iconRes = MotoIcons.LocalGasStation,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 tint = MaterialTheme.colorScheme.primary,
@@ -47,8 +48,8 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
                 modifier = Modifier.weight(1f)
             )
             AddOption(
-                title = "Wydatek",
-                subtitle = "Serwis, polisa, leasing",
+                title = tr("Wydatek", "Expense"),
+                subtitle = tr("Serwis, polisa, leasing", "Service, policy, leasing"),
                 iconRes = MotoIcons.ReceiptLong,
                 container = MaterialTheme.colorScheme.secondaryContainer,
                 tint = MaterialTheme.colorScheme.secondary,

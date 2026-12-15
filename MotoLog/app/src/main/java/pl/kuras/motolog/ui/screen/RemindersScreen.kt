@@ -28,9 +28,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
@@ -51,9 +55,9 @@ fun RemindersScreen(
         ) {
             item {
                 Spacer(Modifier.height(4.dp))
-                Text("Przypomnienia", style = MaterialTheme.typography.headlineMedium)
+                Text(tr("Przypomnienia", "Reminders"), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    "Aktywne: " + reminders.size,
+                    tr("Aktywne: ", "Active: ") + reminders.size,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -75,7 +79,10 @@ fun RemindersScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Godzinę i treść zmienisz w wydatku. Dotknij przypomnienia, aby otworzyć powiązany wydatek.",
+                            tr(
+                                "Godzinę i treść zmienisz w wydatku. Dotknij przypomnienia, aby otworzyć powiązany wydatek.",
+                                "You can edit the time and title in the expense. Tap a reminder to open the linked expense."
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -86,9 +93,12 @@ fun RemindersScreen(
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("Brak przypomnień", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Brak przypomnień", "No reminders"), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Dodaj wydatek z przypomnieniem, aby dostać powiadomienie przed terminem.",
+                                tr(
+                                    "Dodaj wydatek z przypomnieniem, aby dostać powiadomienie przed terminem.",
+                                    "Add an expense with a reminder to get notified before the due date."
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -124,10 +134,13 @@ fun RemindersScreen(
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(reminder.name, style = MaterialTheme.typography.titleSmall)
+                                val isEn = LocalAppLanguage.current == AppLanguage.EN
+                                val cycleLabel = entry?.let { RecurrenceSchedule.describe(it, english = isEn) }
                                 Text(
-                                    (entry?.expense?.name ?: "Wydarzenie") +
+                                    (entry?.expense?.name ?: tr("Wydarzenie", "Event")) +
                                         (entryVehicle?.let { " · " + it.plate } ?: "") +
-                                        " · dotknij, aby edytować w wydatku",
+                                        (cycleLabel?.let { " · " + it } ?: "") +
+                                        tr(" · dotknij, aby edytować w wydatku", " · tap to edit in expense"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

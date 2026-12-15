@@ -45,11 +45,14 @@ import androidx.compose.ui.unit.dp
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 private const val STEP_COUNT = 6
 
-private val demoTitles = listOf(
+private val demoTitlesPl = listOf(
     "Witaj w MotoLog",
     "Dodaj pojazd",
     "Zapisuj tankowania",
@@ -58,7 +61,16 @@ private val demoTitles = listOf(
     "Przykładowa historia"
 )
 
-private val demoDescriptions = listOf(
+private val demoTitlesEn = listOf(
+    "Welcome to MotoLog",
+    "Add a vehicle",
+    "Log refuelings",
+    "Track expenses",
+    "Read analytics",
+    "Sample history"
+)
+
+private val demoDescriptionsPl = listOf(
     "Twój dziennik pojazdu — tankowania, koszty, serwisy i przypomnienia. Wszystko lokalnie, bez konta i bez internetu.",
     "W zakładce Dodaj wybierasz pojazd. Uzupełnij markę, model, rejestrację i rocznik, wskaż źródło zasilania i jego pojemność oraz aktualny przebieg. Bez pojazdu nie zapiszesz wpisów, ale możesz najpierw przejść ten instruktaż.",
     "Tankowanie zapisujesz z datą, stanem licznika, ilością i kosztem. Włącz „do pełna”, żeby spalanie liczyło się poprawnie. Możesz też zeskanować paragon — OCR uzupełni ilość i cenę.",
@@ -67,17 +79,29 @@ private val demoDescriptions = listOf(
     "Tak będą wyglądać Twoje wpisy. Poniżej przykładowe dane — po dodaniu pojazdu zobaczysz tu własną historię."
 )
 
+private val demoDescriptionsEn = listOf(
+    "Your vehicle logbook — refuelings, costs, services, and reminders. Everything stays local, with no account or internet required.",
+    "In the Add tab, pick your vehicle. Enter make, model, plate, and year, choose power source and capacity, plus current odometer. You need a vehicle to save entries, or you can finish this guide first.",
+    "Log refuelings with date, odometer, amount, and cost. Enable 'full tank' for accurate consumption. You can also scan a receipt — OCR fills in amount and price.",
+    "Expenses cover policies, inspections, service, leasing, and other costs. Set reminders with date and time so the app notifies you ahead of due dates.",
+    "Home shows estimated range, monthly spend, odometer, and average consumption. Analytics adds budget forecasts and cost charts.",
+    "This is how your entries will look. Below is sample data — once you add a vehicle, your own history appears here."
+)
+
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
     var step by remember { mutableIntStateOf(0) }
     val progress by animateFloatAsState((step + 1).toFloat() / STEP_COUNT, tween(320), label = "progress")
     val widthClass = LocalWindowWidthClass.current
     val isExpanded = widthClass == WindowWidthClass.Expanded
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val demoTitles = if (isEn) demoTitlesEn else demoTitlesPl
+    val demoDescriptions = if (isEn) demoDescriptionsEn else demoDescriptionsPl
 
     GlowSurface {
         if (isExpanded) {
             Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 20.dp)) {
-                Text("INSTRUKTOR", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(tr("INSTRUKTOR", "GUIDE"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { progress },
@@ -114,7 +138,11 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         ) {
                             AnimatedContent(targetState = step, label = "tutorialPreview") { current ->
                                 when (current) {
-                                    0 -> DemoField("TRYB OFFLINE", "100% lokalnie na urządzeniu", "Wszystkie dane pojazdów i paragonów zostają w Twoim telefonie lub tablecie.")
+                                    0 -> DemoField(
+                                        tr("TRYB OFFLINE", "OFFLINE MODE"),
+                                        tr("100% lokalnie na urządzeniu", "100% local on your device"),
+                                        tr("Wszystkie dane pojazdów i paragonów zostają w Twoim telefonie lub tablecie.", "All vehicle and receipt data stays on your phone or tablet.")
+                                    )
                                     1 -> VehicleDemo()
                                     2 -> FuelDemo()
                                     3 -> ExpenseDemo()
@@ -130,15 +158,15 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onDone) { Text("Pomiń") }
+                    TextButton(onClick = onDone) { Text(tr("Pomiń", "Skip")) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (step > 0) {
-                            TextButton(onClick = { step-- }) { Text("Wstecz") }
+                            TextButton(onClick = { step-- }) { Text(tr("Wstecz", "Back")) }
                         }
                         Button(onClick = {
                             if (step < STEP_COUNT - 1) step++ else onDone()
                         }) {
-                            Text(if (step < STEP_COUNT - 1) "Dalej" else "Zaczynamy")
+                            Text(if (step < STEP_COUNT - 1) tr("Dalej", "Next") else tr("Zaczynamy", "Get started"))
                         }
                     }
                 }
@@ -149,7 +177,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
                 ) {
                     Spacer(Modifier.height(24.dp))
-                    Text("INSTRUKTOR", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(tr("INSTRUKTOR", "GUIDE"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
                         progress = { progress },
@@ -190,15 +218,15 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onDone) { Text("Pomiń") }
+                    TextButton(onClick = onDone) { Text(tr("Pomiń", "Skip")) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (step > 0) {
-                            TextButton(onClick = { step-- }) { Text("Wstecz") }
+                            TextButton(onClick = { step-- }) { Text(tr("Wstecz", "Back")) }
                         }
                         Button(onClick = {
                             if (step < STEP_COUNT - 1) step++ else onDone()
                         }) {
-                            Text(if (step < STEP_COUNT - 1) "Dalej" else "Zaczynamy")
+                            Text(if (step < STEP_COUNT - 1) tr("Dalej", "Next") else tr("Zaczynamy", "Get started"))
                         }
                     }
                 }
@@ -226,39 +254,39 @@ private fun DemoField(label: String, value: String, hint: String) {
 @Composable
 private fun VehicleDemo() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DemoField("MARKA I MODEL", "Sedan 1.6", "Tu wpisujesz markę i model pojazdu.")
-        DemoField("NUMER REJESTRACYJNY", "RZ 12345", "Numer rejestracyjny musi być unikalny.")
-        DemoField("ROCZNIK", "2020", "Rok produkcji — do walidacji i statystyk.")
-        DemoField("ŹRÓDŁO ZASILANIA", "Benzyna 95 · 50 l", "Wybierz paliwo lub prąd i podaj pojemność zbiornika/baterii.")
-        DemoField("AKTUALNY PRZEBIEG", "150 000 km", "Stan licznika w dniu dodania pojazdu.")
+        DemoField(tr("MARKA I MODEL", "MAKE & MODEL"), "Sedan 1.6", tr("Tu wpisujesz markę i model pojazdu.", "Enter your vehicle's make and model."))
+        DemoField(tr("NUMER REJESTRACYJNY", "LICENSE PLATE"), "RZ 12345", tr("Numer rejestracyjny musi być unikalny.", "License plate must be unique."))
+        DemoField(tr("ROCZNIK", "YEAR"), "2020", tr("Rok produkcji — do walidacji i statystyk.", "Production year — for validation and stats."))
+        DemoField(tr("ŹRÓDŁO ZASILANIA", "POWER SOURCE"), tr("Benzyna 95 · 50 l", "Petrol 95 · 50 l"), tr("Wybierz paliwo lub prąd i podaj pojemność zbiornika/baterii.", "Select fuel or electric and enter tank/battery capacity."))
+        DemoField(tr("AKTUALNY PRZEBIEG", "CURRENT ODOMETER"), "150 000 km", tr("Stan licznika w dniu dodania pojazdu.", "Odometer reading when adding the vehicle."))
     }
 }
 
 @Composable
 private fun FuelDemo() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DemoField("DATA", "22 lis 2026", "Data tankowania.")
-        DemoField("STAN LICZNIKA", "152 300 km", "Przebieg z licznika — bez niego nie policzymy spalania.")
-        DemoField("ILOŚĆ I KOSZT", "38,5 l · 250,00 zł", "Możesz zeskanować paragon, a OCR uzupełni pola.")
-        DemoField("DO PEŁNA", "Tak", "Spalanie liczymy tylko między kolejnymi pełnymi tankowaniami.")
+        DemoField(tr("DATA", "DATE"), tr("22 lis 2026", "22 Nov 2026"), tr("Data tankowania.", "Refueling date."))
+        DemoField(tr("STAN LICZNIKA", "ODOMETER"), "152 300 km", tr("Przebieg z licznika — bez niego nie policzymy spalania.", "Odometer reading — needed to compute consumption."))
+        DemoField(tr("ILOŚĆ I KOSZT", "AMOUNT & COST"), tr("38,5 l · 250,00 zł", "38.5 l · 250.00 PLN"), tr("Możesz zeskanować paragon, a OCR uzupełni pola.", "You can scan a receipt and OCR will fill the fields."))
+        DemoField(tr("DO PEŁNA", "FULL TANK"), tr("Tak", "Yes"), tr("Spalanie liczymy tylko między kolejnymi pełnymi tankowaniami.", "Consumption is calculated between consecutive full tanks."))
     }
 }
 
 @Composable
 private fun ExpenseDemo() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DemoRow(MotoIcons.ReceiptLong, "Polisa, przegląd, serwis, leasing", "Wybierz kategorię i podaj koszt.")
-        DemoRow(MotoIcons.LocalGasStation, "Serwis z następnym terminem", "Możesz podać datę lub przebieg następnej wizyty.")
-        DemoRow(MotoIcons.Notifications, "Przypomnienie", "Ustaw datę i godzinę — dostaniesz powiadomienie.")
+        DemoRow(MotoIcons.ReceiptLong, tr("Polisa, przegląd, serwis, leasing", "Policy, inspection, service, leasing"), tr("Wybierz kategorię i podaj koszt.", "Choose a category and enter the cost."))
+        DemoRow(MotoIcons.LocalGasStation, tr("Serwis z następnym terminem", "Service with next due date"), tr("Możesz podać datę lub przebieg następnej wizyty.", "You can specify the date or odometer for the next visit."))
+        DemoRow(MotoIcons.Notifications, tr("Przypomnienie", "Reminder"), tr("Ustaw datę i godzinę — dostaniesz powiadomienie.", "Set date and time — you'll get a notification."))
     }
 }
 
 @Composable
 private fun StartDemo() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DemoRow(MotoIcons.DirectionsCar, "Karta zasięgu", "Szacowany zasięg z pojemności i średniego spalania.")
-        DemoRow(MotoIcons.BarChart, "Kafelki statystyk", "Wydatki miesiąca, przebieg, spalanie i liczba wpisów.")
-        DemoRow(MotoIcons.LocalGasStation, "Ostatnie wpisy", "Dotknij wpisu, aby go edytować.")
+        DemoRow(MotoIcons.DirectionsCar, tr("Karta zasięgu", "Range card"), tr("Szacowany zasięg z pojemności i średniego spalania.", "Estimated range from capacity and average consumption."))
+        DemoRow(MotoIcons.BarChart, tr("Kafelki statystyk", "Stats tiles"), tr("Wydatki miesiąca, przebieg, spalanie i liczba wpisów.", "Monthly spend, odometer, consumption, and entry count."))
+        DemoRow(MotoIcons.LocalGasStation, tr("Ostatnie wpisy", "Recent entries"), tr("Dotknij wpisu, aby go edytować.", "Tap an entry to edit it."))
     }
 }
 
@@ -288,12 +316,12 @@ private fun DemoRow(@DrawableRes iconRes: Int, title: String, subtitle: String) 
 @Composable
 private fun ExampleHistory() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("PRZYKŁAD", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        DemoEntry(MotoIcons.LocalGasStation, "Benzyna 95 · 38,5 l", "Tankowanie do pełna · 22 lis 2026", "250,00 zł")
-        DemoEntry(MotoIcons.ReceiptLong, "Serwis · Olej i filtry", "Następny: 1 300 km lub 12 maj 2027", "890,00 zł")
-        DemoEntry(MotoIcons.Notifications, "Polisa OC", "Następny: 12 gru 2026", "1 240,00 zł")
+        Text(tr("PRZYKŁAD", "EXAMPLE"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        DemoEntry(MotoIcons.LocalGasStation, tr("Benzyna 95 · 38,5 l", "Petrol 95 · 38.5 l"), tr("Tankowanie do pełna · 22 lis 2026", "Full tank · 22 Nov 2026"), "250,00 zł")
+        DemoEntry(MotoIcons.ReceiptLong, tr("Serwis · Olej i filtry", "Service · Oil & filters"), tr("Następny: 1 300 km lub 12 maj 2027", "Next: 1,300 km or 12 May 2027"), "890,00 zł")
+        DemoEntry(MotoIcons.Notifications, tr("Polisa OC", "Insurance"), tr("Następny: 12 gru 2026", "Next: 12 Dec 2026"), "1 240,00 zł")
         Text(
-            "Po dodaniu pojazdu ta lista pokaże Twoje prawdziwe wpisy.",
+            tr("Po dodaniu pojazdu ta lista pokaże Twoje prawdziwe wpisy.", "Once you add a vehicle, this list will show your real entries."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

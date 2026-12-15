@@ -13,7 +13,7 @@ class ConsumptionWindowsTest {
         RefuelingPoint(id, date, odo, amount, full, skipped)
 
     @Test
-    fun buildsIntervalsAndIgnoresPartialAndResetsOnSkipped() {
+    fun buildsIntervalsIncludingPartialAndResetsOnSkipped() {
         val points = listOf(
             point(1, 100, 0, 40.0),
             point(2, 110, 500, 35.0),
@@ -26,7 +26,7 @@ class ConsumptionWindowsTest {
         assertEquals(2, intervals.size)
         assertEquals(7.0, intervals[0].consumption, 0.001)
         assertEquals(500, intervals[0].km)
-        assertEquals(6.0, intervals[1].consumption, 0.001)
+        assertEquals(10.0, intervals[1].consumption, 0.001)
     }
 
     @Test

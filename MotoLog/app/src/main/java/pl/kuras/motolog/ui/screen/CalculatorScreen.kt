@@ -40,6 +40,10 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.appLocale
+import pl.kuras.motolog.ui.i18n.tr
 
 @Composable
 fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
@@ -54,42 +58,53 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = if (isExpanded) 24.dp else 16.dp, vertical = 16.dp)
         ) {
-            Text("Kalkulator zasięgu", style = MaterialTheme.typography.headlineMedium)
-            Text("Oszacuj zasięg na podstawie ostatniego pełnego tankowania.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val isEn = LocalAppLanguage.current == AppLanguage.EN
+            val locale = appLocale()
+            Text(tr("Kalkulator zasięgu", "Range calculator"), style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Oszacuj zasięg na podstawie ostatniego pełnego tankowania.", "Estimate range based on the last full refueling."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
 
             if (vehicle == null) {
-                Text("Brak pojazdu.")
+                Text(tr("Brak pojazdu.", "No vehicle."))
                 return@Column
             }
 
             var sourceIndex by remember { mutableStateOf(0) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 vehicle!!.sources.forEachIndexed { index, source ->
-                    FilterChip(selected = sourceIndex == index, onClick = { sourceIndex = index }, label = { Text(source.kind.label) })
+                    FilterChip(selected = sourceIndex == index, onClick = { sourceIndex = index }, label = { Text(source.kind.label(isEn)) })
                 }
             }
             val source = vehicle!!.sources.getOrNull(sourceIndex)
             if (source == null) {
-                Text("Brak źródła zasilania.")
+                Text(tr("Brak źródła zasilania.", "No power source."))
                 return@Column
             }
 
             var window by remember { mutableStateOf(ConsumptionWindow.LAST_THREE) }
             val multiSource = vehicle!!.sources.size > 1
+            val lang = LocalAppLanguage.current
+            fun windowLabel(w: ConsumptionWindow): String = when (w) {
+                ConsumptionWindow.LAST -> tr(lang, "Ostatnie", "Last")
+                ConsumptionWindow.LAST_THREE -> tr(lang, "Ostatnie 3", "Last 3")
+                ConsumptionWindow.ALL -> tr(lang, "Wszystko", "All")
+            }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 ConsumptionWindow.entries.forEachIndexed { index, option ->
                     SegmentedButton(
                         selected = window == option,
                         onClick = { window = option },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = ConsumptionWindow.entries.size),
-                        label = { Text(option.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { Text(windowLabel(option), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                 }
             }
             if (multiSource) {
                 Text(
-                    "Pojazd ma 2 źródła — referencyjne zużycie jest korygowane o zmianę obserwowanego zużycia w wybranym oknie.",
+                    tr(
+                        "Pojazd ma 2 źródła — referencyjne zużycie jest korygowane o zmianę obserwowanego zużycia w wybranym oknie.",
+                        "Vehicle has 2 sources — reference consumption is adjusted by observed change in the selected window."
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -111,7 +126,7 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
             var odometerText by remember(source.id, maxOdometer) { mutableStateOf(maxOdometer.toString()) }
             var consumptionText by remember(source.id, window, avg) {
-                mutableStateOf(String.format(java.util.Locale("pl", "PL"), "%.1f", avg))
+                mutableStateOf(String.format(locale, "%.1f", avg))
             }
 
             val currentOdometer = DateUtils.parseLong(odometerText)
@@ -123,19 +138,19 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
             val inputsBlock: @Composable () -> Unit = {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Ostatnie pełne tankowanie", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Ostatnie pełne tankowanie", "Last full refueling"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            if (lastFull == null) "Brak danych" else DateUtils.formatDate(lastFull.date) + " · " + DateUtils.formatKm(lastFull.odometer ?: 0),
+                            if (lastFull == null) tr("Brak danych", "No data") else DateUtils.formatDate(lastFull.date) + " · " + DateUtils.formatKm(lastFull.odometer ?: 0),
                             style = MaterialTheme.typography.titleMedium
                         )
-                        Text("Pojemność: " + source.capacity + " " + source.kind.unit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr("Pojemność: ", "Capacity: ") + source.capacity + " " + source.kind.unit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 OutlinedTextField(
                     value = odometerText,
                     onValueChange = { odometerText = it },
-                    label = { Text("Aktualny przebieg (km)") },
+                    label = { Text(tr("Aktualny przebieg (km)", "Current odometer (km)")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -143,19 +158,19 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                 OutlinedTextField(
                     value = consumptionText,
                     onValueChange = { consumptionText = it },
-                    label = { Text("Średnie spalanie (" + source.kind.unit + "/100 km)") },
+                    label = { Text(tr("Średnie spalanie (", "Average consumption (") + source.kind.unit + "/100 km)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     when {
-                        multiSource -> "Pojazd ma 2 źródła — referencja " +
-                            String.format(java.util.Locale("pl", "PL"), "%.1f", avg) + " " + source.kind.unit +
-                            "/100 km, skorygowana o wybrane okno historii. Możesz zmienić."
-                        stats.average == null -> "Brak pełnych cykli dla tego źródła — wpisz zużycie ręcznie."
-                        stats.windowUsed != window -> "Za mało danych dla wybranego okna — użyto całej historii: " + stats.intervalCount + " cykli · " + stats.km + " km"
-                        else -> "Na podstawie " + stats.intervalCount + " cykli · " + stats.km + " km" +
+                        multiSource -> tr("Pojazd ma 2 źródła — referencja ", "Vehicle has 2 sources — reference ") +
+                            String.format(locale, "%.1f", avg) + " " + source.kind.unit +
+                            tr("/100 km, skorygowana o wybrane okno historii. Możesz zmienić.", "/100 km, adjusted by selected history window. Editable.")
+                        stats.average == null -> tr("Brak pełnych cykli dla tego źródła — wpisz zużycie ręcznie.", "No full cycles for this source — enter consumption manually.")
+                        stats.windowUsed != window -> tr("Za mało danych dla wybranego okna — użyto całej historii: ", "Not enough data for selected window — using full history: ") + stats.intervalCount + tr(" cykli · ", " cycles · ") + stats.km + " km"
+                        else -> tr("Na podstawie ", "Based on ") + stats.intervalCount + tr(" cykli · ", " cycles · ") + stats.km + " km" +
                             (stats.from?.let { " · " + DateUtils.formatDate(it) } ?: "") +
                             (stats.to?.let { "–" + DateUtils.formatDate(it) } ?: "")
                     },
@@ -167,22 +182,25 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
             val resultsBlock: @Composable () -> Unit = {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp)) {
-                        Text("SZACOWANY ZASIĘG", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(tr("SZACOWANY ZASIĘG", "ESTIMATED RANGE"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(
-                            if (result == null) "—" else String.format(java.util.Locale("pl", "PL"), "%.0f km", result.rangeKm),
+                            if (result == null) "—" else String.format(locale, "%.0f km", result.rangeKm),
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         if (result != null) {
                             Text(
-                                "Zużyte: " + String.format(java.util.Locale("pl", "PL"), "%.1f", result.usedFuel) + " " + source.kind.unit +
-                                    " · pozostało: " + String.format(java.util.Locale("pl", "PL"), "%.1f", result.remainingFuel) + " " + source.kind.unit,
+                                tr("Zużyte: ", "Used: ") + String.format(locale, "%.1f", result.usedFuel) + " " + source.kind.unit +
+                                    tr(" · pozostało: ", " · remaining: ") + String.format(locale, "%.1f", result.remainingFuel) + " " + source.kind.unit,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         } else {
                             Text(
-                                "Uzupełnij przebieg i spalanie (przebieg nie może być mniejszy niż przy ostatnim tankowaniu).",
+                                tr(
+                                    "Uzupełnij przebieg i spalanie (przebieg nie może być mniejszy niż przy ostatnim tankowaniu).",
+                                    "Enter odometer and consumption (odometer cannot be lower than at last refueling)."
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -197,21 +215,21 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("ZASIĘG RAZEM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("ZASIĘG RAZEM", "TOTAL RANGE"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
-                                if (summary.totalKm > 0.0) String.format(java.util.Locale("pl", "PL"), "%.0f km", summary.totalKm) else "—",
+                                if (summary.totalKm > 0.0) String.format(locale, "%.0f km", summary.totalKm) else "—",
                                 style = MaterialTheme.typography.headlineLarge
                             )
                             Spacer(Modifier.height(8.dp))
                             summary.perSource.forEach { sourceRange ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(
-                                        sourceRange.kind.label + " · " + sourceRange.capacity + " " + sourceRange.kind.unit,
+                                        sourceRange.kind.label(isEn) + " · " + sourceRange.capacity + " " + sourceRange.kind.unit,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        sourceRange.rangeKm?.let { String.format(java.util.Locale("pl", "PL"), "%.0f km", it) } ?: "brak danych",
+                                        sourceRange.rangeKm?.let { String.format(locale, "%.0f km", it) } ?: tr("brak danych", "no data"),
                                         style = MaterialTheme.typography.titleSmall
                                     )
                                 }
@@ -231,14 +249,14 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 if (totalKm > 0L && petrolLiters > 0.0) {
                                     Spacer(Modifier.height(6.dp))
                                     Text(
-                                        "Benzyna w jeździe mieszanej: " + String.format(java.util.Locale("pl", "PL"), "%.1f", petrolLiters / totalKm * 100.0) + " l/100 km",
+                                        tr("Benzyna w jeździe mieszanej: ", "Petrol in mixed driving: ") + String.format(locale, "%.1f", petrolLiters / totalKm * 100.0) + " l/100 km",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 summary.perSource.firstOrNull { it.kind == petrolSource.kind }?.average?.let { petrolOnly ->
                                     Text(
-                                        "Benzyna bez prądu: " + String.format(java.util.Locale("pl", "PL"), "%.1f", petrolOnly) + " l/100 km",
+                                        tr("Benzyna bez prądu: ", "Petrol without electric: ") + String.format(locale, "%.1f", petrolOnly) + " l/100 km",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -247,21 +265,25 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                             summary.alternativeShare?.let { share ->
                                 Spacer(Modifier.height(6.dp))
                                 val label = when (summary.alternativeKind) {
-                                    FuelKind.ELECTRIC -> "prądzie"
+                                    FuelKind.ELECTRIC -> tr("prądzie", "electric")
                                     FuelKind.LPG -> "LPG"
-                                    else -> summary.alternativeKind?.label ?: "alternatywnym źródle"
+                                    else -> summary.alternativeKind?.label(isEn) ?: tr("alternatywnym źródle", "alternative source")
                                 }
                                 Text(
-                                    "≈ " + (share * 100).toInt() + "% kosztów paliwa na " + label + " w historii",
+                                    "≈ " + (share * 100).toInt() + tr("% kosztów paliwa na ", "% of fuel spend on ") + label + tr(" w historii", " in history"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Spacer(Modifier.height(6.dp))
+                            val wLabel = windowLabel(window)
                             val note = when (summary.alternativeKind) {
-                                FuelKind.ELECTRIC -> "Bateria zużywa się pierwsza; wynik liczony wg okna \"" + window.label + "\"."
-                                FuelKind.LPG -> "LPG zwykle włączane po rozgrzaniu; zasięg łączny = benzyna + LPG (okno: \"" + window.label + "\"). Uwaga: benzyna w historii to często tylko rozruch — sprawdź jej średnie zużycie."
-                                else -> "Zasięg łączny = suma źródeł (okno: \"" + window.label + "\")."
+                                FuelKind.ELECTRIC -> tr("Bateria zużywa się pierwsza; wynik liczony wg okna \"", "Battery depletes first; calculated using \"") + wLabel + "\"."
+                                FuelKind.LPG -> tr(
+                                    "LPG zwykle włączane po rozgrzaniu; zasięg łączny = benzyna + LPG (okno: \"$wLabel\"). Uwaga: benzyna w historii to często tylko rozruch — sprawdź jej średnie zużycie.",
+                                    "LPG usually engages after warm-up; total range = petrol + LPG (window: \"$wLabel\"). Note: petrol in history is often warm-up only — check its average."
+                                )
+                                else -> tr("Zasięg łączny = suma źródeł (okno: \"", "Total range = sum of sources (window: \"") + wLabel + "\")."
                             }
                             Text(
                                 note,

@@ -8,49 +8,41 @@ object ForecastCalculator {
     data class Forecast(
         val fuelGrosze: Long,
         val plannedGrosze: Long,
-        val totalGrosze: Long
+        val totalGrosze: Long,
+        val hasRecentFuel: Boolean = true
     ) {
         val plannedPercent: Int
             get() = if (totalGrosze <= 0L) 0 else ((plannedGrosze * 100) / totalGrosze).toInt()
     }
 
-    fun compute(entries: List<Entry>, today: LocalDate): Forecast {
+    fun compute(
+        entries: List<Entry>,
+        today: LocalDate,
+        fuelWindowStart: LocalDate = today.withDayOfMonth(1).minusMonths(2),
+        fuelWindowEnd: LocalDate = today
+    ): Forecast {
         val nextMonth = today.plusMonths(1)
         val nextMonthStart = nextMonth.withDayOfMonth(1)
         val nextMonthEnd = nextMonthStart.plusMonths(1)
+        val effectiveEnd = if (fuelWindowEnd.isAfter(today)) today else fuelWindowEnd
 
         val fuelByMonth = linkedMapOf<String, Long>()
         entries.forEach { entry ->
             if (entry.refueling != null) {
                 val date = LocalDate.ofEpochDay(entry.date)
-                if (!date.isAfter(today)) {
+                if (!date.isBefore(fuelWindowStart) && !date.isAfter(effectiveEnd)) {
                     val key = String.format(java.util.Locale.ROOT, "%04d-%02d", date.year, date.monthValue)
                     fuelByMonth[key] = (fuelByMonth[key] ?: 0L) + entry.cost
                 }
             }
         }
-        val recent = fuelByMonth.entries.sortedByDescending { it.key }.take(3).map { it.value }
-        val fuelAverage = if (recent.isEmpty()) 0L else recent.sum() / recent.size
+        val hasRecentFuel = fuelByMonth.isNotEmpty()
+        val fuelAverage = if (!hasRecentFuel) 0L else fuelByMonth.values.sum() / fuelByMonth.size
 
         val planned = entries.sumOf { entry ->
-            val next = nextDateOf(entry)
-            if (next == null) {
-                0L
-            } else {
-                val date = LocalDate.ofEpochDay(next)
-                if (!date.isBefore(nextMonthStart) && date.isBefore(nextMonthEnd)) entry.cost else 0L
-            }
+            RecurrenceSchedule.occurrencesInRange(entry, nextMonthStart, nextMonthEnd).size.toLong() * entry.cost
         }
 
-        return Forecast(fuelAverage, planned, fuelAverage + planned)
-    }
-
-    private fun nextDateOf(entry: Entry): Long? {
-        val expense = entry.expense ?: return null
-        return expense.policy?.validUntil
-            ?: expense.inspection?.nextDate
-            ?: expense.service?.nextDate
-            ?: expense.leasing?.nextDate
-            ?: expense.other?.nextDate
+        return Forecast(fuelAverage, planned, fuelAverage + planned, hasRecentFuel = hasRecentFuel)
     }
 }

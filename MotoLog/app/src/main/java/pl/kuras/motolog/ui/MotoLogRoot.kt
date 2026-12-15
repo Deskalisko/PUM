@@ -38,13 +38,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,6 +62,8 @@ import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.screen.AddSheet
 import pl.kuras.motolog.ui.screen.AnalyticsScreen
@@ -107,11 +112,22 @@ private fun tabIndex(route: String?): Int = when (route) {
 fun MotoLogRoot(vm: AppViewModel = viewModel()) {
     val onboarding by vm.onboardingCompleted.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
-    AdaptiveWindowContainer {
-        when {
-            !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
-            vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
-            else -> MainNavigation(vm)
+    val language by vm.appLanguage.collectAsStateWithLifecycle()
+    val uiScale by vm.uiScale.collectAsStateWithLifecycle()
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity, uiScale) {
+        Density(density = baseDensity.density * uiScale.factor, fontScale = baseDensity.fontScale)
+    }
+    CompositionLocalProvider(
+        LocalAppLanguage provides language,
+        LocalDensity provides scaledDensity
+    ) {
+        AdaptiveWindowContainer {
+            when {
+                !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
+                vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
+                else -> MainNavigation(vm)
+            }
         }
     }
 }
@@ -162,10 +178,10 @@ private fun MainNavigation(vm: AppViewModel) {
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text("Start") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text("Historia") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text("Analizy") }, colors = navColors)
-                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text("Więcej") }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text(tr("Start", "Home")) }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text(tr("Historia", "History")) }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = navColors)
+                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = navColors)
                     }
                 }
             }
@@ -179,7 +195,7 @@ private fun MainNavigation(vm: AppViewModel) {
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(56.dp)
                 ) {
-                    Icon(painterResource(MotoIcons.Add), contentDescription = "Dodaj")
+                    Icon(painterResource(MotoIcons.Add), contentDescription = tr("Dodaj", "Add"))
                 }
             }
         },
@@ -205,15 +221,15 @@ private fun MainNavigation(vm: AppViewModel) {
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(56.dp)
                         ) {
-                            Icon(painterResource(MotoIcons.Add), contentDescription = "Dodaj")
+                            Icon(painterResource(MotoIcons.Add), contentDescription = tr("Dodaj", "Add"))
                         }
                         Spacer(Modifier.height(12.dp))
                     }
                 ) {
-                    NavigationRailItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text("Start") }, colors = railColors)
-                    NavigationRailItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text("Historia") }, colors = railColors)
-                    NavigationRailItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text("Analizy") }, colors = railColors)
-                    NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text("Więcej") }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text(tr("Start", "Home")) }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text(tr("Historia", "History")) }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = railColors)
+                    NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = railColors)
                 }
                 VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }

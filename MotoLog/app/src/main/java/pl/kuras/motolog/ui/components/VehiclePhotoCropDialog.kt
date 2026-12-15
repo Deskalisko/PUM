@@ -57,6 +57,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.kuras.motolog.domain.logic.PhotoCropMath
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import java.io.File
 import java.util.UUID
@@ -87,6 +90,7 @@ fun VehiclePhotoCropDialog(
     var offsetY by remember(sourceUri) { mutableFloatStateOf(0f) }
     var viewportPx by remember { mutableIntStateOf(0) }
 
+    val loadErrorText = tr("Nie udało się wczytać zdjęcia.", "Could not load photo.")
     LaunchedEffect(sourceUri) {
         loadError = null
         bitmap = null
@@ -109,7 +113,7 @@ fun VehiclePhotoCropDialog(
             }.getOrNull()
         }
         if (loaded == null) {
-            loadError = "Nie udało się wczytać zdjęcia."
+            loadError = loadErrorText
         } else {
             bitmap = loaded
         }
@@ -141,10 +145,10 @@ fun VehiclePhotoCropDialog(
         ) {
             Column(Modifier.fillMaxSize()) {
                 TopAppBar(
-                    title = { Text("Wykadruj zdjęcie") },
+                    title = { Text(tr("Wykadruj zdjęcie", "Crop photo")) },
                     navigationIcon = {
                         IconButton(onClick = onDismiss, enabled = !saving) {
-                            Icon(painterResource(MotoIcons.Close), contentDescription = "Anuluj")
+                            Icon(painterResource(MotoIcons.Close), contentDescription = tr("Anuluj", "Cancel"))
                         }
                     },
                     actions = {
@@ -192,7 +196,7 @@ fun VehiclePhotoCropDialog(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Text("Zastosuj")
+                                Text(tr("Zastosuj", "Apply"))
                             }
                         }
                     },

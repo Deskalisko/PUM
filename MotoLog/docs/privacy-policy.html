@@ -5,41 +5,95 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Polityka prywatności — MotoLog</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 760px; margin: 2rem auto; padding: 0 1.25rem; color: #1a1f18; background: #f8faf6; }
-        h1, h2 { color: #17270b; }
-        .note { background: #edf5e4; border-left: 4px solid #4a7c24; padding: 0.85rem 1rem; border-radius: 6px; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            max-width: 680px;
+            margin: 3rem auto;
+            padding: 0 1.25rem;
+            color: #1c1e1a;
+            background: #ffffff;
+        }
+        header {
+            border-bottom: 1px solid #e2e5de;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            font-size: 1.65rem;
+            margin: 0 0 0.35rem 0;
+            color: #11130f;
+        }
+        .meta {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #5a6056;
+        }
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: #11130f;
+        }
+        p, li {
+            font-size: 0.96rem;
+        }
+        ul {
+            padding-left: 1.25rem;
+        }
+        li {
+            margin-bottom: 0.35rem;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88em;
+            background: #f3f5f0;
+            padding: 0.1rem 0.3rem;
+            border-radius: 3px;
+        }
+        a {
+            color: #2f5e16;
+        }
+        @media (prefers-color-scheme: dark) {
+            body { color: #e2e4de; background: #121411; }
+            header { border-bottom-color: #2a2e26; }
+            h1, h2 { color: #f2f4ee; }
+            .meta { color: #9ea498; }
+            code { background: #1e221b; }
+            a { color: #9cd65c; }
+        }
     </style>
 </head>
 <body>
-    <h1>Polityka prywatności aplikacji MotoLog</h1>
-    <p><strong>Data ostatniej aktualizacji:</strong> 13 grudnia 2026 r.</p>
+    <header>
+        <h1>Polityka prywatności — MotoLog</h1>
+        <p class="meta">Pakiet: <code>pl.kuras.motolog</code> · Aktualizacja: 15 grudnia 2026 r.</p>
+    </header>
 
-    <div class="note">
-        <strong>Najważniejsze w skrócie:</strong> MotoLog działa w 100% lokalnie (offline) na Twoim urządzeniu.
-        Aplikacja nie posiada kont użytkowników, nie zawiera reklam, nie korzysta z trackerów analitycznych i nie wysyła Twoich danych na żadne zewnętrzne serwery.
-    </div>
+    <p>MotoLog działa całkowicie lokalnie na urządzeniu użytkownika. Aplikacja nie ma uprawnienia dostępu do internetu (<code>INTERNET</code>), nie zakłada kont, nie wyświetla reklam i nie wysyła żadnych danych na serwery zewnętrzne.</p>
 
-    <h2>1. Administrator i kontakt</h2>
-    <p>W sprawach związanych z prywatnością i działaniem aplikacji MotoLog możesz skontaktować się z twórcą aplikacji pod adresem e-mail: <strong>kontakt@example.com</strong> <!-- PODMIENIĆ PRZED PUBLIKACJĄ -->.</p>
-
-    <h2>2. Jakie dane przetwarza aplikacja</h2>
-    <p>Wszystkie dane wprowadzane przez użytkownika są przechowywane wyłącznie w lokalnej bazie danych (Room/SQLite) oraz ustawieniach aplikacji (DataStore) w pamięci urządzenia:</p>
+    <h2>1. Zakres danych zapisywanych w aplikacji</h2>
+    <p>Wszystkie wprowadzone informacje trafiają wyłącznie do lokalnej bazy SQLite (<code>motolog.db</code>) oraz preferencji aplikacji (DataStore) w pamięci wewnętrznej urządzenia:</p>
     <ul>
-        <li>dane pojazdów (marka, model, numer rejestracyjny, rocznik, źródła zasilania, opcjonalne zdjęcie pojazdu),</li>
-        <li>wpisy historii (tankowania/ładowania, przebieg, koszty, ceny, notatki),</li>
-        <li>wydatki i przypomnienia (serwisy, polisy ubezpieczeniowe, przeglądy, raty leasingu, daty i godziny lokalnych powiadomień),</li>
-        <li>tymczasowe zdjęcia paragonów wykonywane w celu lokalnego odczytu tekstu (OCR).</li>
+        <li>profile pojazdów (marka, model, numer rejestracyjny, rocznik, przebieg początkowy, źródła zasilania oraz opcjonalna miniatura zdjęcia),</li>
+        <li>historia tankowań i ładowań (data, przebieg, ilość paliwa/energii, cena jednostkowa, koszt, notatka),</li>
+        <li>wydatki i płatności cykliczne (polisy, przeglądy, serwisy, raty leasingowe, inne koszty wraz z harmonogramem powtarzania),</li>
+        <li>przypomnienia (tytuł, data i godzina powiadomienia),</li>
+        <li>ustawienia aplikacji (wybrany pojazd, język interfejsu, skala interfejsu, domyślne wyprzedzenie i godzina przypomnień).</li>
     </ul>
 
-    <h2>3. Lokalny odczyt paragonów (OCR) i zdjęcia</h2>
-    <p>Funkcja skanowania paragonów wykorzystuje wbudowany model Google ML Kit Text Recognition (wariant offline/bundled). Rozpoznawanie tekstu odbywa się w całości na urządzeniu. Aplikacja nie ma uprawnienia dostępu do internetu (<code>INTERNET</code>).</p>
-    <p>Wybór zdjęć pojazdów odbywa się przez systemowy selektor zdjęć Androida (Photo Picker), bez dostępu do całej galerii.</p>
+    <h2>2. Aparat, zdjęcia i rozpoznawanie tekstu (OCR)</h2>
+    <p>Odczyt paragonów w formularzu tankowania korzysta z wbudowanego modelu Google ML Kit Text Recognition w trybie offline. Zdjęcie paragonu jest zapisywane tymczasowo w prywatnym katalogu cache aplikacji i usuwane od razu po odczytaniu danych lub anulowaniu operacji.</p>
+    <p>Zdjęcia pojazdów wybierane są przez systemowy selektor Androida (Photo Picker), bez dostępu aplikacji do pozostałych plików w galerii. Wykadrowana miniatura zapisywana jest wyłącznie w prywatnym katalogu aplikacji.</p>
 
-    <h2>4. Udostępnianie danych i kopia zapasowa</h2>
-    <p>Aplikacja nie sprzedaje ani nie udostępnia danych osobowych podmiotom trzecim. Automatyczna kopia zapasowa systemu Android (Android Auto Backup) jest wyłączona w konfiguracji aplikacji (<code>allowBackup="false"</code>).</p>
-    <p>Użytkownik może dobrowolnie wyeksportować swoje dane do pliku CSV w wybraną przez siebie lokalizację za pomocą systemowego okna zapisu pliku.</p>
+    <h2>3. Uprawnienia systemu Android</h2>
+    <p>Aplikacja korzysta jedynie z uprawnień <code>POST_NOTIFICATIONS</code> (wyświetlanie lokalnych przypomnień o terminach) oraz <code>RECEIVE_BOOT_COMPLETED</code> (ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia).</p>
 
-    <h2>5. Przechowywanie i usuwanie danych</h2>
-    <p>Dane pozostają na urządzeniu tak długo, jak długo korzystasz z aplikacji. Możesz w dowolnym momencie usunąć pojedynczy wpis, przypomnienie lub cały pojazd wraz z jego historią w samej aplikacji, a odinstalowanie aplikacji powoduje trwałe usunięcie wszystkich lokalnych danych.</p>
+    <h2>4. Kopia zapasowa, eksport CSV i usuwanie danych</h2>
+    <p>Automatyczna kopia zapasowa systemu Android jest wyłączona (<code>allowBackup="false"</code>). Dane można wyeksportować do pliku CSV lub zaimportować z pliku CSV za pomocą systemowego selektora plików.</p>
+    <p>Pojedyncze wpisy, przypomnienia oraz całe pojazdy można usunąć bezpośrednio w aplikacji. Odinstalowanie MotoLog trwale usuwa wszystkie lokalne dane z urządzenia.</p>
+
+    <h2>5. Kontakt</h2>
+    <p>Pytania dotyczące prywatności i działania aplikacji można zgłaszać w repozytorium projektu: <a href="https://github.com/Deskalisko/PUM/issues">github.com/Deskalisko/PUM/issues</a>.</p>
 </body>
 </html>

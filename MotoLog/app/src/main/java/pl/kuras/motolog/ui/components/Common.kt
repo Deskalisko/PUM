@@ -46,6 +46,10 @@ import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.appLocale
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.theme.Background
 
@@ -56,7 +60,7 @@ fun MotoLogTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composa
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(painterResource(MotoIcons.ArrowBack), contentDescription = "Wróć") }
+                IconButton(onClick = onBack) { Icon(painterResource(MotoIcons.ArrowBack), contentDescription = tr("Wróć", "Back")) }
             }
         },
         actions = actions,
@@ -104,8 +108,9 @@ fun VehiclePill(vehicle: Vehicle, onClick: () -> Unit, modifier: Modifier = Modi
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(vehicle.displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val isEn = LocalAppLanguage.current == AppLanguage.EN
                 Text(
-                    vehicle.plate + " · " + vehicle.sourceLabels,
+                    vehicle.plate + " · " + vehicle.sources.joinToString(" + ") { it.kind.label(isEn) },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -152,18 +157,21 @@ fun SectionHeader(title: String, actionText: String? = null, onAction: (() -> Un
     }
 }
 
-fun entryTitle(entry: Entry): String = entry.expense?.name ?: "Tankowanie"
+@Composable
+fun entryTitle(entry: Entry): String = entry.expense?.name ?: tr("Tankowanie", "Refueling")
 
+@Composable
 fun entrySubtitle(entry: Entry, sourceLabel: String?): String {
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
     val odometer = entry.odometer?.let { DateUtils.formatKm(it) }
     if (entry.refueling != null) {
         val ref = entry.refueling
-        val label = sourceLabel ?: "Paliwo"
-        return label + " · " + String.format(java.util.Locale("pl", "PL"), "%.1f", ref.amount) + " l" + (odometer?.let { " · " + it } ?: "")
+        val label = sourceLabel ?: tr("Paliwo", "Fuel")
+        return label + " · " + String.format(appLocale(), "%.1f", ref.amount) + " l" + (odometer?.let { " · " + it } ?: "")
     }
     val expense = entry.expense ?: return ""
     val service = expense.service
-    val categoryText = if (service != null) service.serviceCategory.label else expense.category.label
+    val categoryText = if (service != null) service.serviceCategory.label(isEn) else expense.category.label(isEn)
     val nextParts = mutableListOf<String>()
     expense.policy?.validUntil?.let { nextParts.add(DateUtils.formatDate(it)) }
     expense.inspection?.nextDate?.let { nextParts.add(DateUtils.formatDate(it)) }
@@ -172,7 +180,11 @@ fun entrySubtitle(entry: Entry, sourceLabel: String?): String {
     expense.leasing?.nextDate?.let { nextParts.add(DateUtils.formatDate(it)) }
     expense.other?.nextDate?.let { nextParts.add(DateUtils.formatDate(it)) }
     var text = categoryText + (odometer?.let { " · " + it } ?: "")
-    if (nextParts.isNotEmpty()) text = text + " · Następny: " + nextParts.joinToString(" lub ")
+    if (nextParts.isNotEmpty()) {
+        val nextPrefix = tr(" · Następny: ", " · Next: ")
+        val orJoiner = tr(" lub ", " or ")
+        text = text + nextPrefix + nextParts.joinToString(orJoiner)
+    }
     return text
 }
 

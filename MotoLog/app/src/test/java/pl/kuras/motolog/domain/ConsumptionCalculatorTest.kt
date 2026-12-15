@@ -27,7 +27,7 @@ class ConsumptionCalculatorTest {
     }
 
     @Test
-    fun ignoresPartialTankings() {
+    fun includesPartialTankingsInNextFullInterval() {
         val points = listOf(
             RefuelingPoint(1L, 1L, 1000L, 40.0, isFull = true, wasSkipped = false),
             RefuelingPoint(2L, 2L, 1200L, 10.0, isFull = false, wasSkipped = false),
@@ -37,7 +37,7 @@ class ConsumptionCalculatorTest {
         val result = ConsumptionCalculator.compute(points)
 
         assertEquals(1, result.points.size)
-        assertEquals(35.0 / 500.0 * 100.0, result.points[0].consumption, 0.001)
+        assertEquals((10.0 + 35.0) / 500.0 * 100.0, result.points[0].consumption, 0.001)
     }
 
     @Test

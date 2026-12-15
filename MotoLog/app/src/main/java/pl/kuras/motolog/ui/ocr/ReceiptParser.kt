@@ -4,13 +4,13 @@ data class ParsedReceipt(val amount: Double?, val unitPrice: Long?, val cost: Lo
 
 object ReceiptParser {
 
-    private val decimal = Regex("""(d{1,3}(?:[ ]d{3})*[.,]d{1,2})""")
+    private val decimal = Regex("""(\d{1,3}(?:[ ]\d{3})*[.,]\d{1,2})""")
 
     fun parse(text: String): ParsedReceipt {
         val lower = text.lowercase()
 
         var amount: Double? = null
-        val literMatch = Regex("""(d+[.,]d{1,2})s*(?:l|litr)""").find(lower)
+        val literMatch = Regex("""(\d+[.,]\d{1,2})\s*(?:l|litr)""").find(lower)
         if (literMatch != null) {
             amount = literMatch.groupValues[1].replace(",", ".").toDoubleOrNull()
         }
@@ -20,7 +20,7 @@ object ReceiptParser {
             val index = lower.indexOf(keyword)
             if (index >= 0) {
                 val sub = lower.substring(index)
-                val match = Regex("""(d+[.,]d{2})""").find(sub)
+                val match = Regex("""(\d+[.,]\d{2})""").find(sub)
                 if (match != null) {
                     costZloty = match.groupValues[1].replace(",", ".").toDoubleOrNull()
                     break
@@ -34,7 +34,7 @@ object ReceiptParser {
         }
 
         var priceZloty: Double? = null
-        val priceMatch = Regex("""(d+[.,]d{2})s*(?:zł|/l|zł/l)""").find(lower)
+        val priceMatch = Regex("""(\d+[.,]\d{2})\s*(?:zł|/l|zł/l)""").find(lower)
         if (priceMatch != null) {
             priceZloty = priceMatch.groupValues[1].replace(",", ".").toDoubleOrNull()
         }

@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
@@ -58,7 +61,7 @@ fun VehicleSelector(
         if (active != null) {
             VehiclePill(active, onClick = { expanded = !expanded })
         } else {
-            TextButton(onClick = onAddVehicle) { Text("Dodaj pojazd") }
+            TextButton(onClick = onAddVehicle) { Text(tr("Dodaj pojazd", "Add vehicle")) }
         }
         AnimatedVisibility(
             visible = expanded,
@@ -72,7 +75,7 @@ fun VehicleSelector(
             ) {
                 Column(Modifier.padding(8.dp)) {
                     Text(
-                        "Wybierz pojazd",
+                        tr("Wybierz pojazd", "Select vehicle"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp)
@@ -105,23 +108,24 @@ fun VehicleSelector(
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
+                                val isEn = LocalAppLanguage.current == AppLanguage.EN
                                 Text(v.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
-                                    v.plate + " · " + v.sourceLabels,
+                                    v.plate + " · " + v.sources.joinToString(" + ") { it.kind.label(isEn) },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 odometerFor(v)?.let {
-                                    Text("Przebieg: " + DateUtils.formatKm(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr("Przebieg: ", "Odometer: ") + DateUtils.formatKm(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             if (isActive) {
-                                Icon(painterResource(MotoIcons.Check), contentDescription = "Aktywny", tint = MaterialTheme.colorScheme.primary)
+                                Icon(painterResource(MotoIcons.Check), contentDescription = tr("Aktywny", "Active"), tint = MaterialTheme.colorScheme.primary)
                             }
                             IconButton(onClick = { onEditVehicle(v.id) }) {
-                                Icon(painterResource(MotoIcons.Edit), contentDescription = "Edytuj pojazd", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                Icon(painterResource(MotoIcons.Edit), contentDescription = tr("Edytuj pojazd", "Edit vehicle"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -129,7 +133,7 @@ fun VehicleSelector(
                     TextButton(onClick = { expanded = false; onAddVehicle() }, modifier = Modifier.fillMaxWidth()) {
                         Icon(painterResource(MotoIcons.Add), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Dodaj pojazd")
+                        Text(tr("Dodaj pojazd", "Add vehicle"))
                     }
                 }
             }

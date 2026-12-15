@@ -20,6 +20,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminder WHERE entryId = :entryId ORDER BY date ASC")
     suspend fun getByEntry(entryId: Long): List<ReminderEntity>
 
+    @Query("SELECT * FROM reminder WHERE id = :id")
+    suspend fun getById(id: Long): ReminderEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(reminder: ReminderEntity): Long
 

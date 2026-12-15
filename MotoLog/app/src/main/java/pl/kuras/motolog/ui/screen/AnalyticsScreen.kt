@@ -64,6 +64,7 @@ import pl.kuras.motolog.domain.logic.ConsumptionCalculator
 import pl.kuras.motolog.domain.logic.ConsumptionWindow
 import pl.kuras.motolog.domain.logic.ConsumptionWindows
 import pl.kuras.motolog.domain.logic.ForecastCalculator
+import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.FuelKind
 import pl.kuras.motolog.domain.model.ExpenseCategory
@@ -76,6 +77,10 @@ import pl.kuras.motolog.ui.components.PrimaryButton
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.appLocale
+import pl.kuras.motolog.ui.i18n.tr
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -119,6 +124,8 @@ fun AnalyticsScreen(
     var showCustom by remember { mutableStateOf(false) }
     var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val locale = appLocale()
     val today = LocalDate.now()
     val scoped = remember(allEntries, scopeAll, active) {
         if (scopeAll || active == null) allEntries else allEntries.filter { it.vehicleId == active!!.id }
@@ -136,30 +143,31 @@ fun AnalyticsScreen(
     }
 
     val vehicleById = remember(vehicles) { vehicles.associateBy { it.id } }
-    val forecast = remember(scoped, today) { ForecastCalculator.compute(scoped, today) }
+    val forecast = remember(scoped, today, start, end) { ForecastCalculator.compute(scoped, today, start, end) }
     val nextMonth = today.plusMonths(1)
     val nextMonthStart = nextMonth.withDayOfMonth(1)
     val nextMonthEnd = nextMonthStart.plusMonths(1)
-    val nextMonthLabel = nextMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, PL) + " " + nextMonth.year
+    val nextMonthLabel = nextMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, locale) + " " + nextMonth.year
 
-    val plannedItems = remember(scoped, nextMonthStart, nextMonthEnd) {
-        scoped.mapNotNull { entry ->
-            val nextDate = nextDateOf(entry) ?: return@mapNotNull null
-            val date = LocalDate.ofEpochDay(nextDate)
-            if (date.isBefore(nextMonthStart) || !date.isBefore(nextMonthEnd)) null
-            else PlannedItem(
-                name = entry.expense?.name ?: "Wydatek",
-                vehicleName = vehicleById[entry.vehicleId]?.displayName ?: "Pojazd",
-                date = date,
-                cost = entry.cost
-            )
+    val fallbackExpenseName = tr("Wydatek", "Expense")
+    val fallbackVehicleName = tr("Pojazd", "Vehicle")
+    val plannedItems = remember(scoped, nextMonthStart, nextMonthEnd, fallbackExpenseName, fallbackVehicleName) {
+        scoped.flatMap { entry ->
+            RecurrenceSchedule.occurrencesInRange(entry, nextMonthStart, nextMonthEnd).map { date ->
+                PlannedItem(
+                    name = entry.expense?.name ?: fallbackExpenseName,
+                    vehicleName = vehicleById[entry.vehicleId]?.displayName ?: fallbackVehicleName,
+                    date = date,
+                    cost = entry.cost
+                )
+            }
         }.sortedBy { it.date }
     }
 
-    val allEntriesByVehicle = remember(allEntries, vehicles, today) {
+    val allEntriesByVehicle = remember(allEntries, vehicles, today, start, end) {
         vehicles.map { vehicle ->
             val entries = allEntries.filter { it.vehicleId == vehicle.id }
-            vehicle to ForecastCalculator.compute(entries, today)
+            vehicle to ForecastCalculator.compute(entries, today, start, end)
         }
     }
 
@@ -216,15 +224,15 @@ fun AnalyticsScreen(
         }
         ConsumptionCalculator.compute(points)
     }
-    val fuelBars = remember(fuelPoints, periodEntries) {
+    val fuelBars = remember(fuelPoints, periodEntries, locale) {
         val allowedIds = periodEntries.map { it.id }.toSet()
         fuelPoints.points
             .filter { it.entryId in allowedIds }
             .map { point ->
                 val date = LocalDate.ofEpochDay(point.date)
                 ChartBar(
-                    label = date.format(DateTimeFormatter.ofPattern("MM-dd", PL)),
-                    display = String.format(PL, "%.1f", point.consumption),
+                    label = date.format(DateTimeFormatter.ofPattern("MM-dd", locale)),
+                    display = String.format(locale, "%.1f", point.consumption),
                     value = point.consumption
                 )
             }
@@ -287,7 +295,7 @@ fun AnalyticsScreen(
                     }
                     Box(Modifier.weight(0.45f)) {
                         AnalyticsScopeSelector(
-                            vehicleName = active?.displayName ?: "Pojazd",
+                            vehicleName = active?.displayName ?: tr("Pojazd", "Vehicle"),
                             scopeAll = scopeAll,
                             onScopeChange = { scopeAll = it }
                         )
@@ -307,7 +315,7 @@ fun AnalyticsScreen(
                             AnalyticsMonthSummaryCard(currentMonthCost, monthDiff, avgPerEntry, maxEntryCost)
                         }
                         item {
-                            Text("Prognoza na " + nextMonthLabel, style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Prognoza na ", "Forecast for ") + nextMonthLabel, style = MaterialTheme.typography.titleMedium)
                         }
                         item {
                             AnalyticsForecastHeroCard(forecast)
@@ -385,7 +393,7 @@ fun AnalyticsScreen(
             }
             item {
                 AnalyticsScopeSelector(
-                    vehicleName = active?.displayName ?: "Pojazd",
+                    vehicleName = active?.displayName ?: tr("Pojazd", "Vehicle"),
                     scopeAll = scopeAll,
                     onScopeChange = { scopeAll = it }
                 )
@@ -394,7 +402,7 @@ fun AnalyticsScreen(
                 AnalyticsMonthSummaryCard(currentMonthCost, monthDiff, avgPerEntry, maxEntryCost)
             }
             item {
-                Text("Prognoza na " + nextMonthLabel, style = MaterialTheme.typography.titleMedium)
+                Text(tr("Prognoza na ", "Forecast for ") + nextMonthLabel, style = MaterialTheme.typography.titleMedium)
             }
             item {
                 AnalyticsForecastHeroCard(forecast)
@@ -470,13 +478,14 @@ private fun AnalyticsScopeSelector(
     scopeAll: Boolean,
     onScopeChange: (Boolean) -> Unit
 ) {
-    val scopeOptions = listOf(vehicleName, "Wszystkie pojazdy")
+    val scopeOptions = listOf(vehicleName, tr("Wszystkie pojazdy", "All vehicles"))
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         scopeOptions.forEachIndexed { index, label ->
             SegmentedButton(
                 selected = if (index == 0) !scopeAll else scopeAll,
                 onClick = { onScopeChange(index == 1) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = scopeOptions.size),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             )
         }
@@ -493,7 +502,7 @@ private fun AnalyticsMonthSummaryCard(
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = MaterialTheme.shapes.large) {
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("KOSZTY W TYM MIESIĄCU", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(tr("KOSZTY W TYM MIESIĄCU", "SPEND THIS MONTH"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(DateUtils.formatMoney(currentMonthCost), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -503,7 +512,7 @@ private fun AnalyticsMonthSummaryCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        " " + kotlin.math.abs(monthDiff) + "% względem poprzedniego",
+                        " " + kotlin.math.abs(monthDiff) + tr("% względem poprzedniego", "% vs previous month"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -523,7 +532,7 @@ private fun AnalyticsMonthSummaryCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Text("zł / wpis", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(tr("zł / wpis", "PLN / entry"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
         }
@@ -541,9 +550,9 @@ private fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("SZACOWANE WYDATKI", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                    Text(tr("SZACOWANE WYDATKI", "ESTIMATED SPEND"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                     Text(DateUtils.formatMoney(forecast.totalGrosze), style = MaterialTheme.typography.displaySmall, color = heroInk)
-                    Text("paliwo + zaplanowane terminy", style = MaterialTheme.typography.bodySmall, color = heroMuted)
+                    Text(tr("paliwo + zaplanowane terminy", "fuel + planned due dates"), style = MaterialTheme.typography.bodySmall, color = heroMuted)
                 }
                 Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
@@ -555,7 +564,7 @@ private fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(forecast.plannedPercent.toString() + "%", style = MaterialTheme.typography.titleSmall, color = heroInk)
-                        Text("planowane", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                        Text(tr("planowane", "planned"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                     }
                 }
             }
@@ -567,13 +576,14 @@ private fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
 private fun AnalyticsForecastTilesRow(forecast: ForecastCalculator.Forecast) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         ForecastTile(
-            label = "ŚREDNIA PALIWA · WYBRANY OKRES",
-            value = DateUtils.formatMoney(forecast.fuelGrosze),
+            label = tr("ŚREDNIA PALIWA · WYBRANY OKRES", "FUEL AVG · SELECTED PERIOD"),
+            value = if (forecast.hasRecentFuel) DateUtils.formatMoney(forecast.fuelGrosze) else tr("Nie zanotowano żadnego tankowania", "No refuelings recorded"),
             iconRes = MotoIcons.LocalGasStation,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            isPlaceholderValue = !forecast.hasRecentFuel
         )
         ForecastTile(
-            label = "POLISY, SERWISY I PRZEGLĄDY",
+            label = tr("POLISY, SERWISY I PRZEGLĄDY", "POLICIES, SERVICES & INSPECTIONS"),
             value = DateUtils.formatMoney(forecast.plannedGrosze),
             iconRes = MotoIcons.Shield,
             modifier = Modifier.weight(1f)
@@ -591,7 +601,7 @@ private fun AnalyticsPlannedItemsCard(
         Column(Modifier.padding(16.dp)) {
             if (plannedItems.isEmpty()) {
                 Text(
-                    "Brak zaplanowanych wydatków w kolejnym miesiącu.",
+                    tr("Brak zaplanowanych wydatków w kolejnym miesiącu.", "No planned expenses next month."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -613,7 +623,7 @@ private fun AnalyticsPlannedItemsCard(
             }
             if (scopeAll && allEntriesByVehicle.any { it.second.totalGrosze > 0 }) {
                 Spacer(Modifier.height(12.dp))
-                Text("PROGNOZA ŁĄCZNIE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("PROGNOZA ŁĄCZNIE", "TOTAL FORECAST"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 allEntriesByVehicle.forEach { (vehicle, vehicleForecast) ->
                     if (vehicleForecast.totalGrosze > 0) {
@@ -650,8 +660,8 @@ private fun AnalyticsCostOverTimeCard(
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Koszty w czasie", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(rangeLabel(rangeMode, customFrom, customTo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Koszty w czasie", "Costs over time"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(rangeLabel(rangeMode, customFrom, customTo, LocalAppLanguage.current == AppLanguage.EN), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -659,7 +669,7 @@ private fun AnalyticsCostOverTimeCard(
                     FilterChip(
                         selected = rangeMode == months,
                         onClick = { onSelectRange(months) },
-                        label = { Text(months.toString() + " mies.") },
+                        label = { Text(months.toString() + tr(" mies.", " mos.")) },
                         shape = CircleShape,
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -672,7 +682,7 @@ private fun AnalyticsCostOverTimeCard(
                 FilterChip(
                     selected = rangeMode == 0,
                     onClick = onOpenCustom,
-                    label = { Text("Własny") },
+                    label = { Text(tr("Własny", "Custom")) },
                     shape = CircleShape,
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -685,7 +695,7 @@ private fun AnalyticsCostOverTimeCard(
             Spacer(Modifier.height(14.dp))
             if (bars.isEmpty()) {
                 Text(
-                    "Brak wpisów w wybranym zakresie.",
+                    tr("Brak wpisów w wybranym zakresie.", "No entries in the selected range."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp)
@@ -695,8 +705,8 @@ private fun AnalyticsCostOverTimeCard(
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                SummaryCell("KOSZTY W OKRESIE", DateUtils.formatMoney(periodTotal), Modifier.weight(1f))
-                SummaryCell("ŚREDNIO / MIES.", DateUtils.formatMoney(if (monthCount <= 0) 0L else periodTotal / monthCount), Modifier.weight(1f))
+                SummaryCell(tr("KOSZTY W OKRESIE", "PERIOD COST"), DateUtils.formatMoney(periodTotal), Modifier.weight(1f))
+                SummaryCell(tr("ŚREDNIO / MIES.", "AVG / MONTH"), DateUtils.formatMoney(if (monthCount <= 0) 0L else periodTotal / monthCount), Modifier.weight(1f))
             }
         }
     }
@@ -711,15 +721,17 @@ private fun AnalyticsFuelUsageCard(
     fuelBars: List<ChartBar>
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+        val isEn = LocalAppLanguage.current == AppLanguage.EN
+        val locale = appLocale()
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (selectedKind == FuelKind.ELECTRIC) "Zużycie energii" else "Zużycie paliwa",
+                    if (selectedKind == FuelKind.ELECTRIC) tr("Zużycie energii", "Energy usage") else tr("Zużycie paliwa", "Fuel consumption"),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    if (fuelAverage == null) "brak danych" else "śr. " + String.format(PL, "%.1f", fuelAverage) + " " + (selectedKind?.unit ?: "l") + "/100 km",
+                    if (fuelAverage == null) tr("brak danych", "no data") else tr("śr. ", "avg. ") + String.format(locale, "%.1f", fuelAverage) + " " + (selectedKind?.unit ?: "l") + "/100 km",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -731,7 +743,7 @@ private fun AnalyticsFuelUsageCard(
                         FilterChip(
                             selected = selectedKind == kind,
                             onClick = { onSelectSource(index) },
-                            label = { Text(kind.label) },
+                            label = { Text(kind.label(isEn)) },
                             shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -746,7 +758,7 @@ private fun AnalyticsFuelUsageCard(
             Spacer(Modifier.height(10.dp))
             if (fuelBars.isEmpty()) {
                 Text(
-                    "Brak danych o spalaniu w tym zakresie.",
+                    tr("Brak danych o spalaniu w tym zakresie.", "No consumption data in this range."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -769,18 +781,19 @@ private fun AnalyticsCategoriesCard(
     periodEntries: List<Entry>
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
+        val isEn = LocalAppLanguage.current == AppLanguage.EN
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Kategorie wydatków", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr("Kategorie wydatków", "Expense categories"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(DateUtils.formatMoney(periodTotal), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(10.dp))
             val categoryTotal = periodTotal.coerceAtLeast(1L)
-            CategoryRow("Paliwo", fuelCost, categoryTotal, MaterialTheme.colorScheme.primary, MotoIcons.LocalGasStation)
+            CategoryRow(tr("Paliwo", "Fuel"), fuelCost, categoryTotal, MaterialTheme.colorScheme.primary, MotoIcons.LocalGasStation)
             ExpenseCategory.values().forEach { category ->
                 val sum = periodEntries.filter { it.expense?.category == category }.sumOf { it.cost }
                 CategoryRow(
-                    name = category.label,
+                    name = category.label(isEn),
                     amount = sum,
                     total = categoryTotal,
                     color = MaterialTheme.colorScheme.secondary,
@@ -799,8 +812,8 @@ private fun AnalyticsComparisonCard(
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Porównanie pojazdów", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("koszt całkowity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Porównanie pojazdów", "Vehicle comparison"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr("koszt całkowity", "total cost"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(10.dp))
             val maxTotal = comparison.maxOfOrNull { it.total }?.coerceAtLeast(1L) ?: 1L
@@ -821,12 +834,12 @@ private fun AnalyticsBottomTiles(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AnalyticsTile("PALIWO", DateUtils.formatMoney(fuelCost), accent = true, modifier = Modifier.weight(1f))
-            AnalyticsTile("POZOSTAŁE", DateUtils.formatMoney(otherCost), modifier = Modifier.weight(1f))
+            AnalyticsTile(tr("PALIWO", "FUEL"), DateUtils.formatMoney(fuelCost), accent = true, modifier = Modifier.weight(1f))
+            AnalyticsTile(tr("POZOSTAŁE", "OTHER"), DateUtils.formatMoney(otherCost), modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            AnalyticsTile("TANKOWANIA", refuelCount.toString(), modifier = Modifier.weight(1f))
-            AnalyticsTile("WYDATKI", expenseCount.toString(), modifier = Modifier.weight(1f))
+            AnalyticsTile(tr("TANKOWANIA", "REFUELINGS"), refuelCount.toString(), modifier = Modifier.weight(1f))
+            AnalyticsTile(tr("WYDATKI", "EXPENSES"), expenseCount.toString(), modifier = Modifier.weight(1f))
         }
     }
 }
@@ -843,12 +856,13 @@ private fun CustomRangeSheet(
     var draftTo by remember { mutableStateOf(initialTo) }
     var showPicker by remember { mutableStateOf(false) }
     val valid = draftFrom != null && draftTo != null && draftTo!! >= draftFrom!!
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Niestandardowy zakres", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(tr("Niestandardowy zakres", "Custom range"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             IconButton(onClick = onDismiss) {
-                Icon(painterResource(MotoIcons.Close), contentDescription = "Zamknij")
+                Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
             }
         }
         Box(
@@ -859,21 +873,21 @@ private fun CustomRangeSheet(
                 Icon(painterResource(MotoIcons.Search), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(16.dp))
                 Column {
-                    Text("WYBRANY OKRES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(rangePreview(draftFrom, draftTo), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(tr("WYBRANY OKRES", "SELECTED PERIOD"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(rangePreview(draftFrom, draftTo, isEn), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
         }
         Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth()) {
-            OutlineActionButton(if (draftFrom == null) "Wybierz zakres dat" else "Zmień zakres dat") {
+            OutlineActionButton(if (draftFrom == null) tr("Wybierz zakres dat", "Select date range") else tr("Zmień zakres dat", "Change date range")) {
                 showPicker = true
             }
         }
         if (draftFrom != null && draftTo != null && draftTo!! < draftFrom!!) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "Data końcowa nie może być wcześniejsza od początkowej.",
+                tr("Data końcowa nie może być wcześniejsza od początkowej.", "End date cannot be earlier than start date."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -881,10 +895,10 @@ private fun CustomRangeSheet(
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f)) {
-                OutlineActionButton("Anuluj", onClick = onDismiss)
+                OutlineActionButton(tr("Anuluj", "Cancel"), onClick = onDismiss)
             }
             Box(Modifier.weight(1f)) {
-                PrimaryButton("Zastosuj", enabled = valid, onClick = { onApply(draftFrom, draftTo) })
+                PrimaryButton(tr("Zastosuj", "Apply"), enabled = valid, onClick = { onApply(draftFrom, draftTo) })
             }
         }
     }
@@ -904,7 +918,7 @@ private fun CustomRangeSheet(
                 }) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Anuluj") }
+                TextButton(onClick = { showPicker = false }) { Text(tr("Anuluj", "Cancel")) }
             }
         ) {
             DateRangePicker(
@@ -923,7 +937,13 @@ private fun utcMillisToEpochDay(millis: Long): Long =
     Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
 
 @Composable
-private fun ForecastTile(label: String, value: String, @DrawableRes iconRes: Int, modifier: Modifier = Modifier) {
+private fun ForecastTile(
+    label: String,
+    value: String,
+    @DrawableRes iconRes: Int,
+    modifier: Modifier = Modifier,
+    isPlaceholderValue: Boolean = false
+) {
     Card(modifier = modifier, shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -935,7 +955,11 @@ private fun ForecastTile(label: String, value: String, @DrawableRes iconRes: Int
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                if (isPlaceholderValue) {
+                    Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                } else {
+                    Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
             }
         }
     }
@@ -1088,7 +1112,7 @@ private fun VehicleComparisonRow(row: VehicleComparison, maxTotal: Long, active:
             Column(Modifier.weight(1f)) {
                 Text(row.vehicle.displayName, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    row.perKm?.let { String.format(PL, "%.2f", it) + " zł/km" } ?: "brak przebiegu",
+                    row.perKm?.let { String.format(appLocale(), "%.2f", it) + " zł/km" } ?: tr("brak przebiegu", "no odometer"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1171,15 +1195,6 @@ private fun buildBars(entries: List<Entry>, start: LocalDate, end: LocalDate, ra
     }
 }
 
-private fun nextDateOf(entry: Entry): Long? {
-    val expense = entry.expense ?: return null
-    return expense.policy?.validUntil
-        ?: expense.inspection?.nextDate
-        ?: expense.service?.nextDate
-        ?: expense.leasing?.nextDate
-        ?: expense.other?.nextDate
-}
-
 @DrawableRes
 private fun categoryIcon(category: ExpenseCategory): Int = when (category) {
     ExpenseCategory.INSURANCE -> MotoIcons.Shield
@@ -1189,14 +1204,14 @@ private fun categoryIcon(category: ExpenseCategory): Int = when (category) {
     ExpenseCategory.OTHER -> MotoIcons.ReceiptLong
 }
 
-private fun rangeLabel(rangeMode: Int, customFrom: Long?, customTo: Long?): String = when (rangeMode) {
-    3 -> "3 mies."
-    6 -> "6 mies."
-    12 -> "12 mies."
-    else -> rangePreview(customFrom, customTo)
+private fun rangeLabel(rangeMode: Int, customFrom: Long?, customTo: Long?, english: Boolean): String = when (rangeMode) {
+    3 -> if (english) "3 mos." else "3 mies."
+    6 -> if (english) "6 mos." else "6 mies."
+    12 -> if (english) "12 mos." else "12 mies."
+    else -> rangePreview(customFrom, customTo, english)
 }
 
-private fun rangePreview(from: Long?, to: Long?): String {
-    if (from == null || to == null) return "Wybierz zakres dat"
+private fun rangePreview(from: Long?, to: Long?, english: Boolean): String {
+    if (from == null || to == null) return if (english) "Select date range" else "Wybierz zakres dat"
     return DateUtils.formatDate(from) + " – " + DateUtils.formatDate(to)
 }

@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import pl.kuras.motolog.domain.model.Recurrence
+import pl.kuras.motolog.domain.model.RecurrenceUnit
 
 @Entity(
     tableName = "leasing",
@@ -21,5 +22,8 @@ data class LeasingEntity(
     val installmentNo: Int?,
     val installmentsTotal: Int?,
     val nextDate: Long?,
-    val recurrence: Recurrence
+    val recurrence: Recurrence,
+    val intervalMonths: Int = 1,
+    val endDate: Long? = null,
+    val intervalUnit: RecurrenceUnit = RecurrenceUnit.MONTHS
 )

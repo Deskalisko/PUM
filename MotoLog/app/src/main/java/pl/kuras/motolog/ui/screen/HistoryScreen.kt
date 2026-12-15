@@ -56,10 +56,15 @@ import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.appLocale
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import java.util.Locale
 
-private val filters = listOf("Wszystkie", "Tankowania", "Serwisy", "Polisy", "Przeglądy")
+private val filtersPl = listOf("Wszystkie", "Tankowania", "Serwisy", "Polisy", "Przeglądy")
+private val filtersEn = listOf("All", "Refuelings", "Services", "Policies", "Inspections")
 private const val PAGE_SIZE = 30
 
 @Composable
@@ -89,6 +94,8 @@ fun HistoryScreen(
         }
     }
     val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val filters = if (isEn) filtersEn else filtersPl
     var selectedEntryId by remember { mutableStateOf<Long?>(null) }
     val selectedEntry = remember(visible, selectedEntryId) {
         visible.firstOrNull { it.id == selectedEntryId } ?: visible.firstOrNull()
@@ -155,11 +162,11 @@ fun HistoryScreen(
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column {
-                                    Text("WSZYSTKIE WPISY", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                    Text(tr("WSZYSTKIE WPISY", "ALL ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                                     Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
-                                    Text("ŁĄCZNE KOSZTY", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                    Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                                     Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
                                 }
                             }
@@ -168,7 +175,7 @@ fun HistoryScreen(
                     if (visible.isEmpty()) {
                         item {
                             Text(
-                                "Brak wpisów w tym filtrze.",
+                                tr("Brak wpisów w tym filtrze.", "No entries for this filter."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 24.dp)
@@ -177,7 +184,7 @@ fun HistoryScreen(
                     } else {
                         val paged = visible.take(shown)
                         items(paged, key = { it.id }, contentType = { "entry" }) { entry ->
-                            val label = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }?.kind?.label
+                            val label = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }?.kind?.label(isEn)
                             val isSelected = entry.id == selectedEntry?.id
                             EntryRow(
                                 entry = entry,
@@ -214,7 +221,7 @@ fun HistoryScreen(
                         } else if (visible.isNotEmpty()) {
                             item {
                                 Text(
-                                    "Pokazano wszystkie " + visible.size + " wpisów",
+                                    tr("Pokazano wszystkie ${visible.size} wpisów", "Showing all ${visible.size} entries"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
@@ -227,7 +234,7 @@ fun HistoryScreen(
 
                 Box(modifier = Modifier.weight(0.54f).fillMaxSize()) {
                     if (selectedEntry != null) {
-                        val label = vehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }?.kind?.label
+                        val label = vehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }?.kind?.label(isEn)
                         EntryDetailPane(
                             entry = selectedEntry,
                             sourceLabel = label,
@@ -241,7 +248,7 @@ fun HistoryScreen(
                         ) {
                             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    "Wybierz wpis z listy, aby zobaczyć szczegóły.",
+                                    tr("Wybierz wpis z listy, aby zobaczyć szczegóły.", "Select an entry from the list to view details."),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -375,10 +382,12 @@ internal fun EntryDetailPane(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val locale = remember { Locale("pl", "PL") }
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val locale = appLocale()
+    val refuelingWord = tr("Tankowanie", "Refueling")
     val title = when {
-        entry.refueling != null -> if (sourceLabel != null) "Tankowanie · $sourceLabel" else "Tankowanie"
-        else -> entry.expense?.name ?: "Wydatek"
+        entry.refueling != null -> if (sourceLabel != null) "$refuelingWord · $sourceLabel" else refuelingWord
+        else -> entry.expense?.name ?: tr("Wydatek", "Expense")
     }
     Card(
         modifier = modifier.fillMaxSize(),
@@ -412,51 +421,51 @@ internal fun EntryDetailPane(
                 )
             }
             HorizontalDivider()
-            entry.odometer?.let { DetailLine("Przebieg", DateUtils.formatKm(it)) }
+            entry.odometer?.let { DetailLine(tr("Przebieg", "Odometer"), DateUtils.formatKm(it)) }
             entry.refueling?.let { ref ->
-                sourceLabel?.let { DetailLine("Źródło", it) }
-                DetailLine("Ilość", String.format(locale, "%.2f", ref.amount))
-                DetailLine("Cena jednostkowa", DateUtils.formatMoney(ref.unitPrice))
-                DetailLine("Do pełna", if (ref.full) "Tak" else "Nie")
+                sourceLabel?.let { DetailLine(tr("Źródło", "Source"), it) }
+                DetailLine(tr("Ilość", "Amount"), String.format(locale, "%.2f", ref.amount))
+                DetailLine(tr("Cena jednostkowa", "Unit price"), DateUtils.formatMoney(ref.unitPrice))
+                DetailLine(tr("Do pełna", "Full tank"), if (ref.full) tr("Tak", "Yes") else tr("Nie", "No"))
                 if (ref.skippedPrevious) {
-                    DetailLine("Pominięto poprzednie", "Tak")
+                    DetailLine(tr("Pominięto poprzednie", "Skipped previous"), tr("Tak", "Yes"))
                 }
             }
             entry.expense?.let { exp ->
-                DetailLine("Kategoria", exp.category.label)
+                DetailLine(tr("Kategoria", "Category"), exp.category.label(isEn))
                 exp.policy?.let { p ->
-                    p.insurer?.let { DetailLine("Ubezpieczyciel", it) }
-                    p.policyNumber?.let { DetailLine("Numer polisy", it) }
-                    p.validUntil?.let { DetailLine("Ważna do", DateUtils.formatDate(it)) }
+                    p.insurer?.let { DetailLine(tr("Ubezpieczyciel", "Insurer"), it) }
+                    p.policyNumber?.let { DetailLine(tr("Numer polisy", "Policy number"), it) }
+                    p.validUntil?.let { DetailLine(tr("Ważna do", "Valid until"), DateUtils.formatDate(it)) }
                 }
                 exp.inspection?.let { i ->
-                    i.station?.let { DetailLine("Stacja", it) }
-                    i.nextDate?.let { DetailLine("Następny przegląd", DateUtils.formatDate(it)) }
+                    i.station?.let { DetailLine(tr("Stacja", "Station"), it) }
+                    i.nextDate?.let { DetailLine(tr("Następny przegląd", "Next inspection"), DateUtils.formatDate(it)) }
                 }
                 exp.service?.let { s ->
-                    DetailLine("Typ serwisu", s.serviceCategory.label)
-                    s.workshop?.let { DetailLine("Warsztat", it) }
-                    s.partsCost?.let { DetailLine("Części", DateUtils.formatMoney(it)) }
-                    s.laborCost?.let { DetailLine("Robocizna", DateUtils.formatMoney(it)) }
-                    s.nextDate?.let { DetailLine("Następny serwis", DateUtils.formatDate(it)) }
-                    s.nextOdometer?.let { DetailLine("Następny przy", DateUtils.formatKm(it)) }
+                    DetailLine(tr("Typ serwisu", "Service type"), s.serviceCategory.label(isEn))
+                    s.workshop?.let { DetailLine(tr("Warsztat", "Workshop"), it) }
+                    s.partsCost?.let { DetailLine(tr("Części", "Parts"), DateUtils.formatMoney(it)) }
+                    s.laborCost?.let { DetailLine(tr("Robocizna", "Labor"), DateUtils.formatMoney(it)) }
+                    s.nextDate?.let { DetailLine(tr("Następny serwis", "Next service"), DateUtils.formatDate(it)) }
+                    s.nextOdometer?.let { DetailLine(tr("Następny przy", "Next at"), DateUtils.formatKm(it)) }
                 }
                 exp.leasing?.let { l ->
                     if (l.installmentNo != null && l.installmentsTotal != null) {
-                        DetailLine("Rata", "${l.installmentNo} / ${l.installmentsTotal}")
+                        DetailLine(tr("Rata", "Installment"), "${l.installmentNo} / ${l.installmentsTotal}")
                     }
-                    l.nextDate?.let { DetailLine("Następna rata", DateUtils.formatDate(it)) }
+                    l.nextDate?.let { DetailLine(tr("Następna rata", "Next payment"), DateUtils.formatDate(it)) }
                 }
-                exp.other?.nextDate?.let { DetailLine("Następny termin", DateUtils.formatDate(it)) }
+                exp.other?.nextDate?.let { DetailLine(tr("Następny termin", "Next due date"), DateUtils.formatDate(it)) }
             }
-            entry.note?.takeIf { it.isNotBlank() }?.let { DetailLine("Notatka", it) }
+            entry.note?.takeIf { it.isNotBlank() }?.let { DetailLine(tr("Notatka", "Note"), it) }
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onEdit, modifier = Modifier.weight(1f)) {
-                    Text("Edytuj")
+                    Text(tr("Edytuj", "Edit"))
                 }
                 OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
-                    Text("Usuń")
+                    Text(tr("Usuń", "Delete"))
                 }
             }
         }

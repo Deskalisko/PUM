@@ -56,8 +56,10 @@ class CsvRoundTripTest {
         assertEquals("7.2", fuelRow.getValue("source_consumption"))
         assertEquals("true", fuelRow.getValue("full"))
         assertEquals("false", fuelRow.getValue("skipped_previous"))
+        assertEquals("10", fuelRow.getValue("entry_id"))
 
         val insuranceRow = rows.first { it.getValue("category") == "INSURANCE" }
+        assertEquals("11", insuranceRow.getValue("entry_id"))
         assertEquals("20900", insuranceRow.getValue("valid_until"))
         assertEquals("false", insuranceRow.getValue("annual"))
         assertEquals("PZU", insuranceRow.getValue("insurer"))

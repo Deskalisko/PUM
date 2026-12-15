@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -26,6 +27,9 @@ import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceInfo
 import pl.kuras.motolog.domain.model.Vehicle
 import pl.kuras.motolog.notifications.ReminderScheduler
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.UiScale
+import pl.kuras.motolog.ui.i18n.tr
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -66,6 +70,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val reminderHour: StateFlow<Int> = settings.reminderHour
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 9)
 
+    val reminderMinute: StateFlow<Int> = settings.reminderMinute
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
     val notificationsEnabled: StateFlow<Boolean> = settings.notificationsEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
@@ -74,6 +81,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val onboardingCompleted: StateFlow<Boolean> = settings.onboardingCompleted
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val appLanguage: StateFlow<AppLanguage> = settings.appLanguage
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppLanguage.PL)
+
+    val uiScale: StateFlow<UiScale> = settings.uiScale
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiScale.NORMAL)
 
     init {
         viewModelScope.launch {
@@ -102,6 +115,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteVehicle(id: Long, onDone: () -> Unit = {}) {
         viewModelScope.launch {
+            val app = getApplication<Application>()
+            repository.entriesOnce()
+                .filter { it.vehicleId == id }
+                .flatMap { it.reminders }
+                .forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteVehicle(id)
             settings.setActiveVehicle(null)
             _message.value = "Pojazd został usunięty"
@@ -160,7 +178,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         onDone: () -> Unit = {}
     ) {
         viewModelScope.launch {
-            repository.saveExpense(
+            val app = getApplication<Application>()
+            if (entryId != null && entryId > 0L) {
+                repository.remindersForEntry(entryId).forEach { ReminderScheduler.cancel(app, it.id) }
+            }
+            val savedId = repository.saveExpense(
                 entryId = entryId,
                 vehicleId = vehicleId,
                 date = date,
@@ -176,6 +198,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 other = other,
                 reminders = reminders
             )
+            if (settings.notificationsEnabled.first()) {
+                repository.remindersForEntry(savedId).forEach { ReminderScheduler.schedule(app, it) }
+            }
             _message.value = "Wpis został zapisany"
             onDone()
         }
@@ -183,6 +208,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteEntry(id: Long, onDone: () -> Unit = {}) {
         viewModelScope.launch {
+            val app = getApplication<Application>()
+            repository.remindersForEntry(id).forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteEntry(id)
             _message.value = "Wpis został usunięty"
             onDone()
@@ -201,8 +228,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settings.setReminderHour(hour) }
     }
 
+    fun setReminderTime(hour: Int, minute: Int) {
+        viewModelScope.launch {
+            settings.setReminderHour(hour)
+            settings.setReminderMinute(minute)
+        }
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch { settings.setAppLanguage(language) }
+    }
+
+    fun setUiScale(scale: UiScale) {
+        viewModelScope.launch { settings.setUiScale(scale) }
+    }
+
     fun setNotificationsEnabled(enabled: Boolean) {
-        viewModelScope.launch { settings.setNotificationsEnabled(enabled) }
+        viewModelScope.launch {
+            settings.setNotificationsEnabled(enabled)
+            val app = getApplication<Application>()
+            if (enabled) {
+                val all = repository.syncRecurringReminders(java.time.LocalDate.now())
+                all.forEach { ReminderScheduler.schedule(app, it) }
+            } else {
+                val all = repository.remindersOnce()
+                all.forEach { ReminderScheduler.cancel(app, it.id) }
+            }
+        }
     }
 
     fun markNotificationPermissionAsked() {
@@ -215,9 +267,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun rescheduleReminders() {
         viewModelScope.launch {
-            val application = getApplication<Application>()
-            repository.remindersOnce().forEach { reminder ->
-                ReminderScheduler.schedule(application, reminder)
+            val app = getApplication<Application>()
+            if (!settings.notificationsEnabled.first()) return@launch
+            repository.syncRecurringReminders(java.time.LocalDate.now()).forEach { reminder ->
+                ReminderScheduler.schedule(app, reminder)
             }
         }
     }
@@ -229,15 +282,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return CsvCodec.export(vehicles, entries)
     }
 
-    fun importCsv(text: String, replace: Boolean) {
+    fun previewCsv(text: String): CsvImporter.Preview = importer.preview(text)
+
+    fun importCsv(text: String) {
         viewModelScope.launch {
             _importingCsv.value = true
             try {
-                val summary = importer.import(text, replace)
-                _message.value = "Zaimportowano: " + summary.vehicles + " pojazdów, " + summary.entries + " wpisów"
+                val summary = importer.import(text)
+                val lang = appLanguage.value
+                val parts = mutableListOf<String>()
+                if (summary.vehicles > 0) parts.add(tr(lang, "+${summary.vehicles} pojazdów", "+${summary.vehicles} vehicles"))
+                if (summary.entriesAdded > 0) parts.add(tr(lang, "+${summary.entriesAdded} nowych", "+${summary.entriesAdded} added"))
+                if (summary.entriesUpdated > 0) parts.add(tr(lang, "${summary.entriesUpdated} zaktualizowanych", "${summary.entriesUpdated} updated"))
+                if (summary.entriesSkipped > 0) parts.add(tr(lang, "${summary.entriesSkipped} pominiętych", "${summary.entriesSkipped} skipped"))
+                _message.value = if (parts.isEmpty()) {
+                    tr(lang, "Brak poprawnych wpisów w pliku.", "No valid entries found in file.")
+                } else {
+                    "Import: " + parts.joinToString(", ")
+                }
                 rescheduleReminders()
             } catch (error: Exception) {
-                _message.value = "Błąd importu: " + (error.message ?: "nieznany")
+                val lang = appLanguage.value
+                _message.value = tr(lang, "Błąd importu: ", "Import error: ") + (error.message ?: tr(lang, "nieznany", "unknown"))
             } finally {
                 _importingCsv.value = false
             }

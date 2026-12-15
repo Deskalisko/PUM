@@ -27,6 +27,8 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -61,6 +63,7 @@ import pl.kuras.motolog.domain.model.LeasingInfo
 import pl.kuras.motolog.domain.model.OtherInfo
 import pl.kuras.motolog.domain.model.PolicyInfo
 import pl.kuras.motolog.domain.model.Recurrence
+import pl.kuras.motolog.domain.model.RecurrenceUnit
 import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceCategory
 import pl.kuras.motolog.domain.model.ServiceInfo
@@ -79,35 +82,52 @@ import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.components.SheetSurface
 import pl.kuras.motolog.ui.components.TimePickerModal
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 
 private data class ReminderDraft(val name: String, val date: Long, val time: String)
 
-private fun defaultReminderName(category: ExpenseCategory): String = when (category) {
-    ExpenseCategory.INSURANCE -> "Polisa – 7 dni przed końcem"
-    ExpenseCategory.INSPECTION -> "Przegląd – 7 dni przed terminem"
-    ExpenseCategory.SERVICE -> "Serwis – 7 dni przed terminem"
-    ExpenseCategory.LEASING -> "Rata – 7 dni przed terminem"
-    ExpenseCategory.OTHER -> "Wydatek – 7 dni przed terminem"
+private fun defaultReminderName(category: ExpenseCategory, english: Boolean): String = if (english) {
+    when (category) {
+        ExpenseCategory.INSURANCE -> "Policy – 7 days before expiry"
+        ExpenseCategory.INSPECTION -> "Inspection – 7 days before due"
+        ExpenseCategory.SERVICE -> "Service – 7 days before due"
+        ExpenseCategory.LEASING -> "Installment – 7 days before due"
+        ExpenseCategory.OTHER -> "Expense – 7 days before due"
+    }
+} else {
+    when (category) {
+        ExpenseCategory.INSURANCE -> "Polisa – 7 dni przed końcem"
+        ExpenseCategory.INSPECTION -> "Przegląd – 7 dni przed terminem"
+        ExpenseCategory.SERVICE -> "Serwis – 7 dni przed terminem"
+        ExpenseCategory.LEASING -> "Rata – 7 dni przed terminem"
+        ExpenseCategory.OTHER -> "Wydatek – 7 dni przed terminem"
+    }
 }
 
 private fun defaultEndDate(startEpochDay: Long): Long =
     LocalDate.ofEpochDay(startEpochDay).plusYears(1).minusDays(1).toEpochDay()
 
-private fun defaultName(category: ExpenseCategory): String = when (category) {
-    ExpenseCategory.INSURANCE -> "Polisa"
-    ExpenseCategory.INSPECTION -> "Badanie techniczne"
-    ExpenseCategory.SERVICE -> "Serwis"
-    ExpenseCategory.LEASING -> "Rata leasingowa"
-    ExpenseCategory.OTHER -> "Wydatek"
+private fun defaultName(category: ExpenseCategory, english: Boolean): String = if (english) {
+    when (category) {
+        ExpenseCategory.INSURANCE -> "Insurance policy"
+        ExpenseCategory.INSPECTION -> "Technical inspection"
+        ExpenseCategory.SERVICE -> "Service"
+        ExpenseCategory.LEASING -> "Leasing installment"
+        ExpenseCategory.OTHER -> "Expense"
+    }
+} else {
+    when (category) {
+        ExpenseCategory.INSURANCE -> "Polisa"
+        ExpenseCategory.INSPECTION -> "Badanie techniczne"
+        ExpenseCategory.SERVICE -> "Serwis"
+        ExpenseCategory.LEASING -> "Rata leasingowa"
+        ExpenseCategory.OTHER -> "Wydatek"
+    }
 }
 
-private fun shortTitle(category: ExpenseCategory): String = when (category) {
-    ExpenseCategory.INSURANCE -> "Polisa"
-    ExpenseCategory.INSPECTION -> "Przegląd"
-    ExpenseCategory.SERVICE -> "Serwis"
-    ExpenseCategory.LEASING -> "Leasing / rata"
-    ExpenseCategory.OTHER -> "Inny"
-}
+private fun shortTitle(category: ExpenseCategory, english: Boolean): String = category.label(english)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,12 +139,22 @@ fun ExpenseFormScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val isEn = LocalAppLanguage.current == AppLanguage.EN
+    val costRequiredErr = tr("Podaj koszt wydatku.", "Enter expense cost.")
+    val reminderCharsErr = tr("Nazwa przypomnienia nie może zawierać znaków ~ ani | (używane w eksporcie CSV).", "Reminder name cannot contain ~ or | (used in CSV export).")
+    val reminderNameErr = tr("Podaj nazwę przypomnienia.", "Enter a reminder name.")
     val notificationsEnabled by vm.notificationsEnabled.collectAsStateWithLifecycle()
     val notificationPermissionAsked by vm.notificationPermissionAsked.collectAsStateWithLifecycle()
+    val leadDays by vm.reminderLeadDays.collectAsStateWithLifecycle()
+    val defaultHour by vm.reminderHour.collectAsStateWithLifecycle()
+    val defaultMinute by vm.reminderMinute.collectAsStateWithLifecycle()
+    val defaultTime = remember(defaultHour, defaultMinute) {
+        defaultHour.toString().padStart(2, '0') + ":" + defaultMinute.toString().padStart(2, '0')
+    }
     var showNotificationRationale by remember { mutableStateOf(false) }
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
-    val entries by vm.entries.collectAsStateWithLifecycle()
-    val existing = remember(entryId, entries) { entries.firstOrNull { it.id == entryId } }
+    val allEntries by vm.allEntries.collectAsStateWithLifecycle()
+    val existing = remember(entryId, allEntries) { allEntries.firstOrNull { it.id == entryId } }
     val detail = existing?.expense
 
     var category by remember(existing) { mutableStateOf(existing?.expense?.category ?: initialCategory) }
@@ -146,13 +176,13 @@ fun ExpenseFormScreen(
     var date by remember(existing) { mutableStateOf(existing?.date ?: DateUtils.todayEpochDay()) }
     var costText by remember(existing) { mutableStateOf(existing?.cost?.let { DateUtils.formatMoneyInput(it) } ?: "") }
     var odometerText by remember(existing) { mutableStateOf(existing?.odometer?.toString() ?: "") }
-    var nameText by remember(existing) { mutableStateOf(detail?.name ?: defaultName(category)) }
+    var nameText by remember(existing) { mutableStateOf(detail?.name ?: defaultName(category, isEn)) }
     var noteText by remember(existing) { mutableStateOf(existing?.note ?: "") }
 
     var insurer by remember(existing) { mutableStateOf(detail?.policy?.insurer ?: "") }
     var policyNumber by remember(existing) { mutableStateOf(detail?.policy?.policyNumber ?: "") }
     var validUntil by remember(existing) { mutableStateOf(detail?.policy?.validUntil?.takeIf { it > 0 } ?: defaultEndDate(date)) }
-    var defaultReminderActive by remember(existing) { mutableStateOf(true) }
+    var defaultReminderActive by remember(existing) { mutableStateOf(existing == null) }
 
     var station by remember(existing) { mutableStateOf(detail?.inspection?.station ?: "") }
     var inspectionNext by remember(existing) { mutableStateOf(detail?.inspection?.nextDate?.takeIf { it > 0 } ?: defaultEndDate(date)) }
@@ -168,10 +198,20 @@ fun ExpenseFormScreen(
     var installmentsTotalText by remember(existing) { mutableStateOf(detail?.leasing?.installmentsTotal?.toString() ?: "") }
     var leasingNext by remember(existing) { mutableStateOf(detail?.leasing?.nextDate ?: 0L) }
     var recurrence by remember(existing) { mutableStateOf(detail?.leasing?.recurrence ?: detail?.other?.recurrence ?: Recurrence.MONTHLY) }
+    var intervalMonthsText by remember(existing) {
+        mutableStateOf((detail?.leasing?.intervalMonths ?: detail?.other?.intervalMonths ?: 1).toString())
+    }
+    var intervalUnit by remember(existing) {
+        mutableStateOf(detail?.leasing?.intervalUnit ?: detail?.other?.intervalUnit ?: RecurrenceUnit.MONTHS)
+    }
+    var endDate by remember(existing) {
+        mutableStateOf(detail?.leasing?.endDate ?: detail?.other?.endDate ?: 0L)
+    }
     var otherNext by remember(existing) { mutableStateOf(detail?.other?.nextDate ?: 0L) }
 
     var showServiceMenu by remember { mutableStateOf(false) }
     var showRecurrenceMenu by remember { mutableStateOf(false) }
+    var showUnitMenu by remember { mutableStateOf(false) }
 
     var reminders by remember(existing) {
         mutableStateOf<List<ReminderDraft>>(
@@ -180,7 +220,7 @@ fun ExpenseFormScreen(
     }
     var reminderName by remember { mutableStateOf("") }
     var reminderDate by remember { mutableStateOf(DateUtils.todayEpochDay()) }
-    var reminderTime by remember { mutableStateOf("09:00") }
+    var reminderTime by remember(defaultTime) { mutableStateOf(defaultTime) }
     var error by remember { mutableStateOf<String?>(null) }
 
     if (vehicle == null) {
@@ -204,14 +244,22 @@ fun ExpenseFormScreen(
             serviceNext.takeIf { it > 0 },
             DateUtils.parseLong(serviceNextOdometerText)
         ) else null
+        val parsedInterval = (intervalMonthsText.toIntOrNull() ?: 1).coerceAtLeast(1)
         val leasing = if (category == ExpenseCategory.LEASING) LeasingInfo(
             installmentNoText.toIntOrNull(),
             installmentsTotalText.toIntOrNull(),
             leasingNext.takeIf { it > 0 },
-            recurrence
+            recurrence,
+            parsedInterval,
+            endDate.takeIf { it > 0 },
+            intervalUnit
         ) else null
         val other = if (category == ExpenseCategory.OTHER) OtherInfo(
-            otherNext.takeIf { it > 0 }, recurrence
+            otherNext.takeIf { it > 0 },
+            recurrence,
+            parsedInterval,
+            endDate.takeIf { it > 0 },
+            intervalUnit
         ) else null
 
         val extraReminders = mutableListOf<ReminderDraft>()
@@ -223,7 +271,7 @@ fun ExpenseFormScreen(
             ExpenseCategory.OTHER -> otherNext
         }
         if (defaultReminderActive && nextDateForReminder > 0) {
-            extraReminders.add(ReminderDraft(defaultReminderName(category), nextDateForReminder - 7, "09:00"))
+            extraReminders.add(ReminderDraft(defaultReminderName(category, isEn), nextDateForReminder - leadDays, defaultTime))
         }
 
         vm.saveExpense(
@@ -255,7 +303,7 @@ fun ExpenseFormScreen(
     fun save() {
         val cost = DateUtils.parseMoneyToGrosze(costText)
         if (cost == null || cost <= 0) {
-            error = "Podaj koszt wydatku."
+            error = costRequiredErr
             return
         }
         val nextDateForReminder = when (category) {
@@ -280,60 +328,90 @@ fun ExpenseFormScreen(
 
     SheetSurface {
         Column(Modifier.fillMaxSize().imePadding()) {
-            SheetHeader(if (entryId == null) shortTitle(category) else "Edycja: " + shortTitle(category), onClose = onBack)
+            SheetHeader(if (entryId == null) shortTitle(category, isEn) else tr("Edycja: ", "Edit: ") + shortTitle(category, isEn), onClose = onBack)
             Column(Modifier.weight(1f).verticalScroll(scrollState).animateContentSize().padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(18.dp))
                 ChangeCategoryButton { showCategorySheet = true }
                 Spacer(Modifier.height(16.dp))
-                FormTextField(nameText, { nameText = it }, "Nazwa", Modifier.fillMaxWidth(), placeholder = defaultName(category))
+                FormTextField(nameText, { nameText = it }, tr("Nazwa", "Name"), Modifier.fillMaxWidth(), placeholder = defaultName(category, isEn))
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FormTextField(
-                        costText, { costText = it }, "Kwota", Modifier.weight(1f),
+                        costText, { costText = it }, tr("Kwota", "Amount"), Modifier.weight(1f),
                         placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
                     )
-                    FormDateField("Data", date, onDate = { newDate ->
+                    FormDateField(tr("Data", "Date"), date, onDate = { newDate ->
                         val previousDefault = defaultEndDate(date)
                         date = newDate
                         if (validUntil == previousDefault) validUntil = defaultEndDate(newDate)
                         if (inspectionNext == previousDefault) inspectionNext = defaultEndDate(newDate)
                     }, modifier = Modifier.weight(1f))
                 }
+                val targetVehicleId = existing?.vehicleId ?: vehicle?.id
+                val latestEntryDate = remember(allEntries, targetVehicleId, existing?.id) {
+                    allEntries.filter { targetVehicleId != null && it.vehicleId == targetVehicleId && it.id != existing?.id }.maxOfOrNull { it.date }
+                }
+                if (latestEntryDate != null && date < latestEntryDate) {
+                    Spacer(Modifier.height(10.dp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painterResource(MotoIcons.Info),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                tr("Wybrana data jest wcześniejsza niż ostatni wpis (", "Selected date is earlier than the last entry (") + DateUtils.formatDate(latestEntryDate) + ").",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(22.dp))
                 FormCard {
                     when (category) {
                         ExpenseCategory.INSURANCE -> {
-                            FormTextField(insurer, { insurer = it }, "Ubezpieczyciel", Modifier.fillMaxWidth(), placeholder = "np. Ubezpieczyciel")
+                            FormTextField(insurer, { insurer = it }, tr("Ubezpieczyciel", "Insurer"), Modifier.fillMaxWidth(), placeholder = tr("np. Ubezpieczyciel", "e.g. Insurer"))
                             Spacer(Modifier.height(14.dp))
-                            FormTextField(policyNumber, { policyNumber = it }, "Numer polisy", Modifier.fillMaxWidth())
+                            FormTextField(policyNumber, { policyNumber = it }, tr("Numer polisy", "Policy number"), Modifier.fillMaxWidth())
                             Spacer(Modifier.height(14.dp))
-                            FormDateField("Data ważności", validUntil.takeIf { it > 0 }, onDate = { validUntil = it })
+                            FormDateField(tr("Data ważności", "Expiry date"), validUntil.takeIf { it > 0 }, onDate = { validUntil = it })
                         }
                         ExpenseCategory.INSPECTION -> {
-                            FormTextField(station, { station = it }, "Stacja kontroli", Modifier.fillMaxWidth())
+                            FormTextField(station, { station = it }, tr("Stacja kontroli", "Inspection station"), Modifier.fillMaxWidth())
                             Spacer(Modifier.height(14.dp))
-                            FormDateField("Termin następnego badania", inspectionNext.takeIf { it > 0 }, onDate = { inspectionNext = it })
+                            FormDateField(tr("Termin następnego badania", "Next inspection date"), inspectionNext.takeIf { it > 0 }, onDate = { inspectionNext = it })
                         }
                         ExpenseCategory.SERVICE -> {
                             Box {
-                                FormPicker("Kategoria serwisu", serviceCategory.label, onClick = { showServiceMenu = true })
+                                FormPicker(tr("Kategoria serwisu", "Service category"), serviceCategory.label(isEn), onClick = { showServiceMenu = true })
                                 DropdownMenu(expanded = showServiceMenu, onDismissRequest = { showServiceMenu = false }) {
                                     ServiceCategory.values().forEach { sc ->
-                                        DropdownMenuItem(text = { Text(sc.label) }, onClick = { serviceCategory = sc; showServiceMenu = false })
+                                        DropdownMenuItem(text = { Text(sc.label(isEn)) }, onClick = { serviceCategory = sc; showServiceMenu = false })
                                     }
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
-                            FormTextField(workshop, { workshop = it }, "Warsztat", Modifier.fillMaxWidth())
+                            FormTextField(workshop, { workshop = it }, tr("Warsztat", "Workshop"), Modifier.fillMaxWidth())
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormTextField(partsCostText, { partsCostText = it }, "Koszt części", Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
-                                FormTextField(laborCostText, { laborCostText = it }, "Robocizna", Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
+                                FormTextField(partsCostText, { partsCostText = it }, tr("Koszt części", "Parts cost"), Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
+                                FormTextField(laborCostText, { laborCostText = it }, tr("Robocizna", "Labor cost"), Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormDateField("Data następnego serwisu", serviceNext.takeIf { it > 0 }, onDate = { serviceNext = it }, modifier = Modifier.weight(1f))
+                                FormDateField(tr("Data następnego serwisu", "Next service date"), serviceNext.takeIf { it > 0 }, onDate = { serviceNext = it }, modifier = Modifier.weight(1f))
                                 FormTextField(
                                     serviceNextOdometerText, { serviceNextOdometerText = it }, "Przebieg następnego",
                                     Modifier.weight(1f), placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
@@ -342,39 +420,102 @@ fun ExpenseFormScreen(
                         }
                         ExpenseCategory.LEASING -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormTextField(installmentNoText, { installmentNoText = it }, "Nr raty", Modifier.weight(1f), placeholder = "1", keyboardType = KeyboardType.Number)
-                                FormTextField(installmentsTotalText, { installmentsTotalText = it }, "Liczba rat", Modifier.weight(1f), placeholder = "36", keyboardType = KeyboardType.Number)
+                                FormTextField(installmentNoText, { installmentNoText = it }, tr("Nr raty", "Installment #"), Modifier.weight(1f), placeholder = "1", keyboardType = KeyboardType.Number)
+                                FormTextField(installmentsTotalText, { installmentsTotalText = it }, tr("Liczba rat", "Total installments"), Modifier.weight(1f), placeholder = "36", keyboardType = KeyboardType.Number)
                             }
                             Spacer(Modifier.height(14.dp))
-                            FormDateField("Następny termin", leasingNext.takeIf { it > 0 }, onDate = { leasingNext = it })
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                FormDateField(tr("Od kiedy", "Start date"), leasingNext.takeIf { it > 0 }, onDate = { leasingNext = it }, modifier = Modifier.weight(1f))
+                                FormDateField(tr("Do kiedy · opcjonalnie", "End date · optional"), endDate.takeIf { it > 0 }, onDate = { endDate = it }, modifier = Modifier.weight(1f))
+                            }
                             Spacer(Modifier.height(14.dp))
                             Box {
-                                FormPicker("Powtarzaj", recurrence.label, onClick = { showRecurrenceMenu = true })
+                                FormPicker(tr("Powtarzaj", "Repeat"), recurrence.label(isEn), onClick = { showRecurrenceMenu = true })
                                 DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
                                     Recurrence.values().forEach { r ->
-                                        DropdownMenuItem(text = { Text(r.label) }, onClick = { recurrence = r; showRecurrenceMenu = false })
+                                        DropdownMenuItem(text = { Text(r.label(isEn)) }, onClick = { recurrence = r; showRecurrenceMenu = false })
                                     }
                                 }
+                            }
+                            if (recurrence == Recurrence.CUSTOM) {
+                                Spacer(Modifier.height(14.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    FormTextField(
+                                        intervalMonthsText,
+                                        { intervalMonthsText = it.filter { ch -> ch.isDigit() } },
+                                        tr("Co ile", "Every"),
+                                        Modifier.weight(1f),
+                                        placeholder = "2",
+                                        keyboardType = KeyboardType.Number
+                                    )
+                                    Box(Modifier.weight(1f)) {
+                                        FormPicker(tr("Jednostka", "Unit"), intervalUnit.label(isEn), onClick = { showUnitMenu = true })
+                                        DropdownMenu(expanded = showUnitMenu, onDismissRequest = { showUnitMenu = false }) {
+                                            RecurrenceUnit.values().forEach { u ->
+                                                DropdownMenuItem(text = { Text(u.label(isEn)) }, onClick = { intervalUnit = u; showUnitMenu = false })
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (recurrence != Recurrence.NONE) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    tr("Przypomnienia i prognoza odnawiają się automatycznie aż do końca okresu.", "Reminders and forecast renew automatically until the end date."),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                         ExpenseCategory.OTHER -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormDateField("Kolejny termin", otherNext.takeIf { it > 0 }, onDate = { otherNext = it }, modifier = Modifier.weight(1f))
+                                FormDateField(tr("Od kiedy", "Start date"), otherNext.takeIf { it > 0 }, onDate = { otherNext = it }, modifier = Modifier.weight(1f))
                                 Box(Modifier.weight(1f)) {
-                                    FormPicker("Powtarzaj", recurrence.label, onClick = { showRecurrenceMenu = true })
+                                    FormPicker(tr("Powtarzaj", "Repeat"), recurrence.label(isEn), onClick = { showRecurrenceMenu = true })
                                     DropdownMenu(expanded = showRecurrenceMenu, onDismissRequest = { showRecurrenceMenu = false }) {
                                         Recurrence.values().forEach { r ->
-                                            DropdownMenuItem(text = { Text(r.label) }, onClick = { recurrence = r; showRecurrenceMenu = false })
+                                            DropdownMenuItem(text = { Text(r.label(isEn)) }, onClick = { recurrence = r; showRecurrenceMenu = false })
                                         }
                                     }
                                 }
+                            }
+                            if (recurrence != Recurrence.NONE) {
+                                Spacer(Modifier.height(14.dp))
+                                FormDateField(tr("Do kiedy · opcjonalnie", "End date · optional"), endDate.takeIf { it > 0 }, onDate = { endDate = it })
+                                if (recurrence == Recurrence.CUSTOM) {
+                                    Spacer(Modifier.height(14.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        FormTextField(
+                                            intervalMonthsText,
+                                            { intervalMonthsText = it.filter { ch -> ch.isDigit() } },
+                                            tr("Co ile", "Every"),
+                                            Modifier.weight(1f),
+                                            placeholder = "2",
+                                            keyboardType = KeyboardType.Number
+                                        )
+                                        Box(Modifier.weight(1f)) {
+                                            FormPicker(tr("Jednostka", "Unit"), intervalUnit.label(isEn), onClick = { showUnitMenu = true })
+                                            DropdownMenu(expanded = showUnitMenu, onDismissRequest = { showUnitMenu = false }) {
+                                                RecurrenceUnit.values().forEach { u ->
+                                                    DropdownMenuItem(text = { Text(u.label(isEn)) }, onClick = { intervalUnit = u; showUnitMenu = false })
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    tr("Przypomnienia i prognoza odnawiają się automatycznie aż do końca okresu.", "Reminders and forecast renew automatically until the end date."),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 FormTextField(
-                    odometerText, { odometerText = it }, "Przebieg · opcjonalnie", Modifier.fillMaxWidth(),
+                    odometerText, { odometerText = it }, tr("Przebieg · opcjonalnie", "Odometer · optional"), Modifier.fillMaxWidth(),
                     placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
                 )
 
@@ -387,33 +528,44 @@ fun ExpenseFormScreen(
                     ExpenseCategory.OTHER -> otherNext
                 }
                 val defaultReminder = if (defaultReminderActive && nextDateForReminder > 0) {
-                    ReminderDraft(defaultReminderName(category), nextDateForReminder - 7, "09:00")
+                    ReminderDraft(defaultReminderName(category, isEn), nextDateForReminder - leadDays, defaultTime)
                 } else null
                 val allReminders = reminders + listOfNotNull(defaultReminder)
-                SectionTitle("Przypomnienia", allReminders.size.toString() + " aktywne")
+                SectionTitle(tr("Przypomnienia", "Reminders"), allReminders.size.toString() + tr(" aktywne", " active"))
                 Spacer(Modifier.height(12.dp))
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val hasDefaultReminder = defaultReminder != null
-                    listOf(7 to "7 dni", 1 to "1 dzień", 0 to "W dniu").forEach { preset ->
-                        val presetName = "Przypomnienie " + preset.second
+                    val leadLabel = when {
+                        leadDays == 0 -> tr("W dniu", "On due date")
+                        leadDays == 1 -> tr("1 dzień", "1 day")
+                        else -> "$leadDays " + tr("dni", "days")
+                    }
+                    val baseReminderDate = nextDateForReminder.takeIf { it > 0 } ?: date
+                    val presets = listOf(
+                        leadDays to leadLabel,
+                        1 to tr("1 dzień", "1 day"),
+                        0 to tr("W dniu", "On due date")
+                    ).distinctBy { it.first }
+                    presets.forEach { preset ->
+                        val presetName = tr("Przypomnienie ", "Reminder ") + preset.second
                         val hasPreset = reminders.any { it.name == presetName }
-                        val selected = hasPreset || (preset.first == 7 && hasDefaultReminder)
+                        val selected = hasPreset || (preset.first == leadDays && hasDefaultReminder)
                         FilterChip(
                             selected = selected,
                             onClick = {
                                 reminders = when {
                                     hasPreset -> reminders.filterNot { it.name == presetName }
-                                    preset.first == 7 && hasDefaultReminder -> {
+                                    preset.first == leadDays && hasDefaultReminder -> {
                                         defaultReminderActive = false
                                         reminders
                                     }
-                                    else -> reminders + ReminderDraft(presetName, date - preset.first, "09:00")
+                                    else -> reminders + ReminderDraft(presetName, baseReminderDate - preset.first, defaultTime)
                                 }
                             },
-                            label = { Text(preset.second + " · 09:00") },
+                            label = { Text(preset.second + " · " + defaultTime) },
                             leadingIcon = if (selected) {
                                 {
                                     Icon(
@@ -442,11 +594,11 @@ fun ExpenseFormScreen(
                                 editingReminderIndex = -1
                                 reminderName = ""
                                 reminderDate = DateUtils.todayEpochDay()
-                                reminderTime = "09:00"
+                                reminderTime = defaultTime
                                 showReminderForm = true
                             }
                         },
-                        label = { Text(if (showReminderForm) "Anuluj" else "Dodaj własny termin") },
+                        label = { Text(if (showReminderForm) tr("Anuluj", "Cancel") else tr("Dodaj własny termin", "Add custom date")) },
                         leadingIcon = {
                             Icon(
                                 painterResource(MotoIcons.Add),
@@ -487,7 +639,7 @@ fun ExpenseFormScreen(
                                 )
                                 if (!isDefaultReminder) {
                                     Text(
-                                        "Dotknij, aby edytować",
+                                        tr("Dotknij, aby edytować", "Tap to edit"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -517,7 +669,7 @@ fun ExpenseFormScreen(
                             ) {
                                 Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Usuń", style = MaterialTheme.typography.labelMedium)
+                                Text(tr("Usuń", "Delete"), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -527,24 +679,24 @@ fun ExpenseFormScreen(
                     Spacer(Modifier.height(10.dp))
                     FormCard {
                         Text(
-                            if (editingReminderIndex >= 0) "Edytuj przypomnienie" else "Nowe przypomnienie",
+                            if (editingReminderIndex >= 0) tr("Edytuj przypomnienie", "Edit reminder") else tr("Nowe przypomnienie", "New reminder"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(12.dp))
-                        FormTextField(reminderName, { reminderName = it }, "Nazwa przypomnienia", Modifier.fillMaxWidth())
+                        FormTextField(reminderName, { reminderName = it }, tr("Nazwa przypomnienia", "Reminder name"), Modifier.fillMaxWidth())
                         Spacer(Modifier.height(14.dp))
-                        FormDateField("Data przypomnienia", reminderDate, onDate = { reminderDate = it })
+                        FormDateField(tr("Data przypomnienia", "Reminder date"), reminderDate, onDate = { reminderDate = it })
                         Spacer(Modifier.height(14.dp))
-                        FormPicker("Godzina", reminderTime, onClick = { showTimePicker = true })
+                        FormPicker(tr("Godzina", "Time"), reminderTime, onClick = { showTimePicker = true })
                         Spacer(Modifier.height(12.dp))
                         OutlineActionButton(
-                            if (editingReminderIndex >= 0) "Zapisz przypomnienie" else "Dodaj przypomnienie"
+                            if (editingReminderIndex >= 0) tr("Zapisz przypomnienie", "Save reminder") else tr("Dodaj przypomnienie", "Add reminder")
                         ) {
                             if (reminderName.contains('~') || reminderName.contains('|')) {
-                                error = "Nazwa przypomnienia nie może zawierać znaków ~ ani | (używane w eksporcie CSV)."
+                                error = reminderCharsErr
                             } else if (reminderName.isBlank()) {
-                                error = "Podaj nazwę przypomnienia."
+                                error = reminderNameErr
                             } else {
                                 val draft = ReminderDraft(reminderName, reminderDate, reminderTime)
                                 reminders = if (editingReminderIndex in reminders.indices) {
@@ -561,13 +713,13 @@ fun ExpenseFormScreen(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                FormTextField(noteText, { noteText = it }, "Notatka · opcjonalnie", Modifier.fillMaxWidth(), singleLine = false)
+                FormTextField(noteText, { noteText = it }, tr("Notatka · opcjonalnie", "Note · optional"), Modifier.fillMaxWidth(), singleLine = false)
 
                 if (error != null) {
                     ErrorText(error!!)
                 }
                 Spacer(Modifier.height(24.dp))
-                PrimaryButton(if (entryId == null) "Dodaj wydatek" else "Zapisz zmiany", onClick = { save() })
+                PrimaryButton(if (entryId == null) tr("Dodaj wydatek", "Add expense") else tr("Zapisz zmiany", "Save changes"), onClick = { save() })
                 if (existing != null) {
                     Spacer(Modifier.height(4.dp))
                     Button(
@@ -581,7 +733,7 @@ fun ExpenseFormScreen(
                     ) {
                         Icon(painterResource(MotoIcons.Delete), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Usuń wydatek")
+                        Text(tr("Usuń wydatek", "Delete expense"))
                     }
                 }
                 Spacer(Modifier.height(36.dp))
@@ -597,9 +749,9 @@ fun ExpenseFormScreen(
             ExpenseCategorySheet(
                 onDismiss = { showCategorySheet = false },
                 onSelect = { newCategory ->
-                    val previousDefault = defaultName(category)
+                    val previousDefault = defaultName(category, isEn)
                     category = newCategory
-                    if (nameText.isBlank() || nameText == previousDefault) nameText = defaultName(newCategory)
+                    if (nameText.isBlank() || nameText == previousDefault) nameText = defaultName(newCategory, isEn)
                     showCategorySheet = false
                 }
             )
@@ -609,8 +761,8 @@ fun ExpenseFormScreen(
     if (showDeleteConfirm && existing != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Usunąć wydatek?") },
-            text = { Text("Tej operacji nie można cofnąć. Wydatek i jego przypomnienia zostaną usunięte.") },
+            title = { Text(tr("Usunąć wydatek?", "Delete expense?")) },
+            text = { Text(tr("Tej operacji nie można cofnąć. Wydatek i jego przypomnienia zostaną usunięte.", "This action cannot be undone. The expense and its reminders will be removed.")) },
             confirmButton = {
                 Button(
                     onClick = { vm.deleteEntry(existing.id, onDone = onBack) },
@@ -620,11 +772,11 @@ fun ExpenseFormScreen(
                     ),
                     shape = MaterialTheme.shapes.small
                 ) {
-                    Text("Usuń")
+                    Text(tr("Usuń", "Delete"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Anuluj") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }
@@ -644,9 +796,14 @@ fun ExpenseFormScreen(
                 vm.markNotificationPermissionAsked()
                 performSave()
             },
-            title = { Text("Powiadomienia o terminach") },
+            title = { Text(tr("Powiadomienia o terminach", "Due date notifications")) },
             text = {
-                Text("Aby wyświetlać lokalne przypomnienia o zbliżającym się terminie, MotoLog potrzebuje zgody na powiadomienia.")
+                Text(
+                    tr(
+                        "Aby wyświetlać lokalne przypomnienia o zbliżającym się terminie, MotoLog potrzebuje zgody na powiadomienia.",
+                        "To show local reminders before due dates, MotoLog needs notification permission."
+                    )
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -656,14 +813,14 @@ fun ExpenseFormScreen(
                     } else {
                         performSave()
                     }
-                }) { Text("Zezwól") }
+                }) { Text(tr("Zezwól", "Allow")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showNotificationRationale = false
                     vm.markNotificationPermissionAsked()
                     performSave()
-                }) { Text("Nie teraz") }
+                }) { Text(tr("Nie teraz", "Not now")) }
             }
         )
     }

@@ -64,6 +64,9 @@ import pl.kuras.motolog.ui.components.VehiclePill
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import java.time.LocalDate
 import java.time.Month
@@ -94,11 +97,12 @@ fun HomeScreen(
     GlowSurface {
         if (isExpanded && vehicle != null) {
             val v = vehicle!!
-            val sourceSummary = v.sources.joinToString(" + ") { it.kind.label }
+            val isEn = LocalAppLanguage.current == AppLanguage.EN
+            val sourceSummary = v.sources.joinToString(" + ") { it.kind.label(isEn) }
             val currentMonth = DateUtils.currentMonthKey()
             val monthCost = entries.filter { DateUtils.monthKey(it.date) == currentMonth }.sumOf { it.cost }
             val maxOdometer = entries.mapNotNull { it.odometer }.maxOrNull() ?: v.initialOdometer
-            val monthName = monthLocative(LocalDate.now().month).uppercase()
+            val monthName = monthLocative(LocalDate.now().month, isEn).uppercase()
 
             Row(
                 modifier = Modifier
@@ -128,19 +132,19 @@ fun HomeScreen(
                     }
                     item {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Podsumowanie", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            TextButton(onClick = onOpenAnalytics) { Text("Analizy") }
+                            Text(tr("Podsumowanie", "Summary"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenAnalytics) { Text(tr("Analizy", "Analytics")) }
                         }
                     }
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                HomeTile("WYDATKI W " + monthName, DateUtils.formatMoney(monthCost), modifier = Modifier.weight(1f))
-                                HomeTile("AKTUALNY PRZEBIEG", DateUtils.formatKm(maxOdometer), modifier = Modifier.weight(1f))
+                                HomeTile(tr("WYDATKI W ", "SPEND IN ") + monthName, DateUtils.formatMoney(monthCost), modifier = Modifier.weight(1f))
+                                HomeTile(tr("AKTUALNY PRZEBIEG", "CURRENT ODOMETER"), DateUtils.formatKm(maxOdometer), modifier = Modifier.weight(1f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                HomeTile("ŹRÓDŁA ZASILANIA", sourceSummary, accent = true, modifier = Modifier.weight(1f))
-                                HomeTile("LICZBA WPISÓW", entries.size.toString(), modifier = Modifier.weight(1f))
+                                HomeTile(tr("ŹRÓDŁA ZASILANIA", "POWER SOURCES"), sourceSummary, accent = true, modifier = Modifier.weight(1f))
+                                HomeTile(tr("LICZBA WPISÓW", "ENTRIES"), entries.size.toString(), modifier = Modifier.weight(1f))
                             }
                         }
                     }
@@ -153,14 +157,14 @@ fun HomeScreen(
                 ) {
                     item {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Ostatnie wpisy", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            TextButton(onClick = onOpenHistory) { Text("Pokaż wszystkie") }
+                            Text(tr("Ostatnie wpisy", "Recent entries"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenHistory) { Text(tr("Pokaż wszystkie", "Show all")) }
                         }
                     }
                     if (entries.isEmpty()) {
                         item {
                             Text(
-                                "Brak wpisów. Dodaj pierwsze tankowanie lub wydatek.",
+                                tr("Brak wpisów. Dodaj pierwsze tankowanie lub wydatek.", "No entries yet. Add your first refueling or expense."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 12.dp)
@@ -170,7 +174,7 @@ fun HomeScreen(
                         items(entries.take(10), key = { it.id }) { entry ->
                             EntryRow(
                                 entry = entry,
-                                sourceLabel = sourceLabelFor(entry, vehicle),
+                                sourceLabel = sourceLabelFor(entry, vehicle, isEn),
                                 onClick = { onEditEntry(entry) },
                                 modifier = Modifier.animateItem()
                             )
@@ -179,6 +183,7 @@ fun HomeScreen(
                 }
             }
         } else {
+        val isEn = LocalAppLanguage.current == AppLanguage.EN
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
@@ -188,18 +193,18 @@ fun HomeScreen(
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("Brak pojazdów", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Brak pojazdów", "No vehicles"), style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(4.dp))
-                            Text("Dodaj pierwszy pojazd, aby zacząć.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr("Dodaj pierwszy pojazd, aby zacząć.", "Add your first vehicle to get started."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
-                            TextButton(onClick = onAddVehicle) { Icon(painterResource(MotoIcons.Add), contentDescription = null); Text("Dodaj pojazd") }
-                            TextButton(onClick = onOpenTutorial) { Text("Zobacz instruktora") }
+                            TextButton(onClick = onAddVehicle) { Icon(painterResource(MotoIcons.Add), contentDescription = null); Text(tr("Dodaj pojazd", "Add vehicle")) }
+                            TextButton(onClick = onOpenTutorial) { Text(tr("Zobacz instruktora", "Open guide")) }
                         }
                     }
                 }
             } else {
                 val v = vehicle!!
-                val sourceSummary = v.sources.joinToString(" + ") { it.kind.label }
+                val sourceSummary = v.sources.joinToString(" + ") { it.kind.label(isEn) }
 
                 item {
                     AnimatedVisibility(entered, enter = fadeIn(tween(320)) + slideInVertically(tween(320)) { it / 8 }) {
@@ -223,8 +228,8 @@ fun HomeScreen(
                 item {
                     AnimatedVisibility(entered, enter = fadeIn(tween(320, delayMillis = 120)) + slideInVertically(tween(320, delayMillis = 120)) { it / 8 }) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Podsumowanie", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            TextButton(onClick = onOpenAnalytics) { Text("Analizy") }
+                            Text(tr("Podsumowanie", "Summary"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenAnalytics) { Text(tr("Analizy", "Analytics")) }
                         }
                     }
                 }
@@ -232,16 +237,16 @@ fun HomeScreen(
                     val currentMonth = DateUtils.currentMonthKey()
                     val monthCost = entries.filter { DateUtils.monthKey(it.date) == currentMonth }.sumOf { it.cost }
                     val maxOdometer = entries.mapNotNull { it.odometer }.maxOrNull() ?: v.initialOdometer
-                    val monthName = monthLocative(LocalDate.now().month).uppercase()
+                    val monthName = monthLocative(LocalDate.now().month, isEn).uppercase()
                     AnimatedVisibility(entered, enter = fadeIn(tween(340, delayMillis = 160)) + slideInVertically(tween(340, delayMillis = 160)) { it / 8 }) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                HomeTile("WYDATKI W " + monthName, DateUtils.formatMoney(monthCost), modifier = Modifier.weight(1f))
-                                HomeTile("AKTUALNY PRZEBIEG", DateUtils.formatKm(maxOdometer), modifier = Modifier.weight(1f))
+                                HomeTile(tr("WYDATKI W ", "SPEND IN ") + monthName, DateUtils.formatMoney(monthCost), modifier = Modifier.weight(1f))
+                                HomeTile(tr("AKTUALNY PRZEBIEG", "CURRENT ODOMETER"), DateUtils.formatKm(maxOdometer), modifier = Modifier.weight(1f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                HomeTile("ŹRÓDŁA ZASILANIA", sourceSummary, accent = true, modifier = Modifier.weight(1f))
-                                HomeTile("LICZBA WPISÓW", entries.size.toString(), modifier = Modifier.weight(1f))
+                                HomeTile(tr("ŹRÓDŁA ZASILANIA", "POWER SOURCES"), sourceSummary, accent = true, modifier = Modifier.weight(1f))
+                                HomeTile(tr("LICZBA WPISÓW", "ENTRIES"), entries.size.toString(), modifier = Modifier.weight(1f))
                             }
                         }
                     }
@@ -249,15 +254,15 @@ fun HomeScreen(
                 item {
                     AnimatedVisibility(entered, enter = fadeIn(tween(320, delayMillis = 200)) + slideInVertically(tween(320, delayMillis = 200)) { it / 8 }) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Ostatnie wpisy", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            TextButton(onClick = onOpenHistory) { Text("Pokaż wszystkie") }
+                            Text(tr("Ostatnie wpisy", "Recent entries"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = onOpenHistory) { Text(tr("Pokaż wszystkie", "Show all")) }
                         }
                     }
                 }
                 if (entries.isEmpty()) {
                     item {
                         Text(
-                            "Brak wpisów. Dodaj pierwsze tankowanie lub wydatek.",
+                            tr("Brak wpisów. Dodaj pierwsze tankowanie lub wydatek.", "No entries yet. Add your first refueling or expense."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 12.dp)
@@ -267,7 +272,7 @@ fun HomeScreen(
                     items(entries.take(3), key = { it.id }) { entry ->
                         EntryRow(
                             entry = entry,
-                            sourceLabel = sourceLabelFor(entry, vehicle),
+                            sourceLabel = sourceLabelFor(entry, vehicle, isEn),
                             onClick = { onEditEntry(entry) },
                             modifier = Modifier.animateItem()
                         )
@@ -281,8 +286,9 @@ fun HomeScreen(
     if (showVehicles) {
         ModalBottomSheet(onDismissRequest = { showVehicles = false }, sheetState = sheetState) {
             Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-                Text("Wybierz pojazd", style = MaterialTheme.typography.titleLarge)
+                Text(tr("Wybierz pojazd", "Select vehicle"), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(12.dp))
+                val isEn = LocalAppLanguage.current == AppLanguage.EN
                 vehicles.forEach { v ->
                     val active = v.id == vehicle?.id
                     Card(
@@ -296,16 +302,16 @@ fun HomeScreen(
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(v.displayName, style = MaterialTheme.typography.titleMedium)
-                                Text(v.plate + " · " + v.sourceLabels, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(v.plate + " · " + v.sources.joinToString(" + ") { it.kind.label(isEn) }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            if (active) Text("aktywny", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            if (active) Text(tr("aktywny", "active"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = { showVehicles = false; onAddVehicle() }) {
                     Icon(painterResource(MotoIcons.Add), contentDescription = null)
-                    Text("Dodaj pojazd")
+                    Text(tr("Dodaj pojazd", "Add vehicle"))
                 }
             }
         }
@@ -345,7 +351,7 @@ private fun RangeCard(
             Column {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text("PRZEWIDYWANY ZASIĘG", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                        Text(tr("PRZEWIDYWANY ZASIĘG", "ESTIMATED RANGE"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(if (hasRange) animatedRange.toString() else "—", style = MaterialTheme.typography.displaySmall, color = heroInk)
                             Text(" km", style = MaterialTheme.typography.titleMedium, color = heroInk)
@@ -358,7 +364,7 @@ private fun RangeCard(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                         modifier = Modifier.height(40.dp)
                     ) {
-                        Text("Sprawdź teraz", style = MaterialTheme.typography.labelMedium)
+                        Text(tr("Sprawdź teraz", "Check now"), style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -373,7 +379,7 @@ private fun RangeCard(
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        "Ostatnio: " + (lastEntryDate?.let { DateUtils.formatDate(it) } ?: "brak wpisów"),
+                        tr("Ostatnio: ", "Last: ") + (lastEntryDate?.let { DateUtils.formatDate(it) } ?: tr("brak wpisów", "no entries")),
                         style = MaterialTheme.typography.labelSmall,
                         color = heroMuted
                     )
@@ -413,24 +419,39 @@ private fun HomeTile(label: String, value: String, accent: Boolean = false, modi
     }
 }
 
-private fun monthLocative(month: Month): String = when (month) {
-    Month.JANUARY -> "styczniu"
-    Month.FEBRUARY -> "lutym"
-    Month.MARCH -> "marcu"
-    Month.APRIL -> "kwietniu"
-    Month.MAY -> "maju"
-    Month.JUNE -> "czerwcu"
-    Month.JULY -> "lipcu"
-    Month.AUGUST -> "sierpniu"
-    Month.SEPTEMBER -> "wrześniu"
-    Month.OCTOBER -> "październiku"
-    Month.NOVEMBER -> "listopadzie"
-    Month.DECEMBER -> "grudniu"
+private fun monthLocative(month: Month, english: Boolean): String = if (english) {
+    when (month) {
+        Month.JANUARY -> "January"
+        Month.FEBRUARY -> "February"
+        Month.MARCH -> "March"
+        Month.APRIL -> "April"
+        Month.MAY -> "May"
+        Month.JUNE -> "June"
+        Month.JULY -> "July"
+        Month.AUGUST -> "August"
+        Month.SEPTEMBER -> "September"
+        Month.OCTOBER -> "October"
+        Month.NOVEMBER -> "November"
+        Month.DECEMBER -> "December"
+    }
+} else {
+    when (month) {
+        Month.JANUARY -> "styczniu"
+        Month.FEBRUARY -> "lutym"
+        Month.MARCH -> "marcu"
+        Month.APRIL -> "kwietniu"
+        Month.MAY -> "maju"
+        Month.JUNE -> "czerwcu"
+        Month.JULY -> "lipcu"
+        Month.AUGUST -> "sierpniu"
+        Month.SEPTEMBER -> "wrześniu"
+        Month.OCTOBER -> "październiku"
+        Month.NOVEMBER -> "listopadzie"
+        Month.DECEMBER -> "grudniu"
+    }
 }
 
-
-
-private fun sourceLabelFor(entry: Entry, vehicle: Vehicle?): String? {
+private fun sourceLabelFor(entry: Entry, vehicle: Vehicle?, english: Boolean): String? {
     val sourceId = entry.refueling?.sourceId ?: return null
-    return vehicle?.sources?.firstOrNull { it.id == sourceId }?.kind?.label
+    return vehicle?.sources?.firstOrNull { it.id == sourceId }?.kind?.label(english)
 }

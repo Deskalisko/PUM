@@ -71,10 +71,10 @@ fun EntryWithDetails.toDomain(): Entry {
                 ServiceInfo(s.serviceCategory, s.workshop, s.partsCost, s.laborCost, s.nextDate, s.nextOdometer)
             },
             leasing = leasing.firstOrNull()?.let { l ->
-                LeasingInfo(l.installmentNo, l.installmentsTotal, l.nextDate, l.recurrence)
+                LeasingInfo(l.installmentNo, l.installmentsTotal, l.nextDate, l.recurrence, l.intervalMonths, l.endDate, l.intervalUnit)
             },
             other = other.firstOrNull()?.let { o ->
-                OtherInfo(o.nextDate, o.recurrence)
+                OtherInfo(o.nextDate, o.recurrence, o.intervalMonths, o.endDate, o.intervalUnit)
             }
         )
     }
