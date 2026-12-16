@@ -81,12 +81,11 @@ fun GlowSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() 
 
 @Composable
 fun VehiclePill(vehicle: Vehicle, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
-    OutlinedCard(
+    Card(
         onClick = onClick,
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(

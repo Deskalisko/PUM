@@ -28,7 +28,8 @@ object ConsumptionWindows {
         val consumption: Double,
         val km: Long,
         val fromDate: Long,
-        val toDate: Long
+        val toDate: Long,
+        val amount: Double = 0.0
     )
 
     fun intervals(points: List<RefuelingPoint>): List<Interval> =
@@ -37,7 +38,8 @@ object ConsumptionWindows {
                 consumption = point.consumption,
                 km = point.distanceKm,
                 fromDate = point.fromDate,
-                toDate = point.date
+                toDate = point.date,
+                amount = point.amount
             )
         }
 
@@ -54,10 +56,17 @@ object ConsumptionWindows {
             all.isNotEmpty() -> ConsumptionWindow.ALL
             else -> requested
         }
+        val totalKm = chosen.sumOf { it.km }
+        val totalAmount = chosen.sumOf { it.amount }
+        val average = when {
+            chosen.isEmpty() -> null
+            totalKm > 0L && totalAmount > 0.0 -> totalAmount / totalKm.toDouble() * 100.0
+            else -> chosen.map { it.consumption }.average()
+        }
         return WindowStats(
-            average = if (chosen.isEmpty()) null else chosen.map { it.consumption }.average(),
+            average = average,
             intervalCount = chosen.size,
-            km = chosen.sumOf { it.km },
+            km = totalKm,
             from = chosen.firstOrNull()?.fromDate,
             to = chosen.lastOrNull()?.toDate,
             windowUsed = windowUsed

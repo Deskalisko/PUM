@@ -54,8 +54,9 @@ class RangeEstimatorTest {
         val petrol = summary.perSource.first { it.kind == FuelKind.PETROL_95 }
         val electric = summary.perSource.first { it.kind == FuelKind.ELECTRIC }
 
-        assertEquals(6.5, petrol.average!!, 0.001)
-        assertEquals(55.0 / 6.5 * 100.0, petrol.rangeKm!!, 0.01)
+        val expectedPetrolAvg = 65.0 / 905.0 * 100.0
+        assertEquals(expectedPetrolAvg, petrol.average!!, 0.01)
+        assertEquals(55.0 / expectedPetrolAvg * 100.0, petrol.rangeKm!!, 0.1)
         
         assertEquals(18.0, electric.average!!, 0.001)
         assertEquals(petrol.rangeKm!! + electric.rangeKm!!, summary.totalKm, 0.01)
@@ -64,7 +65,7 @@ class RangeEstimatorTest {
     }
 
     @Test
-    fun reservePetrolFallsBackToDefaultConsumption() {
+    fun unrealisticWarmupPetrolWithoutValidCycleDoesNotGuessConsumption() {
         val phev = vehicle.copy(
             id = 3L,
             sources = listOf(
@@ -78,14 +79,20 @@ class RangeEstimatorTest {
         )
         val summary = RangeEstimator.summarize(phev, entries, ConsumptionWindow.ALL)
         val petrol = summary.perSource.first { it.kind == FuelKind.PETROL_95 }
-        
-        assertEquals(7.0, petrol.average!!, 0.001)
-        assertEquals(55.0 / 7.0 * 100.0, petrol.rangeKm!!, 0.01)
+
+        assertNull(petrol.average)
+        assertNull(petrol.rangeKm)
     }
 
     @Test
     fun newMultiSourceVehicleWithoutHistoryHasNoRange() {
-        val empty = RangeEstimator.summarize(vehicle, emptyList(), ConsumptionWindow.LAST_THREE)
+        val newVehicle = vehicle.copy(
+            sources = listOf(
+                PowerSource(1L, 1L, FuelKind.PETROL_95, 55.0, 0.0),
+                PowerSource(2L, 1L, FuelKind.ELECTRIC, 14.0, 0.0)
+            )
+        )
+        val empty = RangeEstimator.summarize(newVehicle, emptyList(), ConsumptionWindow.LAST_THREE)
         assertTrue(empty.perSource.all { it.rangeKm == null })
         assertEquals(0.0, empty.totalKm, 0.001)
         assertNull(empty.alternativeShare)

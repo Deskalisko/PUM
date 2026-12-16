@@ -36,8 +36,15 @@ object ForecastCalculator {
                 }
             }
         }
-        val hasRecentFuel = fuelByMonth.isNotEmpty()
-        val fuelAverage = if (!hasRecentFuel) 0L else fuelByMonth.values.sum() / fuelByMonth.size
+        val currentMonthKey = String.format(java.util.Locale.ROOT, "%04d-%02d", today.year, today.monthValue)
+        val isCurrentMonthPartial = today.dayOfMonth < today.lengthOfMonth()
+        val completeMonths = if (isCurrentMonthPartial && fuelByMonth.size > 1) {
+            fuelByMonth.filterKeys { it != currentMonthKey }
+        } else {
+            fuelByMonth
+        }
+        val hasRecentFuel = completeMonths.isNotEmpty()
+        val fuelAverage = if (!hasRecentFuel) 0L else completeMonths.values.sum() / completeMonths.size
 
         val planned = entries.sumOf { entry ->
             RecurrenceSchedule.occurrencesInRange(entry, nextMonthStart, nextMonthEnd).size.toLong() * entry.cost

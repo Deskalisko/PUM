@@ -91,12 +91,13 @@
     <ul>
         <li><code>POST_NOTIFICATIONS</code> — wyświetlanie lokalnych przypomnień o terminach.</li>
         <li><code>RECEIVE_BOOT_COMPLETED</code> — ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia.</li>
+        <li><code>USE_BIOMETRIC</code> — opcjonalne potwierdzenie tożsamości (biometria lub blokada ekranu urządzenia) przed trwałym usunięciem wszystkich danych w Ustawieniach; weryfikacja odbywa się wyłącznie po stronie systemu Android, a aplikacja nie ma dostępu do danych biometrycznych i ich nie zapisuje.</li>
         <li><code>INTERNET</code> — używane wyłącznie wtedy, gdy użytkownik dobrowolnie wyśle zgłoszenie błędu w zakładce „Więcej → Zgłoś problem” (przesyłany jest opis problemu, podstawowe dane urządzenia oraz opcjonalny zrzut ekranu).</li>
     </ul>
 
     <h2>4. Kopia zapasowa, eksport CSV i usuwanie danych</h2>
     <p>Automatyczna kopia zapasowa systemu Android jest wyłączona (<code>allowBackup="false"</code>). Dane można wyeksportować do pliku CSV lub zaimportować z pliku CSV za pomocą systemowego selektora plików.</p>
-    <p>Pojedyncze wpisy, przypomnienia oraz całe pojazdy można usunąć bezpośrednio w aplikacji. Odinstalowanie MotoLog trwale usuwa wszystkie lokalne dane z urządzenia.</p>
+    <p>Pojedyncze wpisy, przypomnienia, całe pojazdy oraz komplet danych (opcja „Usuń wszelkie dane” w Ustawieniach, zabezpieczona biometrią lub blokadą ekranu) można usunąć bezpośrednio w aplikacji. Odinstalowanie MotoLog trwale usuwa wszystkie lokalne dane z urządzenia.</p>
 
     <h2>5. Kontakt</h2>
     <p>Pytania dotyczące prywatności i działania aplikacji można zgłaszać w repozytorium projektu: <a href="https://github.com/Deskalisko/PUM/issues">github.com/Deskalisko/PUM/issues</a>.</p>

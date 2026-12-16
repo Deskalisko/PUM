@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.UiScale
 
@@ -23,6 +24,12 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val onboardingKey = booleanPreferencesKey("onboarding_completed")
     private val appLanguageKey = stringPreferencesKey("app_language")
     private val uiScaleKey = stringPreferencesKey("ui_scale")
+    private val accHighContrastKey = booleanPreferencesKey("acc_high_contrast")
+    private val accBoldTextKey = booleanPreferencesKey("acc_bold_text")
+    private val accWideSpacingKey = booleanPreferencesKey("acc_wide_spacing")
+    private val accReduceMotionKey = booleanPreferencesKey("acc_reduce_motion")
+    private val accLargeTouchKey = booleanPreferencesKey("acc_large_touch")
+    private val accSimpleGesturesKey = booleanPreferencesKey("acc_simple_gestures")
 
     val activeVehicleId: Flow<Long?> = dataStore.data.map { it[activeVehicleKey] }
     val reminderLeadDays: Flow<Int> = dataStore.data.map { it[leadDaysKey] ?: 7 }
@@ -36,6 +43,16 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     }
     val uiScale: Flow<UiScale> = dataStore.data.map { prefs ->
         runCatching { UiScale.valueOf(prefs[uiScaleKey] ?: "") }.getOrDefault(UiScale.NORMAL)
+    }
+    val accessibility: Flow<AccessibilitySettings> = dataStore.data.map { prefs ->
+        AccessibilitySettings(
+            highContrast = prefs[accHighContrastKey] ?: false,
+            boldText = prefs[accBoldTextKey] ?: false,
+            wideSpacing = prefs[accWideSpacingKey] ?: false,
+            reduceMotion = prefs[accReduceMotionKey] ?: false,
+            largeTouchTargets = prefs[accLargeTouchKey] ?: false,
+            simpleGestures = prefs[accSimpleGesturesKey] ?: false
+        )
     }
 
     suspend fun setActiveVehicle(id: Long?) {
@@ -74,5 +91,25 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setUiScale(scale: UiScale) {
         dataStore.edit { it[uiScaleKey] = scale.name }
+    }
+
+    suspend fun updateAccessibility(transform: (AccessibilitySettings) -> AccessibilitySettings) {
+        dataStore.edit { prefs ->
+            val current = AccessibilitySettings(
+                highContrast = prefs[accHighContrastKey] ?: false,
+                boldText = prefs[accBoldTextKey] ?: false,
+                wideSpacing = prefs[accWideSpacingKey] ?: false,
+                reduceMotion = prefs[accReduceMotionKey] ?: false,
+                largeTouchTargets = prefs[accLargeTouchKey] ?: false,
+                simpleGestures = prefs[accSimpleGesturesKey] ?: false
+            )
+            val next = transform(current)
+            prefs[accHighContrastKey] = next.highContrast
+            prefs[accBoldTextKey] = next.boldText
+            prefs[accWideSpacingKey] = next.wideSpacing
+            prefs[accReduceMotionKey] = next.reduceMotion
+            prefs[accLargeTouchKey] = next.largeTouchTargets
+            prefs[accSimpleGesturesKey] = next.simpleGestures
+        }
     }
 }

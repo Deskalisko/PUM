@@ -15,7 +15,20 @@ enum class UiScale(val factor: Float, val percentLabel: String) {
     LARGE(1.15f, "115%")
 }
 
+data class AccessibilitySettings(
+    val highContrast: Boolean = false,
+    val boldText: Boolean = false,
+    val wideSpacing: Boolean = false,
+    val reduceMotion: Boolean = false,
+    val largeTouchTargets: Boolean = false,
+    val simpleGestures: Boolean = false
+) {
+    val activeCount: Int
+        get() = listOf(highContrast, boldText, wideSpacing, reduceMotion, largeTouchTargets, simpleGestures).count { it }
+}
+
 val LocalAppLanguage = compositionLocalOf { AppLanguage.PL }
+val LocalAccessibilitySettings = compositionLocalOf { AccessibilitySettings() }
 
 @Composable
 fun tr(pl: String, en: String): String =

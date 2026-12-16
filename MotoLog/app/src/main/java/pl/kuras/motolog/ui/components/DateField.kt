@@ -4,10 +4,13 @@ import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import pl.kuras.motolog.common.DateUtils
@@ -23,11 +26,18 @@ fun DateField(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    OutlinedTextField(
+    TextField(
         value = epochDay?.let { DateUtils.formatDate(it) } ?: "",
         onValueChange = {},
         readOnly = true,
         label = { Text(label) },
+        shape = MaterialTheme.shapes.medium,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        ),
         trailingIcon = {
             IconButton(onClick = {
                 val calendar = Calendar.getInstance()

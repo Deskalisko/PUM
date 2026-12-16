@@ -27,8 +27,10 @@ import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceInfo
 import pl.kuras.motolog.domain.model.Vehicle
 import pl.kuras.motolog.notifications.ReminderScheduler
+import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.UiScale
+import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.i18n.tr
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -88,6 +90,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val uiScale: StateFlow<UiScale> = settings.uiScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiScale.NORMAL)
 
+    val accessibility: StateFlow<AccessibilitySettings> = settings.accessibility
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AccessibilitySettings())
+
     init {
         viewModelScope.launch {
             combine(vehicles, activeId) { list, id -> list to id }.collect { pair ->
@@ -108,7 +113,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val id = repository.saveVehicle(vehicle)
             if (vehicle.id == 0L) settings.setActiveVehicle(id)
-            _message.value = "Pojazd został zapisany"
+            _message.value = tr(appLanguage.value, "Pojazd został zapisany", "Vehicle saved")
             onDone()
         }
     }
@@ -116,13 +121,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteVehicle(id: Long, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             val app = getApplication<Application>()
+            val existingPhoto = vehicles.value.firstOrNull { it.id == id }?.photoPath
             repository.entriesOnce()
                 .filter { it.vehicleId == id }
                 .flatMap { it.reminders }
                 .forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteVehicle(id)
+            if (existingPhoto != null) {
+                runCatching { java.io.File(existingPhoto).delete() }
+            }
             settings.setActiveVehicle(null)
-            _message.value = "Pojazd został usunięty"
+            _message.value = tr(appLanguage.value, "Pojazd został usunięty", "Vehicle deleted")
+            onDone()
+        }
+    }
+
+    fun wipeAllData(onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            repository.remindersOnce().forEach { ReminderScheduler.cancel(app, it.id) }
+            repository.deleteAllData()
+            settings.setActiveVehicle(null)
+            java.io.File(app.filesDir, "vehicles").deleteRecursively()
+            java.io.File(app.cacheDir, "ocr").deleteRecursively()
+            _message.value = tr(appLanguage.value, "Wszystkie dane zostały usunięte", "All data deleted")
             onDone()
         }
     }
@@ -155,7 +177,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 full = full,
                 skippedPrevious = skippedPrevious
             )
-            _message.value = "Wpis został zapisany"
+            _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
     }
@@ -201,7 +223,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (settings.notificationsEnabled.first()) {
                 repository.remindersForEntry(savedId).forEach { ReminderScheduler.schedule(app, it) }
             }
-            _message.value = "Wpis został zapisany"
+            _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
     }
@@ -211,7 +233,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val app = getApplication<Application>()
             repository.remindersForEntry(id).forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteEntry(id)
-            _message.value = "Wpis został usunięty"
+            _message.value = tr(appLanguage.value, "Wpis został usunięty", "Entry deleted")
             onDone()
         }
     }
@@ -241,6 +263,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setUiScale(scale: UiScale) {
         viewModelScope.launch { settings.setUiScale(scale) }
+    }
+
+    fun updateAccessibility(transform: (AccessibilitySettings) -> AccessibilitySettings) {
+        viewModelScope.launch { settings.updateAccessibility(transform) }
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {

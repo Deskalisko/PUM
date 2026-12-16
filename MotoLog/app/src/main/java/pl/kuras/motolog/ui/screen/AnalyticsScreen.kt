@@ -35,6 +35,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -541,31 +542,30 @@ private fun AnalyticsMonthSummaryCard(
 
 @Composable
 private fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
-    val heroInk = MaterialTheme.colorScheme.onPrimary
-    val heroMuted = heroInk.copy(alpha = 0.72f)
-    Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = MaterialTheme.shapes.large) {
-        Box(
-            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
-                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.onPrimaryContainer, MaterialTheme.colorScheme.primary))).padding(20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(tr("SZACOWANE WYDATKI", "ESTIMATED SPEND"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                    Text(DateUtils.formatMoney(forecast.totalGrosze), style = MaterialTheme.typography.displaySmall, color = heroInk)
-                    Text(tr("paliwo + zaplanowane terminy", "fuel + planned due dates"), style = MaterialTheme.typography.bodySmall, color = heroMuted)
-                }
-                Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        progress = { forecast.plannedPercent / 100f },
-                        modifier = Modifier.size(86.dp),
-                        color = heroInk,
-                        trackColor = heroInk.copy(alpha = 0.18f),
-                        strokeWidth = 9.dp
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(forecast.plannedPercent.toString() + "%", style = MaterialTheme.typography.titleSmall, color = heroInk)
-                        Text(tr("planowane", "planned"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                    }
+    val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
+    val heroMuted = heroInk.copy(alpha = 0.78f)
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("SZACOWANE WYDATKI", "ESTIMATED SPEND"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                Text(DateUtils.formatMoney(forecast.totalGrosze), style = MaterialTheme.typography.displaySmall, color = heroInk)
+                Text(tr("paliwo + zaplanowane terminy", "fuel + planned due dates"), style = MaterialTheme.typography.bodySmall, color = heroMuted)
+            }
+            Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { forecast.plannedPercent / 100f },
+                    modifier = Modifier.size(86.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = heroInk.copy(alpha = 0.16f),
+                    strokeWidth = 8.dp
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(forecast.plannedPercent.toString() + "%", style = MaterialTheme.typography.titleSmall, color = heroInk)
+                    Text(tr("planowane", "planned"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                 }
             }
         }

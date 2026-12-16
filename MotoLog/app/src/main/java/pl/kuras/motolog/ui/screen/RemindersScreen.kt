@@ -19,12 +19,15 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
@@ -36,6 +39,7 @@ import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
+import java.time.LocalDate
 
 @Composable
 fun RemindersScreen(
@@ -46,6 +50,7 @@ fun RemindersScreen(
     val entries by vm.allEntries.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val sorted = reminders.sortedBy { it.date }
+    val todayEpoch = LocalDate.now().toEpochDay()
 
     GlowSurface {
         LazyColumn(
@@ -57,37 +62,11 @@ fun RemindersScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(tr("Przypomnienia", "Reminders"), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    tr("Aktywne: ", "Active: ") + reminders.size,
+                    tr("Aktywne: ", "Active: ") + reminders.size +
+                        tr(" · dotknij, aby edytować w wydatku", " · tap to edit in expense"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(10.dp))
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    Row(
-                        Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(MotoIcons.Info),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            tr(
-                                "Godzinę i treść zmienisz w wydatku. Dotknij przypomnienia, aby otworzyć powiązany wydatek.",
-                                "You can edit the time and title in the expense. Tap a reminder to open the linked expense."
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
             if (reminders.isEmpty()) {
                 item {
@@ -133,24 +112,50 @@ fun RemindersScreen(
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(reminder.name, style = MaterialTheme.typography.titleSmall)
+                                Text(reminder.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val isEn = LocalAppLanguage.current == AppLanguage.EN
                                 val cycleLabel = entry?.let { RecurrenceSchedule.describe(it, english = isEn) }
                                 Text(
                                     (entry?.expense?.name ?: tr("Wydarzenie", "Event")) +
                                         (entryVehicle?.let { " · " + it.plate } ?: "") +
-                                        (cycleLabel?.let { " · " + it } ?: "") +
-                                        tr(" · dotknij, aby edytować w wydatku", " · tap to edit in expense"),
+                                        (cycleLabel?.let { " · " + it } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(DateUtils.formatDate(reminder.date), style = MaterialTheme.typography.labelLarge)
+                            Spacer(Modifier.width(12.dp))
+                            val daysLeft = reminder.date - todayEpoch
+                            val daysLabel = when {
+                                daysLeft < 0L -> tr("po terminie", "overdue")
+                                daysLeft == 0L -> tr("dziś", "today")
+                                daysLeft == 1L -> tr("jutro", "tomorrow")
+                                else -> tr("za $daysLeft dni", "in $daysLeft d")
+                            }
+                            val pillContainer = when {
+                                daysLeft < 0L -> MaterialTheme.colorScheme.errorContainer
+                                daysLeft <= 7L -> MaterialTheme.colorScheme.secondaryContainer
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            }
+                            val pillText = when {
+                                daysLeft < 0L -> MaterialTheme.colorScheme.onErrorContainer
+                                daysLeft <= 7L -> MaterialTheme.colorScheme.onSecondaryContainer
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Surface(color = pillContainer, shape = CircleShape) {
+                                    Text(
+                                        daysLabel,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                        color = pillText,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
                                 Text(
-                                    reminder.time,
+                                    DateUtils.formatDate(reminder.date) + " · " + reminder.time,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Spacer(Modifier.width(4.dp))

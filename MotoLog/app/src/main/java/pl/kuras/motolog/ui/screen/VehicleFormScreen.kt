@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -95,15 +97,46 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     }
     var openMenu by remember { mutableStateOf(-1) }
     var error by remember { mutableStateOf<String?>(null) }
-    var odometerError by remember { mutableStateOf<String?>(null) }
-    var showCapacityError by remember { mutableStateOf(false) }
+    var attemptedSubmit by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val noGalleryMsg = tr("Brak aplikacji galerii na urządzeniu.", "No gallery app found on device.")
     val capRangeError = tr("Pojemność musi być w zakresie 1–300.", "Capacity must be between 1 and 300.")
-    val odoEmptyErr = tr("Podaj przebieg w kilometrach.", "Enter odometer in km.")
+    val makeErrText = tr("Podaj markę pojazdu.", "Enter vehicle make.")
+    val modelErrText = tr("Podaj model pojazdu.", "Enter vehicle model.")
+    val plateErrText = tr("Podaj numer rejestracyjny.", "Enter license plate.")
+    val plateDupErrText = tr("Pojazd o tym numerze już istnieje.", "A vehicle with this plate already exists.")
+    val maxYear = remember { java.time.LocalDate.now().year + 1 }
+    val yearErrText = tr("Rocznik: 1900–$maxYear.", "Year: 1900–$maxYear.")
+    val odoEmptyErr = tr("Podaj przebieg w km.", "Enter odometer in km.")
     val odoNumErr = tr("Przebieg musi być liczbą.", "Odometer must be a number.")
     val odoNegErr = tr("Przebieg nie może być ujemny.", "Odometer cannot be negative.")
+
+    val makeError = if (attemptedSubmit && make.isBlank()) makeErrText else null
+    val modelError = if (attemptedSubmit && model.isBlank()) modelErrText else null
+    val normalizedPlate = plate.trim().uppercase()
+    val plateDuplicate = normalizedPlate.isNotBlank() && vehicles.any {
+        it.id != existing?.id && it.plate.trim().uppercase() == normalizedPlate
+    }
+    val plateError = when {
+        plateDuplicate -> plateDupErrText
+        attemptedSubmit && plate.isBlank() -> plateErrText
+        else -> null
+    }
+    val parsedYear = yearText.toIntOrNull()
+    val yearInvalid = (yearText.isNotBlank() && (parsedYear == null || parsedYear !in 1900..maxYear)) ||
+        (attemptedSubmit && (parsedYear == null || parsedYear !in 1900..maxYear))
+    val yearError = if (yearInvalid) yearErrText else null
+
+    val parsedOdometer = DateUtils.parseLong(odometerText)
+    val odometerError = if (existing != null) null else when {
+        odometerText.isNotBlank() && parsedOdometer == null -> odoNumErr
+        parsedOdometer != null && parsedOdometer < 0L -> odoNegErr
+        attemptedSubmit && odometerText.isBlank() -> odoEmptyErr
+        else -> null
+    }
+    val showCapacityError = attemptedSubmit
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
@@ -112,25 +145,22 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     }
 
     fun save() {
-        val year = yearText.toIntOrNull() ?: 0
-        val odometer = DateUtils.parseLong(odometerText)
+        attemptedSubmit = true
+        val year = parsedYear ?: 0
+        val odometer = parsedOdometer
         val parsedSources = sources.map { it.kind to DateUtils.parseNumber(it.capacity) }
         val capacityInvalid = parsedSources.any { (_, cap) -> cap == null || cap < 1.0 || cap > 300.0 }
-        odometerError = if (existing != null) null else when {
-            odometerText.isBlank() -> odoEmptyErr
-            odometer == null -> odoNumErr
-            odometer < 0L -> odoNegErr
-            else -> null
-        }
-        showCapacityError = capacityInvalid
+        val odoInvalid = existing == null && (odometerText.isBlank() || odometer == null || odometer < 0L)
         val sourceErrors = Validation.powerSources(parsedSources)
             .filterNot { it.startsWith("Pojemność") }
-        val firstCap = parsedSources.firstOrNull()?.second ?: 0.0
-        val otherErrors = Validation.vehicle(make, model, plate, year, firstCap)
-            .filterNot { it.startsWith("Pojemność") } + sourceErrors
-        error = otherErrors.takeIf { it.isNotEmpty() }?.joinToString(" ")
-        if (otherErrors.isNotEmpty() || odometerError != null || capacityInvalid) {
+        val fieldsInvalid = make.isBlank() || model.isBlank() || plate.isBlank() || plateDuplicate || year !in 1900..maxYear
+        error = sourceErrors.takeIf { it.isNotEmpty() }?.joinToString(" ")
+        if (fieldsInvalid || sourceErrors.isNotEmpty() || odoInvalid || capacityInvalid) {
             return
+        }
+        val oldPhoto = existing?.photoPath
+        if (oldPhoto != null && oldPhoto != photoPath) {
+            runCatching { File(oldPhoto).delete() }
         }
         run {
             vm.saveVehicle(
@@ -183,13 +213,50 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                 )
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FormTextField(make, { make = it }, tr("Marka", "Make"), Modifier.weight(1f), placeholder = tr("np. Marka", "e.g. Make"))
-                    FormTextField(model, { model = it }, tr("Model", "Model"), Modifier.weight(1f), placeholder = tr("np. Model", "e.g. Model"))
+                    FormTextField(
+                        make, { make = it }, tr("Marka", "Make"), Modifier.weight(1f),
+                        placeholder = tr("np. Marka", "e.g. Make"),
+                        isError = makeError != null, supportingText = makeError
+                    )
+                    FormTextField(
+                        model, { model = it }, tr("Model", "Model"), Modifier.weight(1f),
+                        placeholder = tr("np. Model", "e.g. Model"),
+                        isError = modelError != null, supportingText = modelError
+                    )
                 }
-                Spacer(Modifier.height(16.dp))
-                FormTextField(plate, { plate = it }, tr("Numer rejestracyjny", "License plate"), Modifier.fillMaxWidth(), placeholder = tr("np. RZ 12345", "e.g. AB 12345"))
-                Spacer(Modifier.height(16.dp))
-                FormTextField(yearText, { yearText = it }, tr("Rocznik", "Year"), Modifier.fillMaxWidth(), placeholder = tr("np. 2020", "e.g. 2020"), keyboardType = KeyboardType.Number)
+                Spacer(Modifier.height(14.dp))
+                FormTextField(
+                    plate, { plate = it }, tr("Numer rejestracyjny", "License plate"), Modifier.fillMaxWidth(),
+                    placeholder = tr("np. RZ 12345", "e.g. AB 12345"),
+                    isError = plateError != null, supportingText = plateError
+                )
+                Spacer(Modifier.height(14.dp))
+                if (existing == null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FormTextField(
+                            yearText, { yearText = it }, tr("Rocznik", "Year"), Modifier.weight(1f),
+                            placeholder = tr("np. 2020", "e.g. 2020"), keyboardType = KeyboardType.Number,
+                            isError = yearError != null, supportingText = yearError
+                        )
+                        FormTextField(
+                            value = odometerText,
+                            onValueChange = { odometerText = it },
+                            label = tr("Przebieg", "Odometer"),
+                            modifier = Modifier.weight(1f),
+                            placeholder = tr("np. 150000", "e.g. 150000"),
+                            keyboardType = KeyboardType.Number,
+                            suffix = "km",
+                            isError = odometerError != null,
+                            supportingText = odometerError
+                        )
+                    }
+                } else {
+                    FormTextField(
+                        yearText, { yearText = it }, tr("Rocznik", "Year"), Modifier.fillMaxWidth(),
+                        placeholder = tr("np. 2020", "e.g. 2020"), keyboardType = KeyboardType.Number,
+                        isError = yearError != null, supportingText = yearError
+                    )
+                }
 
                 Spacer(Modifier.height(22.dp))
                 SectionTitle(tr("Źródła zasilania", "Power sources"), sources.size.toString() + "/2")
@@ -224,23 +291,6 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                     Spacer(Modifier.height(12.dp))
                 }
 
-                if (existing == null) {
-                    Spacer(Modifier.height(10.dp))
-                    SectionTitle(tr("Aktualny przebieg", "Current odometer"))
-                    Spacer(Modifier.height(12.dp))
-                    FormTextField(
-                        value = odometerText,
-                        onValueChange = { odometerText = it },
-                        label = tr("Przebieg", "Odometer"),
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = tr("np. 150000", "e.g. 150000"),
-                        keyboardType = KeyboardType.Number,
-                        suffix = "km",
-                        isError = odometerError != null,
-                        supportingText = odometerError
-                    )
-                }
-
                 if (error != null) {
                     ErrorText(error!!)
                 }
@@ -249,7 +299,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                 if (existing != null) {
                     Spacer(Modifier.height(4.dp))
                     Button(
-                        onClick = { vm.deleteVehicle(existing.id, onDone = onDone) },
+                        onClick = { showDeleteConfirm = true },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -265,6 +315,39 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                 Spacer(Modifier.height(36.dp))
             }
         }
+    }
+
+    if (showDeleteConfirm && existing != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(tr("Usunąć pojazd?", "Delete vehicle?")) },
+            text = {
+                Text(
+                    tr(
+                        "Usunięcie pojazdu ${existing.displayName} trwale skasuje także całą jego historię tankowań, wydatków i przypomnień.",
+                        "Deleting ${existing.displayName} will permanently remove all its refuelings, expenses, and reminders."
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirm = false
+                        vm.deleteVehicle(existing.id, onDone = onDone)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(tr("Usuń", "Delete"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
     }
 
     val cropUri = pendingCropUri

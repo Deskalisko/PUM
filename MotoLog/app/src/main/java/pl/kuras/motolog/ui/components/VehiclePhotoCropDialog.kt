@@ -6,8 +6,10 @@ import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,6 +60,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.kuras.motolog.domain.logic.PhotoCropMath
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
@@ -309,6 +312,23 @@ fun VehiclePhotoCropDialog(
                                 )
                             }
                         }
+                    }
+                }
+                if (LocalAccessibilitySettings.current.simpleGestures && bmp != null) {
+                    val stepPx = 40f
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilledTonalButton(onClick = { applyTransform(scale, offsetX - stepPx, offsetY) }, modifier = Modifier.weight(1f)) { Text("←") }
+                        FilledTonalButton(onClick = { applyTransform(scale, offsetX, offsetY - stepPx) }, modifier = Modifier.weight(1f)) { Text("↑") }
+                        FilledTonalButton(onClick = { applyTransform(scale, offsetX, offsetY + stepPx) }, modifier = Modifier.weight(1f)) { Text("↓") }
+                        FilledTonalButton(onClick = { applyTransform(scale, offsetX + stepPx, offsetY) }, modifier = Modifier.weight(1f)) { Text("→") }
+                        FilledTonalButton(onClick = { applyTransform(scale - 0.25f, offsetX, offsetY) }, modifier = Modifier.weight(1f)) { Text("−") }
+                        FilledTonalButton(onClick = { applyTransform(scale + 0.25f, offsetX, offsetY) }, modifier = Modifier.weight(1f)) { Text("+") }
                     }
                 }
             }

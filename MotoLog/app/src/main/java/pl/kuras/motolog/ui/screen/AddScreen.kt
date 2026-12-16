@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +45,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
                 subtitle = tr("Paliwo lub ładowanie", "Fuel or charging"),
                 iconRes = MotoIcons.LocalGasStation,
                 container = MaterialTheme.colorScheme.primaryContainer,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onFuel,
                 modifier = Modifier.weight(1f)
             )
@@ -52,7 +54,7 @@ fun AddSheet(onDismiss: () -> Unit, onFuel: () -> Unit, onExpense: () -> Unit) {
                 subtitle = tr("Serwis, polisa, leasing", "Service, policy, leasing"),
                 iconRes = MotoIcons.ReceiptLong,
                 container = MaterialTheme.colorScheme.secondaryContainer,
-                tint = MaterialTheme.colorScheme.secondary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 onClick = onExpense,
                 modifier = Modifier.weight(1f)
             )
@@ -74,12 +76,12 @@ private fun AddOption(
     Card(
         onClick = onClick,
         modifier = modifier.height(140.dp),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(Modifier.padding(16.dp)) {
             Box(
-                Modifier.size(48.dp).background(container, MaterialTheme.shapes.small),
+                Modifier.size(48.dp).background(container, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(painterResource(iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))

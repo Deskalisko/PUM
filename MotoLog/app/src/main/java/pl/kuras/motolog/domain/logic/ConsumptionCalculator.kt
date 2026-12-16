@@ -8,7 +8,8 @@ data class ConsumptionPoint(
     val odometer: Long,
     val consumption: Double,
     val fromDate: Long = date,
-    val distanceKm: Long = 0L
+    val distanceKm: Long = 0L,
+    val amount: Double = 0.0
 )
 
 data class ConsumptionResult(
@@ -19,7 +20,7 @@ data class ConsumptionResult(
 object ConsumptionCalculator {
 
     fun compute(points: List<RefuelingPoint>): ConsumptionResult {
-        val sorted = points.filter { it.odometer != null }.sortedWith(compareBy({ it.date }, { it.entryId }))
+        val sorted = points.filter { it.odometer != null }.sortedWith(compareBy({ it.date }, { it.odometer }, { it.entryId }))
         val result = mutableListOf<ConsumptionPoint>()
         var lastFull: RefuelingPoint? = null
         var pendingAmount = 0.0
@@ -42,7 +43,8 @@ object ConsumptionCalculator {
             if (previous != null && currentOdometer != null && previousOdometer != null) {
                 val distance = currentOdometer - previousOdometer
                 if (distance > 0) {
-                    val consumption = (pendingAmount + point.amount) / distance.toDouble() * 100.0
+                    val totalAmount = pendingAmount + point.amount
+                    val consumption = totalAmount / distance.toDouble() * 100.0
                     result.add(
                         ConsumptionPoint(
                             entryId = point.entryId,
@@ -50,7 +52,8 @@ object ConsumptionCalculator {
                             odometer = currentOdometer,
                             consumption = consumption,
                             fromDate = previous.date,
-                            distanceKm = distance
+                            distanceKm = distance,
+                            amount = totalAmount
                         )
                     )
                 }

@@ -29,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -153,14 +154,14 @@ fun HistoryScreen(
                         }
                     }
                     item {
-                        val heroInk = MaterialTheme.colorScheme.onPrimary
-                        val heroMuted = heroInk.copy(alpha = 0.72f)
-                        Box(
-                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
-                                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.onPrimaryContainer, MaterialTheme.colorScheme.primary)))
-                                .padding(18.dp)
+                        val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
+                        val heroMuted = heroInk.copy(alpha = 0.78f)
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = MaterialTheme.shapes.extraLarge,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column {
                                     Text(tr("WSZYSTKIE WPISY", "ALL ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                                     Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
@@ -302,20 +303,20 @@ fun HistoryScreen(
                 }
             }
             item {
-                val heroInk = MaterialTheme.colorScheme.onPrimary
-                val heroMuted = heroInk.copy(alpha = 0.72f)
-                Box(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
-                        .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.onPrimaryContainer, MaterialTheme.colorScheme.primary)))
-                        .padding(18.dp)
+                val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
+                val heroMuted = heroInk.copy(alpha = 0.78f)
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text("WSZYSTKIE WPISY", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                            Text(tr("WSZYSTKIE WPISY", "ALL ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                             Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("ŁĄCZNE KOSZTY", style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                            Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
                             Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
                         }
                     }

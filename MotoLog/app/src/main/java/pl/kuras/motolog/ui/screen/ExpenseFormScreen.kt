@@ -300,12 +300,83 @@ fun ExpenseFormScreen(
         performSave()
     }
 
+    var attemptedSubmit by remember { mutableStateOf(false) }
+
+    val positiveCostErr = tr("Podaj kwotę większą od 0.", "Enter an amount > 0.")
+    val nonNegativeErr = tr("Wartość nie może być ujemna.", "Value cannot be negative.")
+    val invalidNumErr = tr("Wpisz poprawną liczbę.", "Enter a valid number.")
+    val installmentOrderErr = tr("Liczba rat ≥ nr raty.", "Total ≥ installment #.")
+    val intervalErr = tr("Podaj liczbę ≥ 1.", "Enter a number ≥ 1.")
+
+    val parsedCost = DateUtils.parseMoneyToGrosze(costText)
+    val costError = when {
+        costText.isNotBlank() && (parsedCost == null || parsedCost <= 0L) -> positiveCostErr
+        attemptedSubmit && (parsedCost == null || parsedCost <= 0L) -> positiveCostErr
+        else -> null
+    }
+    val parsedOdo = DateUtils.parseLong(odometerText)
+    val odoError = when {
+        odometerText.isBlank() -> null
+        parsedOdo == null -> invalidNumErr
+        parsedOdo < 0L -> nonNegativeErr
+        else -> null
+    }
+    val parsedParts = DateUtils.parseMoneyToGrosze(partsCostText)
+    val partsError = when {
+        partsCostText.isBlank() || category != ExpenseCategory.SERVICE -> null
+        parsedParts == null -> invalidNumErr
+        parsedParts < 0L -> nonNegativeErr
+        else -> null
+    }
+    val parsedLabor = DateUtils.parseMoneyToGrosze(laborCostText)
+    val laborError = when {
+        laborCostText.isBlank() || category != ExpenseCategory.SERVICE -> null
+        parsedLabor == null -> invalidNumErr
+        parsedLabor < 0L -> nonNegativeErr
+        else -> null
+    }
+    val parsedServiceNextOdo = DateUtils.parseLong(serviceNextOdometerText)
+    val serviceNextOdoError = when {
+        serviceNextOdometerText.isBlank() || category != ExpenseCategory.SERVICE -> null
+        parsedServiceNextOdo == null -> invalidNumErr
+        parsedServiceNextOdo < 0L -> nonNegativeErr
+        else -> null
+    }
+    val parsedInstNo = installmentNoText.toIntOrNull()
+    val parsedInstTotal = installmentsTotalText.toIntOrNull()
+    val instNoError = when {
+        installmentNoText.isBlank() || category != ExpenseCategory.LEASING -> null
+        parsedInstNo == null || parsedInstNo < 1 -> intervalErr
+        else -> null
+    }
+    val instTotalError = when {
+        installmentsTotalText.isBlank() || category != ExpenseCategory.LEASING -> null
+        parsedInstTotal == null || parsedInstTotal < 1 -> intervalErr
+        parsedInstNo != null && parsedInstTotal < parsedInstNo -> installmentOrderErr
+        else -> null
+    }
+    val parsedCustomInterval = intervalMonthsText.toIntOrNull()
+    val customIntervalError = when {
+        (category != ExpenseCategory.LEASING && category != ExpenseCategory.OTHER) || recurrence != Recurrence.CUSTOM -> null
+        intervalMonthsText.isNotBlank() && (parsedCustomInterval == null || parsedCustomInterval < 1) -> intervalErr
+        attemptedSubmit && (parsedCustomInterval == null || parsedCustomInterval < 1) -> intervalErr
+        else -> null
+    }
+
     fun save() {
-        val cost = DateUtils.parseMoneyToGrosze(costText)
+        attemptedSubmit = true
+        val cost = parsedCost
         if (cost == null || cost <= 0) {
             error = costRequiredErr
             return
         }
+        if (odoError != null || partsError != null || laborError != null || serviceNextOdoError != null ||
+            instNoError != null || instTotalError != null || customIntervalError != null
+        ) {
+            error = null
+            return
+        }
+        error = null
         val nextDateForReminder = when (category) {
             ExpenseCategory.INSURANCE -> validUntil
             ExpenseCategory.INSPECTION -> inspectionNext
@@ -338,7 +409,8 @@ fun ExpenseFormScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FormTextField(
                         costText, { costText = it }, tr("Kwota", "Amount"), Modifier.weight(1f),
-                        placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
+                        placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł",
+                        isError = costError != null, supportingText = costError
                     )
                     FormDateField(tr("Data", "Date"), date, onDate = { newDate ->
                         val previousDefault = defaultEndDate(date)
@@ -406,22 +478,39 @@ fun ExpenseFormScreen(
                             FormTextField(workshop, { workshop = it }, tr("Warsztat", "Workshop"), Modifier.fillMaxWidth())
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormTextField(partsCostText, { partsCostText = it }, tr("Koszt części", "Parts cost"), Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
-                                FormTextField(laborCostText, { laborCostText = it }, tr("Robocizna", "Labor cost"), Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł")
+                                FormTextField(
+                                    partsCostText, { partsCostText = it }, tr("Koszt części", "Parts cost"),
+                                    Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł",
+                                    isError = partsError != null, supportingText = partsError
+                                )
+                                FormTextField(
+                                    laborCostText, { laborCostText = it }, tr("Robocizna", "Labor cost"),
+                                    Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł",
+                                    isError = laborError != null, supportingText = laborError
+                                )
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 FormDateField(tr("Data następnego serwisu", "Next service date"), serviceNext.takeIf { it > 0 }, onDate = { serviceNext = it }, modifier = Modifier.weight(1f))
                                 FormTextField(
-                                    serviceNextOdometerText, { serviceNextOdometerText = it }, "Przebieg następnego",
-                                    Modifier.weight(1f), placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
+                                    serviceNextOdometerText, { serviceNextOdometerText = it }, tr("Przebieg następnego", "Next service odometer"),
+                                    Modifier.weight(1f), placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km",
+                                    isError = serviceNextOdoError != null, supportingText = serviceNextOdoError
                                 )
                             }
                         }
                         ExpenseCategory.LEASING -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FormTextField(installmentNoText, { installmentNoText = it }, tr("Nr raty", "Installment #"), Modifier.weight(1f), placeholder = "1", keyboardType = KeyboardType.Number)
-                                FormTextField(installmentsTotalText, { installmentsTotalText = it }, tr("Liczba rat", "Total installments"), Modifier.weight(1f), placeholder = "36", keyboardType = KeyboardType.Number)
+                                FormTextField(
+                                    installmentNoText, { installmentNoText = it }, tr("Nr raty", "Installment #"),
+                                    Modifier.weight(1f), placeholder = "1", keyboardType = KeyboardType.Number,
+                                    isError = instNoError != null, supportingText = instNoError
+                                )
+                                FormTextField(
+                                    installmentsTotalText, { installmentsTotalText = it }, tr("Liczba rat", "Total installments"),
+                                    Modifier.weight(1f), placeholder = "36", keyboardType = KeyboardType.Number,
+                                    isError = instTotalError != null, supportingText = instTotalError
+                                )
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -446,7 +535,9 @@ fun ExpenseFormScreen(
                                         tr("Co ile", "Every"),
                                         Modifier.weight(1f),
                                         placeholder = "2",
-                                        keyboardType = KeyboardType.Number
+                                        keyboardType = KeyboardType.Number,
+                                        isError = customIntervalError != null,
+                                        supportingText = customIntervalError
                                     )
                                     Box(Modifier.weight(1f)) {
                                         FormPicker(tr("Jednostka", "Unit"), intervalUnit.label(isEn), onClick = { showUnitMenu = true })
@@ -491,7 +582,9 @@ fun ExpenseFormScreen(
                                             tr("Co ile", "Every"),
                                             Modifier.weight(1f),
                                             placeholder = "2",
-                                            keyboardType = KeyboardType.Number
+                                            keyboardType = KeyboardType.Number,
+                                            isError = customIntervalError != null,
+                                            supportingText = customIntervalError
                                         )
                                         Box(Modifier.weight(1f)) {
                                             FormPicker(tr("Jednostka", "Unit"), intervalUnit.label(isEn), onClick = { showUnitMenu = true })
@@ -516,7 +609,8 @@ fun ExpenseFormScreen(
                 Spacer(Modifier.height(14.dp))
                 FormTextField(
                     odometerText, { odometerText = it }, tr("Przebieg · opcjonalnie", "Odometer · optional"), Modifier.fillMaxWidth(),
-                    placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
+                    placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km",
+                    isError = odoError != null, supportingText = odoError
                 )
 
                 Spacer(Modifier.height(22.dp))

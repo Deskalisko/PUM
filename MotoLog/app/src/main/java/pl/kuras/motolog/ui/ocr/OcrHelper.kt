@@ -13,14 +13,20 @@ object OcrHelper {
         onComplete: () -> Unit = {},
         onResult: (String) -> Unit
     ) {
+        var client: com.google.mlkit.vision.text.TextRecognizer? = null
         try {
             val image = InputImage.fromFilePath(context, uri)
-            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                .process(image)
+            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            client = recognizer
+            recognizer.process(image)
                 .addOnSuccessListener { result -> onResult(result.text) }
                 .addOnFailureListener { onResult("") }
-                .addOnCompleteListener { onComplete() }
+                .addOnCompleteListener {
+                    runCatching { recognizer.close() }
+                    onComplete()
+                }
         } catch (_: Exception) {
+            runCatching { client?.close() }
             onResult("")
             onComplete()
         }

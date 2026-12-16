@@ -28,7 +28,9 @@ motolog_demo_flota.csv
 # Android Studio & Gradle
 # ==========================================
 # Pliki budowania
+*.apk
 *.aab
+.wrangler/
 *.ap_
 *.dex
 *.class
@@ -60,3 +62,4 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+graphify-out

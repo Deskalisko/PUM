@@ -348,5 +348,9 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
         entryDao.deleteById(id)
     }
 
+    suspend fun deleteAllData() = db.withTransaction {
+        vehicleDao.deleteAll()
+    }
+
     suspend fun <T> runInTransaction(block: suspend () -> T): T = db.withTransaction { block() }
 }

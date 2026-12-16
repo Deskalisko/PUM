@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,7 +72,7 @@ fun VehicleSelector(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Column(Modifier.padding(8.dp)) {
                     Text(
@@ -85,6 +86,10 @@ fun VehicleSelector(
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .clip(MaterialTheme.shapes.medium)
+                                .background(
+                                    if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                    else androidx.compose.ui.graphics.Color.Transparent
+                                )
                                 .clickable { onSelect(v.id); expanded = false }
                                 .padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -130,7 +135,7 @@ fun VehicleSelector(
                         }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    TextButton(onClick = { expanded = false; onAddVehicle() }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onClick = { expanded = false; onAddVehicle() }, modifier = Modifier.fillMaxWidth()) {
                         Icon(painterResource(MotoIcons.Add), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(tr("Dodaj pojazd", "Add vehicle"))

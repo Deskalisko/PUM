@@ -13,14 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,18 +37,25 @@ private data class CategoryOption(
     val titleEn: String,
     val subtitlePl: String,
     val subtitleEn: String,
-    @DrawableRes val iconRes: Int,
-    val container: Color,
-    val tint: Color
+    @DrawableRes val iconRes: Int
 )
 
 private val options = listOf(
-    CategoryOption(ExpenseCategory.INSURANCE, "Polisa", "Insurance", "OC, AC, NNW, Assistance", "Liability, comprehensive, roadside", MotoIcons.Shield, Color(0xFF3E3052), Color(0xFFD8BCFA)),
-    CategoryOption(ExpenseCategory.INSPECTION, "Przegląd", "Inspection", "Badanie i następny termin", "Technical check & next due date", MotoIcons.Check, Color(0xFF123A47), Color(0xFF8BD9F8)),
-    CategoryOption(ExpenseCategory.SERVICE, "Serwis", "Service", "Naprawy, części i warsztat", "Repairs, parts & workshop", MotoIcons.Build, Color(0xFF2B471A), Color(0xFFBDF56F)),
-    CategoryOption(ExpenseCategory.LEASING, "Leasing / rata", "Leasing / loan", "Cykliczna płatność", "Recurring payment", MotoIcons.Payments, Color(0xFF571716), Color(0xFFFFB4AB)),
-    CategoryOption(ExpenseCategory.OTHER, "Inny", "Other", "Własna nazwa i termin", "Custom name & due date", MotoIcons.MoreHoriz, Color(0xFF1E251C), Color(0xFFA8B4A4))
+    CategoryOption(ExpenseCategory.INSURANCE, "Polisa", "Insurance", "OC, AC, NNW, Assistance", "Liability, comprehensive, roadside", MotoIcons.Shield),
+    CategoryOption(ExpenseCategory.INSPECTION, "Przegląd", "Inspection", "Badanie i następny termin", "Technical check & next due date", MotoIcons.Check),
+    CategoryOption(ExpenseCategory.SERVICE, "Serwis", "Service", "Naprawy, części i warsztat", "Repairs, parts & workshop", MotoIcons.Build),
+    CategoryOption(ExpenseCategory.LEASING, "Leasing / rata", "Leasing / loan", "Cykliczna płatność", "Recurring payment", MotoIcons.Payments),
+    CategoryOption(ExpenseCategory.OTHER, "Inny", "Other", "Własna nazwa i termin", "Custom name & due date", MotoIcons.MoreHoriz)
 )
+
+@Composable
+private fun categoryColors(category: ExpenseCategory): Pair<Color, Color> = when (category) {
+    ExpenseCategory.INSURANCE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    ExpenseCategory.INSPECTION -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    ExpenseCategory.SERVICE -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+    ExpenseCategory.LEASING -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+    ExpenseCategory.OTHER -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
+}
 
 @Composable
 fun ExpenseCategorySheet(onDismiss: () -> Unit, onSelect: (ExpenseCategory) -> Unit) {
@@ -81,6 +86,7 @@ private fun CategoryRow(first: CategoryOption, second: CategoryOption, onSelect:
 
 @Composable
 private fun CategoryCard(option: CategoryOption, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val (container, tint) = categoryColors(option.category)
     Card(
         onClick = onClick,
         modifier = modifier.height(132.dp),
@@ -89,10 +95,10 @@ private fun CategoryCard(option: CategoryOption, modifier: Modifier = Modifier, 
     ) {
         Column(Modifier.padding(14.dp)) {
             Box(
-                Modifier.size(46.dp).background(option.container, MaterialTheme.shapes.small),
+                Modifier.size(46.dp).background(container, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(option.iconRes), contentDescription = null, tint = option.tint, modifier = Modifier.size(22.dp))
+                Icon(painterResource(option.iconRes), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.height(10.dp))
             Text(tr(option.titlePl, option.titleEn), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -109,20 +115,13 @@ private fun CategoryCard(option: CategoryOption, modifier: Modifier = Modifier, 
 
 @Composable
 fun ChangeCategoryButton(onClick: () -> Unit) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(tr("Zmień rodzaj wydatku", "Change expense category")) },
-        leadingIcon = {
-            Icon(
-                painterResource(MotoIcons.ArrowForward),
-                contentDescription = null,
-                modifier = Modifier.size(AssistChipDefaults.IconSize)
-            )
-        },
-        colors = AssistChipDefaults.assistChipColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            labelColor = MaterialTheme.colorScheme.primary,
-            leadingIconContentColor = MaterialTheme.colorScheme.primary
+    FilledTonalButton(onClick = onClick) {
+        Icon(
+            painterResource(MotoIcons.ArrowForward),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
         )
-    )
+        Spacer(Modifier.width(6.dp))
+        Text(tr("Zmień rodzaj wydatku", "Change expense category"))
+    }
 }

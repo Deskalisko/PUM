@@ -3,6 +3,7 @@ package pl.kuras.motolog.domain.logic
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.FuelKind
 import pl.kuras.motolog.domain.model.Vehicle
+import kotlin.math.roundToLong
 
 data class SourceFuelLevel(
     val sourceId: Long,
@@ -22,13 +23,6 @@ data class FuelLevelEstimate(
     val daysSinceLastEntry: Long
 )
 
-
-
-
-
-
-
-
 object FuelLevelEstimator {
 
     fun estimate(
@@ -37,61 +31,50 @@ object FuelLevelEstimator {
         todayEpochDay: Long,
         window: ConsumptionWindow = ConsumptionWindow.LAST_THREE
     ): FuelLevelEstimate {
-        val summary = RangeEstimator.summarize(vehicle, entries, window)
         val withOdometer = entries.filter { it.odometer != null }
-        val odometers = withOdometer.mapNotNull { it.odometer }
-        val maxOdometer = odometers.maxOrNull() ?: vehicle.initialOdometer
-        val minOdometer = minOf(vehicle.initialOdometer, odometers.minOrNull() ?: vehicle.initialOdometer)
+        val recentWindow = withOdometer.filter { it.date >= todayEpochDay - 180L }
+        val paceSource = if (recentWindow.size >= 2) recentWindow else withOdometer
 
-        val dailyKm = if (withOdometer.size >= 2) {
-            val dateSpan = (withOdometer.maxOf { it.date } - withOdometer.minOf { it.date }).coerceAtLeast(1L)
-            ((maxOdometer - minOdometer).toDouble() / dateSpan.toDouble()).coerceIn(0.0, 300.0)
+        val maxEntry = withOdometer.maxWithOrNull(compareBy({ it.date }, { it.odometer ?: -1L }, { it.id }))
+        val maxOdometer = maxEntry?.odometer ?: vehicle.initialOdometer
+
+        val dailyKm = if (paceSource.size >= 2) {
+            val paceMax = paceSource.maxWithOrNull(compareBy({ it.date }, { it.odometer ?: -1L }, { it.id }))!!
+            val paceMin = paceSource.minWithOrNull(compareBy({ it.date }, { it.odometer ?: -1L }, { it.id }))!!
+            val dateSpan = (paceMax.date - paceMin.date).coerceAtLeast(1L)
+            val kmSpan = ((paceMax.odometer ?: maxOdometer) - minOf(vehicle.initialOdometer, paceMin.odometer ?: maxOdometer)).coerceAtLeast(0L)
+            (kmSpan.toDouble() / dateSpan.toDouble()).coerceIn(0.0, 300.0)
         } else 0.0
 
         val lastEntryDate = entries.maxOfOrNull { it.date } ?: todayEpochDay
         val daysSinceLastEntry = (todayEpochDay - lastEntryDate).coerceAtLeast(0L)
         val projectedKm = dailyKm * daysSinceLastEntry.toDouble()
+        val estimatedTodayOdometer = maxOdometer + projectedKm.roundToLong()
 
-        val levels = summary.perSource.mapNotNull { sourceRange ->
-            val average = sourceRange.average ?: return@mapNotNull null
-            val lastFull = entries
-                .filter {
-                    it.refueling?.sourceId == sourceRange.sourceId &&
-                        it.refueling?.full == true &&
-                        it.odometer != null
-                }
-                .maxByOrNull { it.date }
-                ?: return@mapNotNull null
+        val snapshot = VehicleRangeEngine.evaluate(
+            vehicle = vehicle,
+            entries = entries,
+            currentOdometer = estimatedTodayOdometer,
+            window = window
+        )
 
-            val knownKm = (maxOdometer - (lastFull.odometer ?: maxOdometer)).coerceAtLeast(0L)
-            val estimatedKm = knownKm + projectedKm
-            val used = estimatedKm / 100.0 * average
-            
-            val partialAdded = entries
-                .filter {
-                    it.date > lastFull.date &&
-                        it.refueling?.sourceId == sourceRange.sourceId &&
-                        it.refueling?.full == false
-                }
-                .sumOf { it.refueling?.amount ?: 0.0 }
-            val remaining = (sourceRange.capacity - used + partialAdded).coerceIn(0.0, sourceRange.capacity)
-
+        val levels = snapshot.perSource.mapNotNull { state ->
+            val avg = state.average ?: return@mapNotNull null
+            val rng = state.rangeKm ?: return@mapNotNull null
             SourceFuelLevel(
-                sourceId = sourceRange.sourceId,
-                kind = sourceRange.kind,
-                capacity = sourceRange.capacity,
-                average = average,
-                remaining = remaining,
-                rangeKm = if (average > 0.0) remaining / average * 100.0 else 0.0
+                sourceId = state.sourceId,
+                kind = state.kind,
+                capacity = state.effectiveCapacity,
+                average = avg,
+                remaining = state.remaining,
+                rangeKm = rng
             )
         }
 
-        val capacitySum = levels.sumOf { it.capacity }
-        val remainingSum = levels.sumOf { it.remaining }
         return FuelLevelEstimate(
             perSource = levels,
-            totalRangeKm = levels.sumOf { it.rangeKm },
-            gauge = if (capacitySum > 0.0) (remainingSum / capacitySum).toFloat().coerceIn(0f, 1f) else 0f,
+            totalRangeKm = snapshot.totalRemainingKm,
+            gauge = snapshot.gauge,
             dailyKm = dailyKm,
             projectedKm = projectedKm,
             daysSinceLastEntry = daysSinceLastEntry

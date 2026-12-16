@@ -31,6 +31,9 @@ interface VehicleDao {
     @Delete
     suspend fun delete(vehicle: VehicleEntity)
 
+    @Query("DELETE FROM vehicle")
+    suspend fun deleteAll()
+
     @Query("SELECT COUNT(*) FROM vehicle")
     suspend fun count(): Int
 }

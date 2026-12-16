@@ -1,5 +1,7 @@
 package pl.kuras.motolog.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -62,9 +64,11 @@ import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
+import pl.kuras.motolog.ui.theme.MotoLogTheme
 import pl.kuras.motolog.ui.screen.AddSheet
 import pl.kuras.motolog.ui.screen.AnalyticsScreen
 import pl.kuras.motolog.ui.screen.CalculatorScreen
@@ -114,19 +118,23 @@ fun MotoLogRoot(vm: AppViewModel = viewModel()) {
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val language by vm.appLanguage.collectAsStateWithLifecycle()
     val uiScale by vm.uiScale.collectAsStateWithLifecycle()
+    val accessibility by vm.accessibility.collectAsStateWithLifecycle()
     val baseDensity = LocalDensity.current
     val scaledDensity = remember(baseDensity, uiScale) {
         Density(density = baseDensity.density * uiScale.factor, fontScale = baseDensity.fontScale)
     }
     CompositionLocalProvider(
         LocalAppLanguage provides language,
+        LocalAccessibilitySettings provides accessibility,
         LocalDensity provides scaledDensity
     ) {
-        AdaptiveWindowContainer {
-            when {
-                !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
-                vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
-                else -> MainNavigation(vm)
+        MotoLogTheme(accessibility = accessibility) {
+            AdaptiveWindowContainer {
+                when {
+                    !onboarding -> OnboardingScreen(onDone = { vm.markOnboardingCompleted() })
+                    vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
+                    else -> MainNavigation(vm)
+                }
             }
         }
     }
@@ -168,12 +176,13 @@ private fun MainNavigation(vm: AppViewModel) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (!useRail && currentRoute in mainTabRoutes) {
-                Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = 0.dp
+                ) {
                     val navColors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -182,7 +191,6 @@ private fun MainNavigation(vm: AppViewModel) {
                     NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text(tr("Historia", "History")) }, colors = navColors)
                     NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = navColors)
                     NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = navColors)
-                    }
                 }
             }
         },
@@ -204,14 +212,14 @@ private fun MainNavigation(vm: AppViewModel) {
         Row(Modifier.fillMaxSize().padding(innerPadding)) {
             if (useRail && currentRoute in mainTabRoutes) {
                 val railColors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     header = {
                         Spacer(Modifier.height(8.dp))
                         FloatingActionButton(
@@ -231,57 +239,69 @@ private fun MainNavigation(vm: AppViewModel) {
                     NavigationRailItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = railColors)
                     NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = railColors)
                 }
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             }
+            val reduceMotion = LocalAccessibilitySettings.current.reduceMotion
             Box(Modifier.weight(1f).fillMaxSize()) {
                 NavHost(
                 navController = navController,
                 startDestination = Routes.HOME,
                 enterTransition = {
-                    val from = tabIndex(initialState.destination.route)
-                    val to = tabIndex(targetState.destination.route)
-                    if (from >= 0 && to >= 0 && from != to) {
-                        val forward = to > from
-                        slideInHorizontally(
-                            animationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
-                        ) { width ->
-                            if (forward) width else -width
-                        } + fadeIn(tween(200)) +
-                            scaleIn(initialScale = 0.94f, animationSpec = tween(280, easing = FastOutSlowInEasing))
-                    } else {
-                        fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 12 }
+                    if (reduceMotion) EnterTransition.None
+                    else {
+                        val from = tabIndex(initialState.destination.route)
+                        val to = tabIndex(targetState.destination.route)
+                        if (from >= 0 && to >= 0 && from != to) {
+                            val forward = to > from
+                            slideInHorizontally(
+                                animationSpec = spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
+                            ) { width ->
+                                if (forward) width else -width
+                            } + fadeIn(tween(200)) +
+                                scaleIn(initialScale = 0.94f, animationSpec = tween(280, easing = FastOutSlowInEasing))
+                        } else {
+                            fadeIn(tween(240)) +
+                                slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 5 } +
+                                scaleIn(initialScale = 0.96f, animationSpec = tween(280))
+                        }
                     }
                 },
                 exitTransition = {
-                    val from = tabIndex(initialState.destination.route)
-                    val to = tabIndex(targetState.destination.route)
-                    if (from >= 0 && to >= 0 && from != to) {
-                        val forward = to > from
-                        slideOutHorizontally(
-                            animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
-                        ) { width ->
-                            if (forward) -width / 3 else width / 3
-                        } + fadeOut(tween(160)) +
-                            scaleOut(targetScale = 1.03f, animationSpec = tween(260, easing = FastOutSlowInEasing))
-                    } else {
-                        fadeOut(tween(150))
+                    if (reduceMotion) ExitTransition.None
+                    else {
+                        val from = tabIndex(initialState.destination.route)
+                        val to = tabIndex(targetState.destination.route)
+                        if (from >= 0 && to >= 0 && from != to) {
+                            val forward = to > from
+                            slideOutHorizontally(
+                                animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+                            ) { width ->
+                                if (forward) -width / 3 else width / 3
+                            } + fadeOut(tween(160)) +
+                                scaleOut(targetScale = 1.03f, animationSpec = tween(260, easing = FastOutSlowInEasing))
+                        } else {
+                            fadeOut(tween(160)) +
+                                slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 10 }
+                        }
                     }
                 },
                 popEnterTransition = {
-                    fadeIn(tween(200)) +
+                    if (reduceMotion) EnterTransition.None
+                    else fadeIn(tween(200)) +
                         slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 8 } +
                         scaleIn(initialScale = 0.97f, animationSpec = tween(260))
                 },
                 popExitTransition = {
-                    fadeOut(tween(160)) +
+                    if (reduceMotion) ExitTransition.None
+                    else fadeOut(tween(160)) +
                         slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 8 }
                 }
             ) {
                 composable(Routes.HOME) {
                     HomeScreen(
                         vm = vm,
-                        onOpenHistory = { navController.navigate(Routes.HISTORY) },
-                        onOpenAnalytics = { navController.navigate(Routes.ANALYTICS) },
+                        onOpenHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
+                        onOpenAnalytics = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } },
                         onOpenCalculator = { navController.navigate(Routes.CALCULATOR) },
                         onAddVehicle = { navController.navigate(Routes.vehicle()) },
                         onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) },

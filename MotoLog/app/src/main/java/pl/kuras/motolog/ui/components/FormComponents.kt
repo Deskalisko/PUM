@@ -17,19 +17,17 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -53,23 +51,20 @@ import pl.kuras.motolog.ui.icons.MotoIcons
 
 @Composable
 fun SheetHeader(title: String, onClose: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            VerticalDragHandle()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 8.dp, top = 8.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onClose) {
+            Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
         }
-        Row(
-            Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onClose) {
-                Icon(painterResource(MotoIcons.Close), contentDescription = tr("Zamknij", "Close"))
-            }
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -100,24 +95,21 @@ fun FormCard(
     content: @Composable () -> Unit
 ) {
     val shape = MaterialTheme.shapes.large
-    val colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    val border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     if (onClick != null) {
-        OutlinedCard(
+        Card(
             onClick = onClick,
             modifier = modifier.fillMaxWidth(),
             shape = shape,
-            colors = colors,
-            border = border
+            colors = colors
         ) {
             Column(Modifier.padding(16.dp)) { content() }
         }
     } else {
-        OutlinedCard(
+        Card(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
-            colors = colors,
-            border = border
+            colors = colors
         ) {
             Column(Modifier.padding(16.dp)) { content() }
         }
@@ -151,8 +143,10 @@ fun FormTextField(
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-            unfocusedIndicatorColor = MaterialTheme.colorScheme.outline
+            errorContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            errorIndicatorColor = Color.Transparent
         ),
         modifier = modifier.fillMaxWidth()
     )
@@ -161,16 +155,18 @@ fun FormTextField(
 @Composable
 fun FormPicker(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier) {
-        OutlinedTextField(
+        TextField(
             value = value,
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
             trailingIcon = { Icon(painterResource(MotoIcons.KeyboardArrowDown), contentDescription = null) },
             shape = MaterialTheme.shapes.medium,
-            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
             ),
             modifier = Modifier.fillMaxWidth()
         )
@@ -206,7 +202,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, @DrawableRes iconRes: Int? 
 
 @Composable
 fun OutlineActionButton(text: String, onClick: () -> Unit) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().height(48.dp),
         shape = MaterialTheme.shapes.large
@@ -221,7 +217,7 @@ fun OutlineActionButton(text: String, onClick: () -> Unit) {
 fun SourceCardHeader(@DrawableRes iconRes: Int, title: String, subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(44.dp).clip(MaterialTheme.shapes.small)
+            Modifier.size(44.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {

@@ -7,8 +7,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,20 +21,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -57,8 +59,10 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
+import java.time.LocalDate
 
 @Composable
 fun MoreScreen(
@@ -69,7 +73,11 @@ fun MoreScreen(
     onOpenExpense: (Long, ExpenseCategory) -> Unit = { _, _ -> }
 ) {
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
+    val reminders by vm.reminders.collectAsStateWithLifecycle()
     val importingCsv by vm.importingCsv.collectAsStateWithLifecycle()
+    val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
+    val uiScale by vm.uiScale.collectAsStateWithLifecycle()
+
     val widthClass = LocalWindowWidthClass.current
     val isExpanded = widthClass == WindowWidthClass.Expanded
     var selectedPane by rememberSaveable { mutableStateOf("reminders") }
@@ -81,6 +89,12 @@ fun MoreScreen(
     var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showBugReportDialog by remember { mutableStateOf(false) }
+
+    val todayEpoch = LocalDate.now().toEpochDay()
+    val activeRemindersCount = remember(reminders, todayEpoch) {
+        reminders.count { it.date >= todayEpoch }
+    }
+    val settingsSummary = "${if (appLanguage == AppLanguage.EN) "EN" else "PL"} · ${(uiScale.factor * 100).toInt()}%"
 
     val exportOkMsg = tr("Wyeksportowano dane do CSV.", "Data exported to CSV.")
     val exportErrMsg = tr("Nie udało się zapisać pliku CSV.", "Could not save CSV file.")
@@ -118,54 +132,127 @@ fun MoreScreen(
 
     val launchImport = {
         try {
-            importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
+            importLauncher.launch(arrayOf("text/*", "text/csv", "text/comma-separated-values", "application/csv"))
         } catch (_: ActivityNotFoundException) {
             vm.showMessage(noFilePickerMsg)
+        }
+    }
+
+    val menuContent: @Composable (isTablet: Boolean) -> Unit = { isTablet ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = if (isTablet) 0.dp else 16.dp,
+                top = 12.dp,
+                end = if (isTablet) 0.dp else 16.dp,
+                bottom = if (isTablet) 24.dp else 96.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Text(tr("Więcej", "More"), style = MaterialTheme.typography.headlineMedium)
+            }
+            if (importingCsv) {
+                item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    QuickMoreTile(
+                        iconRes = MotoIcons.Notifications,
+                        title = tr("Przypomnienia", "Reminders"),
+                        subtitle = if (activeRemindersCount > 0) {
+                            tr("$activeRemindersCount aktywne", "$activeRemindersCount active")
+                        } else {
+                            tr("Brak terminów", "No due dates")
+                        },
+                        selected = isTablet && selectedPane == "reminders",
+                        onClick = {
+                            if (isTablet) selectedPane = "reminders" else onOpenReminders()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickMoreTile(
+                        iconRes = MotoIcons.Settings,
+                        title = tr("Ustawienia", "Settings"),
+                        subtitle = settingsSummary,
+                        selected = isTablet && selectedPane == "settings",
+                        onClick = {
+                            if (isTablet) selectedPane = "settings" else onOpenSettings()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            item {
+                MoreSectionLabel(tr("Dane i kopia", "Data & backup"))
+                Spacer(Modifier.height(6.dp))
+                MoreGroupSurface {
+                    MoreListRow(
+                        iconRes = MotoIcons.FileDownload,
+                        title = tr("Eksport do CSV", "Export to CSV"),
+                        subtitle = tr("Zapisz historię pojazdów", "Save vehicle history"),
+                        onClick = { selectedIds = emptySet(); showExportDialog = true }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    MoreListRow(
+                        iconRes = MotoIcons.FileUpload,
+                        title = tr("Import z CSV", "Import from CSV"),
+                        subtitle = tr("Wczytaj dane z pliku", "Load data from file"),
+                        onClick = launchImport
+                    )
+                }
+            }
+
+            item {
+                MoreSectionLabel(tr("Pomoc i aplikacja", "Help & app"))
+                Spacer(Modifier.height(6.dp))
+                MoreGroupSurface {
+                    MoreListRow(
+                        iconRes = MotoIcons.Edit,
+                        title = tr("Instruktor", "Guide"),
+                        subtitle = tr("Samouczek krok po kroku", "Step-by-step tutorial"),
+                        onClick = onOpenTutorial
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    MoreListRow(
+                        iconRes = MotoIcons.Info,
+                        title = tr("Zgłoś problem", "Report a problem"),
+                        subtitle = tr("Opis błędu i zrzut ekranu", "Bug description and screenshot"),
+                        onClick = { showBugReportDialog = true }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    MoreListRow(
+                        iconRes = MotoIcons.Shield,
+                        title = tr("Polityka prywatności", "Privacy policy"),
+                        subtitle = tr("Zasady przetwarzania danych", "Data processing policy"),
+                        onClick = { showPrivacyDialog = true }
+                    )
+                }
+            }
+
+            item {
+                Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        tr("MotoLog · 100% offline", "MotoLog · 100% offline"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 
     GlowSurface {
         if (isExpanded) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                LazyColumn(
-                    modifier = Modifier.weight(0.40f),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item {
-                        Spacer(Modifier.height(4.dp))
-                        Text(tr("Więcej", "More"), style = MaterialTheme.typography.headlineMedium)
-                        Text(tr("Dane, ustawienia i pomoc", "Data, settings and help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (importingCsv) {
-                        item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                    }
-                    item {
-                        MoreItem(
-                            MotoIcons.Notifications,
-                            tr("Przypomnienia", "Reminders"),
-                            tr("Terminy i powiadomienia", "Due dates & notifications"),
-                            onClick = { selectedPane = "reminders" },
-                            selected = selectedPane == "reminders"
-                        )
-                    }
-                    item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
-                    item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
-                    item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
-                    item { MoreItem(MotoIcons.Info, tr("Zgłoś problem", "Report a problem"), tr("Wyślij opis i zrzut ekranu", "Send description and screenshot"), { showBugReportDialog = true }) }
-                    item { MoreItem(MotoIcons.Shield, tr("Polityka prywatności", "Privacy policy"), tr("Informacje o danych offline", "Offline data information"), { showPrivacyDialog = true }) }
-                    item {
-                        MoreItem(
-                            MotoIcons.Settings,
-                            tr("Ustawienia", "Settings"),
-                            tr("Język, skala, przypomnienia", "Language, scale, reminders"),
-                            onClick = { selectedPane = "settings" },
-                            selected = selectedPane == "settings"
-                        )
-                    }
+                Box(Modifier.weight(0.40f).fillMaxSize()) {
+                    menuContent(true)
                 }
                 Box(Modifier.weight(0.60f).fillMaxSize()) {
                     if (selectedPane == "settings") {
@@ -176,27 +263,7 @@ fun MoreScreen(
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    Spacer(Modifier.height(4.dp))
-                    Text(tr("Więcej", "More"), style = MaterialTheme.typography.headlineMedium)
-                    Text(tr("Dane, ustawienia i pomoc", "Data, settings and help"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (importingCsv) {
-                    item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                }
-                item { MoreItem(MotoIcons.Notifications, tr("Przypomnienia", "Reminders"), tr("Terminy i powiadomienia", "Due dates & notifications"), onOpenReminders) }
-                item { MoreItem(MotoIcons.FileDownload, tr("Eksport danych", "Export data"), tr("Zapisz historię do CSV", "Save history to CSV"), { selectedIds = emptySet(); showExportDialog = true }) }
-                item { MoreItem(MotoIcons.FileUpload, tr("Import danych", "Import data"), tr("Wczytaj plik CSV", "Load CSV file"), launchImport) }
-                item { MoreItem(MotoIcons.Edit, tr("Instruktor", "Guide"), tr("Przejdź ponownie przez samouczek", "Walk through the tutorial again"), onOpenTutorial) }
-                item { MoreItem(MotoIcons.Info, tr("Zgłoś problem", "Report a problem"), tr("Wyślij opis i zrzut ekranu", "Send description and screenshot"), { showBugReportDialog = true }) }
-                item { MoreItem(MotoIcons.Shield, tr("Polityka prywatności", "Privacy policy"), tr("Informacje o danych offline", "Offline data information"), { showPrivacyDialog = true }) }
-                item { MoreItem(MotoIcons.Settings, tr("Ustawienia", "Settings"), tr("Język, skala, przypomnienia", "Language, scale, reminders"), onOpenSettings) }
-            }
+            menuContent(false)
         }
     }
 
@@ -297,9 +364,7 @@ fun MoreScreen(
                     }
                 }) { Text(tr("Otwórz", "Open")) }
             },
-            dismissButton = {
-                TextButton(onClick = { showPrivacyDialog = false }) { Text(tr("Anuluj", "Cancel")) }
-            }
+            dismissButton = { TextButton(onClick = { showPrivacyDialog = false }) { Text(tr("Anuluj", "Cancel")) } }
         )
     }
 
@@ -321,38 +386,100 @@ internal fun readCsvFileName(context: Context, uri: Uri): String {
 }
 
 @Composable
-private fun MoreItem(
+private fun QuickMoreTile(
     @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
+    selected: Boolean,
     onClick: () -> Unit,
-    selected: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
+            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
         )
     ) {
-        ListItem(
-            headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
-            supportingContent = {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            leadingContent = {
-                Box(
-                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(painterResource(iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
-                }
-            },
-            trailingContent = {
-                Icon(painterResource(MotoIcons.KeyboardArrowRight), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(iconRes),
+                    contentDescription = null,
+                    tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
+}
+
+@Composable
+private fun MoreSectionLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp)
+    )
+}
+
+@Composable
+private fun MoreGroupSurface(content: @Composable () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column { content() }
+    }
+}
+
+@Composable
+private fun MoreListRow(
+    @DrawableRes iconRes: Int,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    ListItem(
+        headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
+        supportingContent = {
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        leadingContent = {
+            Box(
+                Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painterResource(iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            }
+        },
+        trailingContent = {
+            Icon(painterResource(MotoIcons.KeyboardArrowRight), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick)
+    )
 }

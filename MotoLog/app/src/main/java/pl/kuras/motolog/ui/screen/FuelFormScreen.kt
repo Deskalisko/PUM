@@ -99,15 +99,18 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         val amount = DateUtils.parseNumber(amountText)
         val price = DateUtils.parseNumber(priceText)
         if (amount != null && price != null && amount > 0 && price > 0) {
-            costText = String.format(java.util.Locale("pl", "PL"), "%.2f", amount * price)
+            costText = String.format(java.util.Locale.forLanguageTag("pl-PL"), "%.2f", amount * price)
         }
     }
 
-    fun recomputePrice() {
+    fun recomputePriceOrAmount() {
         val amount = DateUtils.parseNumber(amountText)
         val cost = DateUtils.parseNumber(costText)
+        val price = DateUtils.parseNumber(priceText)
         if (amount != null && cost != null && amount > 0 && cost > 0) {
-            priceText = String.format(java.util.Locale("pl", "PL"), "%.2f", cost / amount)
+            priceText = String.format(java.util.Locale.forLanguageTag("pl-PL"), "%.2f", cost / amount)
+        } else if ((amount == null || amount <= 0) && cost != null && price != null && cost > 0 && price > 0) {
+            amountText = String.format(java.util.Locale.forLanguageTag("pl-PL"), "%.2f", cost / price)
         }
     }
 
@@ -155,14 +158,48 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         return
     }
 
+    var attemptedSubmit by remember { mutableStateOf(false) }
+    val odoEmptyErr = tr("Podaj stan licznika.", "Enter odometer.")
+    val odoNegErr = tr("Przebieg nie może być ujemny.", "Odometer cannot be negative.")
+    val positiveNumErr = tr("Wpisz wartość większą od 0.", "Enter a value > 0.")
+
+    val parsedOdo = DateUtils.parseLong(odometerText)
+    val parsedAmount = DateUtils.parseNumber(amountText)
+    val parsedPrice = DateUtils.parseMoneyToGrosze(priceText)
+    val parsedCost = DateUtils.parseMoneyToGrosze(costText)
+
+    val odoError = when {
+        odometerText.isNotBlank() && parsedOdo == null -> odoEmptyErr
+        parsedOdo != null && parsedOdo < 0L -> odoNegErr
+        attemptedSubmit && odometerText.isBlank() -> odoEmptyErr
+        else -> null
+    }
+    val amountError = when {
+        amountText.isNotBlank() && (parsedAmount == null || parsedAmount <= 0.0) -> positiveNumErr
+        attemptedSubmit && (parsedAmount == null || parsedAmount <= 0.0) -> positiveNumErr
+        else -> null
+    }
+    val priceError = when {
+        priceText.isNotBlank() && (parsedPrice == null || parsedPrice <= 0L) -> positiveNumErr
+        attemptedSubmit && (parsedPrice == null || parsedPrice <= 0L) -> positiveNumErr
+        else -> null
+    }
+    val costError = when {
+        costText.isNotBlank() && (parsedCost == null || parsedCost <= 0L) -> positiveNumErr
+        attemptedSubmit && (parsedCost == null || parsedCost <= 0L) -> positiveNumErr
+        else -> null
+    }
+
     fun save() {
-        val odometer = DateUtils.parseLong(odometerText)
-        val amount = DateUtils.parseNumber(amountText)
-        val cost = DateUtils.parseMoneyToGrosze(costText)
-        val price = DateUtils.parseMoneyToGrosze(priceText) ?: 0L
-        if (odometer == null || amount == null || cost == null || amount <= 0 || cost <= 0 || price <= 0) {
+        attemptedSubmit = true
+        val odometer = parsedOdo
+        val amount = parsedAmount
+        val cost = parsedCost
+        val price = parsedPrice ?: 0L
+        if (odometer == null || odometer < 0L || amount == null || cost == null || amount <= 0 || cost <= 0 || price <= 0) {
             error = missingFieldsErr
         } else {
+            error = null
             vm.saveRefueling(
                 entryId = existing?.id,
                 vehicleId = vehicleValue.id,
@@ -239,23 +276,27 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     Spacer(Modifier.height(14.dp))
                     FormTextField(
                         odometerText, { odometerText = it }, tr("Stan licznika", "Odometer"), Modifier.fillMaxWidth(),
-                        placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km"
+                        placeholder = "0", keyboardType = KeyboardType.Number, suffix = "km",
+                        isError = odoError != null, supportingText = odoError
                     )
                     Spacer(Modifier.height(14.dp))
                     val unit = vehicleValue.sources.firstOrNull { it.id == sourceId }?.kind?.unit ?: "l"
                     FormTextField(
                         amountText, { amountText = it; recomputeCost() }, tr("Ilość paliwa / energii", "Fuel / energy amount"),
-                        Modifier.fillMaxWidth(), placeholder = "0", keyboardType = KeyboardType.Decimal, suffix = unit
+                        Modifier.fillMaxWidth(), placeholder = "0", keyboardType = KeyboardType.Decimal, suffix = unit,
+                        isError = amountError != null, supportingText = amountError
                     )
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FormTextField(
-                            priceText, { priceText = it; recomputeCost() }, tr("Cena jedn.", "Unit price"),
-                            Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
+                            priceText, { priceText = it; recomputeCost(); if (costText.isNotBlank() && amountText.isBlank()) recomputePriceOrAmount() }, tr("Cena jedn.", "Unit price"),
+                            Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł",
+                            isError = priceError != null, supportingText = priceError
                         )
                         FormTextField(
-                            costText, { costText = it; recomputePrice() }, tr("Koszt", "Cost"),
-                            Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł"
+                            costText, { costText = it; recomputePriceOrAmount() }, tr("Koszt", "Cost"),
+                            Modifier.weight(1f), placeholder = "0,00", keyboardType = KeyboardType.Decimal, suffix = "zł",
+                            isError = costError != null, supportingText = costError
                         )
                     }
                     Spacer(Modifier.height(8.dp))
