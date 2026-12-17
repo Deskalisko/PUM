@@ -1,0 +1,33 @@
+\chapter{Podsumowanie}
+\label{cha:podsumowanie}
+
+W~niniejszym rozdziale zebrano wyniki prac projektowych nad mobilnym dziennikiem tankowań i~eksploatacji pojazdów, oceniono zgodność przyjętej koncepcji z~wymaganiami oraz wskazano najważniejsze decyzje, ograniczenia i~kierunki dalszego rozwoju. Całość ma charakter wyłącznie analityczno-projektowy i~stanowi gotową specyfikację pod ewentualną implementację.
+
+\section{Podsumowanie prac i zgodność z wymaganiami}
+\label{sec:podsumowanie_prac}
+
+W~ramach projektu opracowano kompletną dokumentację systemu od analizy problemu i~przeglądu istniejących aplikacji, przez wymagania biznesowe (\hyperlink{wf:WF-01}{WF-01}--\hyperlink{wf:WF-12}{WF-12}, \hyperlink{wnf:WNF-01}{WNF-01}--\hyperlink{wnf:WNF-05}{WNF-05}) oraz reguły (\hyperlink{rb:RB-01}{RB-01}--\hyperlink{rb:RB-05}{RB-05}), aż po spójne modele UML i~projekt interfejsu. Przygotowano diagramy przypadków użycia, aktywności, sekwencji, stanów oraz klas, a~także schemat relacyjnej bazy danych w~trzeciej postaci normalnej i~siedem powiązanych makiet ekranów.
+
+Zaproponowana architektura, struktura bazy i~układ widoków pokrywają przyjęte wymagania. Model danych obsługuje kilka pojazdów o~różnych napędach (w~tym układy dwupaliwowe i~hybrydowe), reguły walidacji pilnują ciągłości przebiegu oraz dat wstecznych, a~formularze wspierają lokalny odczyt paragonów i~ustawianie przypomnień według daty lub progu kilometrów bez podawania godzin.
+
+\section{Najważniejsze decyzje projektowe}
+\label{sec:decyzje_projektowe}
+
+Przy projektowaniu systemu przyjęto kilka decyzji porządkujących architekturę i~zakres aplikacji:
+\begin{itemize}
+    \item \textbf{Natywny Android i~wzorzec MVVM} -- wybór Kotlina oraz Jetpack Compose z~Material Design~3 upraszcza pracę z~systemowymi alarmami i~plikami, a~podział na warstwy z~lekkim kontenerem zależności pozwala uniknąć ciężkich frameworków przy skali pojedynczej aplikacji.
+    \item \textbf{Relacyjny schemat SQLite i~Room} -- wydzielenie źródeł zasilania do osobnej tabeli, rozbicie podtypów wydatków na relacje 1:1 oraz zapis kwot jako liczb całkowitych eliminują puste kolumny i~błędy zaokrągleń.
+    \item \textbf{Praca bez własnego serwera} -- bazę danych, wbudowany moduł OCR (ML~Kit), powiadomienia (\texttt{AlarmManager}) oraz wymianę danych w~CSV przez Storage Access Framework przewidziano wyłącznie na urządzeniu, bez zakładania kont użytkowników.
+\end{itemize}
+
+\section{Ograniczenia i kierunki rozwoju}
+\label{sec:ograniczenia_rozwoj}
+
+Przyjęty model w~pełni lokalny wiąże się z~wyraźnymi ograniczeniami. Dane zapisane na jednym telefonie nie synchronizują się automatycznie między urządzeniami domowników czy współwłaścicieli, więc ich przeniesienie wymaga ręcznego eksportu i~importu pliku CSV. Wbudowany na urządzeniu OCR zwiększa rozmiar samej aplikacji i~przy zniszczonych lub wyblakłych paragonach częściej wymaga ręcznej poprawy pól. Z~kolei przypomnienia oparte na \texttt{AlarmManager} działają tylko lokalnie, a~alerty progowe zależą od regularnego wpisywania stanu licznika przez kierowcę.
+
+Naturalnym krokiem w~dalszym rozwoju byłoby dołożenie opcjonalnego trybu sieciowego opartego na gotowych usługach chmurowych Google, bez konieczności budowania własnego zaplecza serwerowego:
+\begin{itemize}
+    \item \textbf{Synchronizacja między urządzeniami} -- wykorzystanie Firebase Authentication i~Firestore lub kopii na Google Drive pozwoliłoby współdzielić historię pojazdu na kilku telefonach.
+    \item \textbf{Chmurowe rozpoznawanie paragonów} -- przeniesienie trudniejszych odczytów do usług takich jak Google Cloud Vision odciążyłoby paczkę instalacyjną aplikacji i~poprawiło jakość rozpoznawania słabych wydruków.
+    \item \textbf{Powiadomienia i~analityka} -- zastąpienie części lokalnych alarmów przez Firebase Cloud Messaging uprościłoby obsługę powiadomień, a~warstwę raportową można rozbudować o~eksport zestawień do PDF i~arkuszy kalkulacyjnych.
+\end{itemize}

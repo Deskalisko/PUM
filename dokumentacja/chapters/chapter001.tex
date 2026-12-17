@@ -1,20 +1,22 @@
-﻿\chapter{Analiza problemu i przegląd istniejących rozwiązań}
+\chapter{Analiza problemu i przegląd istniejących rozwiązań}
 \label{cha:analiza_problemu}
 
-Utrzymanie samochodu to nie tylko regularne tankowanie czy ładowanie, ale też serwis, ubezpieczenia, przeglądy i~raty leasingowe. Wielu kierowców zapisuje te koszty na papierowych paragonach, w~luźnych notatkach albo próbuje je po prostu zapamiętać. Takie rozproszenie utrudnia policzenie realnych wydatków na auto i~wyłapanie nagłego wzrostu spalania, który często sygnalizuje usterkę. Problem rośnie, gdy w~domu jest kilka pojazdów, a~o~kończącej się polisie OC czy badaniu technicznym łatwo zapomnieć.
+Na koszty utrzymania samochodu składają się regularne tankowania lub ładowania, a~także serwis, ubezpieczenia, przeglądy i~raty leasingowe. Wielu kierowców zapisuje te koszty na papierowych paragonach, w~luźnych notatkach albo próbuje je po prostu zapamiętać. Takie rozproszenie utrudnia policzenie realnych wydatków na auto i~wyłapanie nagłego wzrostu spalania, który często sygnalizuje usterkę. Problem rośnie, gdy w~domu jest kilka pojazdów, a~o~kończącej się polisie OC czy badaniu technicznym łatwo zapomnieć.
 
 % ==============================================================================
 \section{Uzasadnienie potrzeby opracowania rozwiązania}
 \label{sec:uzasadnienie_rozwiazania}
 
-Dostępne na rynku aplikacje do kontroli wydatków na auto nie zawsze sprawdzają się w~codziennym użyciu. Wiele z~nich wymaga założenia konta i~stałego dostępu do Internetu, co utrudnia szybki zapis danych na stacji paliw ze słabym zasięgiem albo w~garażu podziemnym. Część darmowych narzędzi blokuje podgląd szczegółowych statystyk, skanowanie paragonów czy tworzenie kopii zapasowych za płatną subskrypcją lub zasypuje ekran reklamami.
+Dostępne na rynku aplikacje do kontroli wydatków na auto nie zawsze sprawdzają się w~codziennym użyciu. Wiele z~nich wymaga założenia konta i~stałego dostępu do internetu, co utrudnia szybki zapis danych na stacji paliw ze słabym zasięgiem albo w~garażu podziemnym. Część darmowych narzędzi blokuje podgląd szczegółowych statystyk, skanowanie paragonów czy tworzenie kopii zapasowych za płatną subskrypcją lub zasypuje ekran reklamami.
 
 Projektowana aplikacja \textbf{MotoLog} rozwiązuje te problemy, przenosząc zapis i~przetwarzanie danych bezpośrednio na telefon użytkownika. Dzięki temu system działa szybko, bez konieczności rejestracji i~niezależnie od połączenia z~siecią, a~przenoszenie historii między urządzeniami zapewnia darmowy eksport do pliku.
 
+\titlespacing{\subsection}{0pt}{1mm}{1mm}
 \subsection{Główne cele projektowanego systemu}
 \label{subsec:glowne_cele}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
 
-Głównym celem jest uproszczenie zapisu tankowań i~ładowań dzięki odczytowi paragonów (OCR) oraz automatycznemu wyliczaniu średniego zużycia paliwa lub energii i~zasięgu auta. Aplikacja ma też porządkować wydatki poprzez podział na kategorie, historię wpisów oraz prognozę miesięcznego budżetu. Ważnym założeniem jest obsługa kilku pojazdów o~różnych napędach, w~tym aut dwupaliwowych i~hybrydowych, eksport i~import danych z~pliku oraz wysyłanie lokalnych powiadomień, które chronią przed przegapieniem terminów opłat i~przeglądów.
+\noindent Głównym celem jest uproszczenie zapisu tankowań i~ładowań przez odczyt paragonów (OCR) oraz automatyczne wyliczanie średniego zużycia paliwa lub energii i~zasięgu auta. Aplikacja porządkuje też wydatki w~kategoriach, przechowuje historię wpisów i~prognozuje miesięczny budżet. System obsługuje kilka pojazdów o~różnych napędach (w~tym auta dwupaliwowe i~hybrydowe), pozwala eksportować i~importować dane z~pliku oraz wysyła lokalne powiadomienia o~zbliżających się opłatach i~przeglądach.
 
 Szczegółową analizę problemów biznesowych, zakres projektu oraz pełną listę wymagań i~reguł działania systemu opisano w~Rozdziale~\ref{cha:analiza_wymagan}.
 
@@ -23,7 +25,7 @@ Szczegółową analizę problemów biznesowych, zakres projektu oraz pełną lis
 \section{Przegląd istniejących rozwiązań}
 \label{sec:przeglad_rozwiazan}
 
-Przeanalizowano cztery istniejące narzędzia wspierające kierowców w~kontroli spalania i~kosztów eksploatacji pojazdu: kalkulator przeglądarkowy \href{https://spalanie.formuly.pl}{\textbf{spalanie.formuly.pl}}, aplikacje mobilne \textbf{Drivvo} oraz \textbf{Yanosik}, a~także platformę webowo-mobilną \textbf{Spritmonitor}. Poniżej przedstawiono \textbf{analizę czterech wybranych aplikacji} o~zbliżonym przeznaczeniu.
+Przeanalizowano cztery istniejące narzędzia wspierające kierowców w~kontroli spalania i~kosztów eksploatacji pojazdu: kalkulator przeglądarkowy \href{https://spalanie.formuly.pl}{\textbf{spalanie.formuly.pl}}, aplikacje mobilne \textbf{Drivvo} oraz \textbf{Yanosik}, a~także platformę webowo-mobilną \textbf{Spritmonitor}.
 
 \clearpage
 
@@ -35,7 +37,7 @@ Serwis \href{https://spalanie.formuly.pl}{\textbf{spalanie.formuly.pl}} to darmo
 
 \begin{itemize}
     \item \textbf{Zalety:} natychmiastowe działanie bez logowania, czytelne przeliczanie wyniku w~czasie rzeczywistym, brak przekazywania danych osobowych.
-    \item \textbf{Ograniczenia:} brak zapisu historii i~profili pojazdów, brak ewidencji kosztów pozapaliwowych, wykresów oraz przypomnień, konieczność stałego dostępu do Internetu.
+    \item \textbf{Ograniczenia:} brak zapisu historii i~profili pojazdów, brak ewidencji kosztów pozapaliwowych, wykresów oraz przypomnień, konieczność stałego dostępu do internetu.
 \end{itemize}
 
 \begin{figure}[H]
@@ -69,7 +71,7 @@ Serwis \href{https://spalanie.formuly.pl}{\textbf{spalanie.formuly.pl}} to darmo
 
 \begin{itemize}
     \item \textbf{Zalety:} bogaty katalog kategorii wydatków i~szablonów przypomnień, oś czasu zdarzeń, czytelne podsumowania kosztów oraz obsługa wielu pojazdów.
-    \item \textbf{Ograniczenia:} wymóg rejestracji konta, ukrywanie części statystyk na ekranie głównym oraz blokowanie eksportu danych (CSV/Excel), kopii zapasowych i~braku reklam za płatną subskrypcją PRO.
+    \item \textbf{Ograniczenia:} wymóg rejestracji konta, ukrywanie części statystyk na ekranie głównym oraz wymaganie płatnej subskrypcji PRO do usunięcia reklam, wykonywania kopii zapasowych oraz eksportu danych (CSV/Excel).
 \end{itemize}
 
 \begin{figure}[H]
@@ -307,12 +309,12 @@ Zestawienie porównawcze przeanalizowanych rozwiązań z~projektowanym systemem 
 \section{Wyróżniki projektowanego systemu}
 \label{sec:wyrozniki_systemu}
 
-Na tle przeanalizowanych rozwiązań projektowany system \textbf{MotoLog} wyróżnia się następującymi cechami:
+Na tle przeanalizowanych rozwiązań projektowany system MotoLog wyróżnia się następującymi cechami:
 
 \begin{itemize}
     \item \textbf{Pełna prywatność i~darmowy eksport danych} -- brak konieczności zakładania konta oraz 100\% lokalny zapis na urządzeniu. W~przeciwieństwie do aplikacji blokujących kopiowanie danych za subskrypcją (Drivvo) oraz w~nawiązaniu do darmowego eksportu z~platformy Spritmonitor, system oferuje bezpłatny eksport i~przywracanie historii z~pliku CSV w~celu zabezpieczenia lub przeniesienia danych między telefonami.
     \item \textbf{Nowoczesny interfejs Material Design 3} -- lekki, czytelny układ kart i~formularzy pozbawiony reklam, płatnych blokad statystyk oraz nadmiaru technicznych przełączników utrudniających obsługę na stacji paliw.
     \item \textbf{Wbudowany lokalny moduł OCR} -- odczyt danych z~paragonu bezpośrednio na urządzeniu bez opłat i~bez konieczności instalowania zewnętrznych aplikacji, z~możliwością powtórzenia zdjęcia oraz ręcznej korekty pól.
     \item \textbf{Automatyczna walidacja spójności wpisów} -- bieżące przeliczanie kwot, blokada wpisania przebiegu mniejszego od poprzedniego oraz ostrzeganie przed datą wsteczną zaburzającą statystyki.
-    \item \textbf{Obsługa wielu napędów i~proaktywne alerty} -- jeden spójny dziennik dla aut spalinowych, hybrydowych i~elektrycznych (l/100~km i~kWh/100~km), kalkulator zasięgu, prognoza budżetu oraz dowolna konfiguracja lokalnych powiadomień według daty i~przebiegu (z~domyślnym alertem 7~dni przed terminem i~możliwością dodania wielu własnych przypomnień dla jednego zdarzenia).
+    \item \textbf{Obsługa wielu napędów i~przypomnienia o~terminach} -- jeden spójny dziennik dla aut spalinowych, hybrydowych i~elektrycznych (l/100~km i~kWh/100~km), kalkulator zasięgu, prognoza budżetu oraz konfiguracja lokalnych powiadomień według daty i~przebiegu (z~domyślnym alertem 7~dni przed terminem i~możliwością dodania wielu własnych przypomnień dla jednego zdarzenia).
 \end{itemize}

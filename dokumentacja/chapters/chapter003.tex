@@ -1,16 +1,16 @@
 \chapter{Modelowanie systemu i jego otoczenia}
 \label{cha:modelowanie_systemu}
 
-W~niniejszym rozdziale przedstawiono analityczno-projektowe modele opracowane w~notacji UML, które przekładają wymagania z~Rozdziału~\ref{cha:analiza_wymagan} na formalny opis działania aplikacji. Modelowanie obejmuje cztery uzupełniające się perspektywy: strukturę funkcjonalną i~granice systemu na diagramie przypadków użycia wraz ze scenariuszami kluczowych operacji, szczegółowy przebieg procesów rejestracji tankowania i~wydatku na diagramach aktywności, czasową wymianę komunikatów między komponentami na diagramach sekwencji oraz cykl życia wybranych obiektów na diagramach stanów.
+W~tym rozdziale przedstawiono projekt działania aplikacji w~notacji UML na podstawie wymagań z~Rozdziału~\ref{cha:analiza_wymagan}. Obejmuje on diagram przypadków użycia ze scenariuszami głównych operacji, diagramy aktywności dla rejestracji tankowania i~wydatku, diagramy sekwencji pokazujące wymianę komunikatów oraz diagramy stanów wybranych obiektów.
 
 \section{Diagram przypadków użycia}
 \label{sec:diagram_przypadkow_uzycia}
 
-W~ramach projektowanego systemu zdefiniowano dwóch kluczowych aktorów wchodzących w~interakcję z~aplikacją:
+Z~aplikacją współpracują dwaj aktorzy:
 
 \begin{itemize}
-    \item \textbf{Użytkownik} -- główny aktor pierwszoplanowy (kierowca lub właściciel pojazdu), który wprowadza dane o~tankowaniach i~kosztach, analizuje statystyki zużycia paliwa/energii, zarządza profilami aut oraz konfiguruje przypomnienia.
-    \item \textbf{System Android} -- aktor pomocniczy (systemowy), reprezentujący środowisko wykonawcze urządzenia mobilnego. Odpowiada za realizację zaplanowanych zadań w~tle i~wyzwalanie lokalnych powiadomień w~wyznaczonych terminach.
+    \item \textbf{Użytkownik} -- kierowca lub właściciel pojazdu, który zapisuje tankowania i~wydatki, przegląda statystyki zużycia paliwa oraz energii, zarządza pojazdami i~ustawia przypomnienia.
+    \item \textbf{System Android} -- środowisko telefonu odpowiedzialne za obsługę zadań w~tle i~wyświetlanie lokalnych powiadomień.
 \end{itemize}
 
 \subsection{Zestawienie przypadków użycia}
@@ -95,18 +95,17 @@ Wyodrębnione przypadki użycia projektowanego systemu (Tabela~\ref{tab:zestawie
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}
 
-Na diagramie (\figurename~\ref{fig:diagram_przypadkow_uzycia}) wyróżniono relacje zawierania (\emph{«include»}) oraz rozszerzenia (\emph{«extend»}):
+Na diagramie (\figurename~\ref{fig:diagram_przypadkow_uzycia}) zastosowano dwa rodzaje zależności:
 \begin{itemize}
-    \item \textbf{Relacja «include»:} łączy przypadek \hyperlink{uc:UC05}{UC05} (Zarejestruj tankowanie) z~\hyperlink{uc:UC06}{UC06} (Zweryfikuj spójność danych tankowania), ponieważ kontrola przebiegu oraz kwot (\hyperlink{rb:RB-01}{RB-01}, \hyperlink{rb:RB-04}{RB-04}, \hyperlink{rb:RB-05}{RB-05}) jest obowiązkowym krokiem każdego zapisu.
-    \item \textbf{Relacje «extend»:} modelują operacje opcjonalne lub wywoływane warunkowo:
+    \item \textbf{Relacja «include»:} łączy rejestrację tankowania (\hyperlink{uc:UC05}{UC05}) ze sprawdzeniem spójności wpisanych danych (\hyperlink{uc:UC06}{UC06}), ponieważ kontrola przebiegu i~kwot odbywa się przy każdym zapisie.
+    \item \textbf{Relacje «extend»:} obejmują funkcje opcjonalne lub wywoływane w~określonych sytuacjach:
     \begin{itemize}
-        \item \hyperlink{uc:UC07}{UC07} (Oblicz średnie zużycie) oraz \hyperlink{uc:UC08}{UC08} (Skanuj paragon) rozszerzają rejestrację tankowania (\hyperlink{uc:UC05}{UC05}),
-        \item \hyperlink{uc:UC11}{UC11} (Konfiguruj przypomnienia) rozszerza dodawanie wydatku (\hyperlink{uc:UC10}{UC10}) oraz edycję wpisu (\hyperlink{uc:UC15}{UC15}),
-        \item \hyperlink{uc:UC03}{UC03} (Usuń profil pojazdu) rozszerza jego edycję (\hyperlink{uc:UC02}{UC02}), a~\hyperlink{uc:UC16}{UC16} (Usuń wpis) rozszerza edycję wpisu (\hyperlink{uc:UC15}{UC15}), która z~kolei wynika z~przeglądania historii (\hyperlink{uc:UC14}{UC14}).
+        \item obliczenie średniego zużycia i~skanowanie paragonu rozszerzają dodawanie tankowania,
+        \item konfiguracja przypomnień rozszerza dodawanie wydatku oraz edycję wpisu,
+        \item usunięcie profilu pojazdu wynika z~jego edycji, a~usunięcie pojedynczego wpisu z~edycji pozycji w~historii.
     \end{itemize}
 \end{itemize}
-Pozostałe połączenia stanowią asocjacje wskazujące bezpośredni udział Użytkownika oraz Systemu Android w~poszczególnych operacjach.
-
+Pozostałe linie to zwykłe asocjacje pokazujące udział Użytkownika oraz Systemu Android w~poszczególnych działaniach.
 
 \subsection{Powiązanie wymagań funkcjonalnych z diagramem}
 \label{subsec:powiazanie_wf_diagram}
@@ -168,11 +167,11 @@ Każde wymaganie funkcjonalne zdefiniowane wcześniej (Rozdział~\ref{cha:analiz
 \subsection{Szczegółowe specyfikacje przypadków użycia}
 \label{subsec:scenariusze_przypadkow_uzycia}
 
-W~wyniku analizy wymagań funkcjonalnych (Rozdział~\ref{cha:analiza_wymagan}) oraz opracowanego modelu funkcjonalnego (\figurename~\ref{fig:diagram_przypadkow_uzycia}) poniżej przedstawiono szczegółowe specyfikacje dwóch kluczowych przypadków użycia: UC05 (wykorzystującego relację «include» oraz «extend») oraz UC10 (wykorzystującego relację «extend»).
+Na podstawie wymagań z~Rozdziału~\ref{cha:analiza_wymagan} oraz modelu z~\figurename~\ref{fig:diagram_przypadkow_uzycia} poniżej opisano szczegółowo dwa główne przypadki użycia: rejestrację tankowania (\hyperlink{uc:UC05}{UC05}) oraz dodanie wydatku eksploatacyjnego (\hyperlink{uc:UC10}{UC10}).
 
 \noindent\textbf{Przypadek użycia UC05: Zarejestruj tankowanie}
 
-Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfikacją spójności danych, aktualizacją przebiegu i~warunkowym wyliczeniem średniego zużycia. Poniższe zestawienia definiują jego podstawowe parametry oraz warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc1_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc1}).
+\noindent Ten scenariusz opisuje dodanie nowego tankowania lub ładowania wraz ze sprawdzeniem poprawności danych, aktualizacją licznika i~wyliczeniem średniego zużycia przy pełnym baku. Podstawowe parametry zestawiono w~Tabeli~\ref{tab:specyfikacja_uc1_parametry}, a~kolejne kroki w~Tabeli~\ref{tab:przebieg_glowny_uc1}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -205,7 +204,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfik
     \hline
     Aktor główny & Użytkownik \\
     \hline
-    Cel & Wprowadzenie danych o~zrealizowanym tankowaniu, weryfikacja ich spójności, aktualizacja stanu licznika pojazdu oraz opcjonalne obliczenie średniego zużycia paliwa/energii. \\
+    Cel & Wprowadzenie danych o~nowym tankowaniu lub ładowaniu, weryfikacja ich spójności, aktualizacja stanu licznika pojazdu oraz opcjonalne obliczenie średniego zużycia paliwa/energii. \\
     \hline
     Warunki początkowe & Aplikacja jest uruchomiona, a~w~systemie istnieje co najmniej jeden aktywny profil pojazdu. \\
     \hline
@@ -256,9 +255,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfik
 \end{longtable}
 \endgroup
 
-
-
-Ścieżki alternatywne oraz reakcje systemu na błędy walidacji i~odczytu OCR definiuje poniższa specyfikacja (Tabela~\ref{tab:scenariusz_alt_uc1}).
+Ścieżki alternatywne oraz obsługę błędów walidacji i~odczytu OCR opisano w~Tabeli~\ref{tab:scenariusz_alt_uc1}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -301,7 +298,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfik
     \hline
     A2.2 & --- & Wyświetla okno ostrzegawcze o~możliwym zaburzeniu statystyk z~opcją kontynuacji lub anulowania. \\
     \hline
-    A2.3 & Potwierdza chęć zapisu mimo ostrzeżenia. & Weryfikuje warunki wyliczenia spalania (\hyperlink{uc:UC07}{UC07}) i~przechodzi do zapisu w~\hyperlink{uc05:krok4}{kroku~4}. \\
+    A2.3 & Potwierdza zapis mimo ostrzeżenia. & Weryfikuje warunki wyliczenia spalania (\hyperlink{uc:UC07}{UC07}) i~przechodzi do zapisu w~\hyperlink{uc05:krok4}{kroku~4}. \\
     \hline
     A2.4 & Anuluje zapis i~koryguje datę w~formularzu. & Cofa do edycji w~\hyperlink{uc05:krok2}{kroku~2}, a~po ponownym zatwierdzeniu wraca do~\hyperlink{uc05:krok3}{kroku~3}. \\
     \hline
@@ -311,7 +308,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfik
     \hline
     A3.2 & --- & Uzupełnia rozpoznane wartości w~formularzu i~umożliwia wybór ponownego wykonania zdjęcia. \\
     \hline
-    A3.3 & Powtarza wykonanie zdjęcia paragonu; ręcznie uzupełnia i~koryguje pola formularza (\hyperlink{wf:WF-11}{WF-11}). & Ponownie przetwarza nowy obraz; przelicza brakującą wartość kwotową (\hyperlink{rb:RB-04}{RB-04}). \\
+    A3.3 & Powtarza zdjęcie paragonu lub ręcznie uzupełnia i~poprawia pola formularza (\hyperlink{wf:WF-11}{WF-11}). & Ponownie przetwarza nowy obraz; przelicza brakującą wartość kwotową (\hyperlink{rb:RB-04}{RB-04}). \\
     \hline
     A3.4 & Zatwierdza uzupełniony formularz przyciskiem zapisu. & Powraca do weryfikacji w~\hyperlink{uc05:krok3}{kroku~3} przebiegu głównego. \\
     \hline
@@ -326,7 +323,7 @@ Proces dotyczy ewidencji nowego tankowania lub ładowania pojazdu wraz z~weryfik
 
 \noindent\textbf{Przypadek użycia UC10: Zarejestruj wydatek eksploatacyjny}
 
-Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjonalnego planowania przypomnień według daty lub przebiegu. Poniższe zestawienia tabelaryczne definiują jego podstawowe parametry i~warunki brzegowe (Tabela~\ref{tab:specyfikacja_uc2_parametry}), a~także przebieg główny (Tabela~\ref{tab:przebieg_glowny_uc2}).
+\noindent Ten scenariusz opisuje dodanie kosztu utrzymania pojazdu oraz opcjonalne ustawienie przypomnień według daty lub przebiegu. Podstawowe parametry zestawiono w~Tabeli~\ref{tab:specyfikacja_uc2_parametry}, a~kolejne kroki w~Tabeli~\ref{tab:przebieg_glowny_uc2}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -359,7 +356,7 @@ Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjo
     \hline
     Aktor główny & Użytkownik \\
     \hline
-    Cel & Ewidencja kosztu eksploatacyjnego (np. naprawa, ubezpieczenie, badanie techniczne) z~możliwością zaplanowania przypomnienia według daty lub przebiegu (przed lub po zdarzeniu). \\
+    Cel & Ewidencja kosztu eksploatacyjnego (np. naprawa, ubezpieczenie, badanie techniczne) z~możliwością zaplanowania przypomnienia według daty lub przebiegu. \\
     \hline
     Warunki początkowe & Aplikacja jest uruchomiona, a~w~systemie istnieje co najmniej jeden aktywny profil pojazdu. \\
     \hline
@@ -399,9 +396,9 @@ Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjo
 
     \hypertarget{uc10:krok1}{1} & Przechodzi do modułu kosztów i~wybiera dodanie nowego wydatku. & Wyświetla formularz wydatku (kategoria, kwota, data, opcja przypomnień). \\
     \hline
-    \hypertarget{uc10:krok2}{2} & Wybiera kategorię wydatku (np. ubezpieczenie, naprawa), podaje kwotę i~datę. & Przeprowadza walidację danych i~dla poprawnych wartości proponuje domyślne przypomnienie 7~dni przed terminem (\hyperlink{rb:RB-03}{RB-03}). \\
+    \hypertarget{uc10:krok2}{2} & Wybiera kategorię wydatku (np. ubezpieczenie, naprawa), podaje kwotę, datę oraz ewentualny termin lub docelowy przebieg kolejnego zdarzenia. & Sprawdza poprawność pól, a~po podaniu przyszłego terminu proponuje domyślne przypomnienie 7~dni wcześniej (\hyperlink{rb:RB-03}{RB-03}). \\
     \hline
-    \hypertarget{uc10:krok3}{3} & Opcjonalnie włącza i~konfiguruje terminy przypomnień (\hyperlink{uc:UC11}{UC11}). & Udostępnia edycję terminu oraz dodanie kolejnych powiadomień. \\
+    \hypertarget{uc10:krok3}{3} & Opcjonalnie włącza i~konfiguruje przypomnienia według daty lub progu przebiegu (\hyperlink{uc:UC11}{UC11}). & Udostępnia edycję terminu lub progu przebiegu oraz dodanie kolejnych powiadomień. \\
     \hline
     \hypertarget{uc10:krok4}{4} & Zatwierdza formularz przyciskiem zapisu. & Zapisuje wydatek w~lokalnej bazie (\hyperlink{wf:WF-10}{WF-10}) oraz rejestruje zaplanowane powiadomienia. \\
     \hline
@@ -410,9 +407,7 @@ Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjo
 \end{longtable}
 \endgroup
 
-\clearpage
-
-Ścieżki alternatywne dla rejestracji wydatku oraz obsługi błędów walidacji definiuje poniższa specyfikacja (Tabela~\ref{tab:scenariusz_alt_uc2}).
+Ścieżki alternatywne oraz obsługę błędów walidacji opisano w~Tabeli~\ref{tab:scenariusz_alt_uc2}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -465,41 +460,29 @@ Proces UC10 dotyczy ewidencji dodatkowych kosztów utrzymania pojazdu oraz opcjo
 
 Poniżej opracowano dwa diagramy aktywności UML obrazujące przepływ czynności, podział ról między partycjami oraz warunki decyzyjne dla przypadków użycia: rejestracji tankowania (UC05) oraz rejestracji wydatku eksploatacyjnego (UC10).
 
-
 \subsection{Diagram aktywności procesu rejestracji tankowania (UC05)}
 \label{subsec:diagram_aktywnosci_uc03}
 
-Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) przedstawia przepływ czynności dla przypadku użycia UC05. Podzielono go na dwie partycje: \textbf{Użytkownik} oraz \textbf{System}. Przebieg procesu obejmuje następujące kroki:
+Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) pokazuje krok po kroku rejestrację tankowania w~podziale na dwie partycje: \textbf{Użytkownik} oraz \textbf{System}. Przebieg wygląda następująco:
 
 \begin{enumerate}
-    \item Proces rozpoczyna się od stanu początkowego ,,Użytkownik jest na ekranie głównym''.
-    \item Użytkownik wykonuje ,,Dodanie nowego tankowania'', co prowadzi do ,,Wyświetlenia formularza'' przez system.
-    \item Następnie pojawia się decyzja ,,Czy skanować paragon?'' (\hyperlink{uc:UC08}{UC08}):
+    \item Proces zaczyna się na ekranie głównym aplikacji.
+    \item Użytkownik wybiera dodanie nowego tankowania, a~system otwiera formularz.
+    \item Następnie pojawia się decyzja o~skanowaniu paragonu:
     \begin{itemize}
-        \item jeśli tak, użytkownik wykonuje ,,Zdjęcie paragonu'', system realizuje ,,Odczyt danych (OCR)'' oraz ,,Uzupełnienie pól formularza'', po czym użytkownik podejmuje decyzję ,,Czy powtórzyć zdjęcie?'' (\hyperlink{wf:WF-11}{WF-11}): wybór opcji tak cofa do ponownego wykonania zdjęcia, natomiast wybór opcji nie kieruje do ręcznej korekty niepełnych danych (wariant~A3, Tabela~\ref{tab:scenariusz_alt_uc1});
-        \item jeśli nie, użytkownik przechodzi bezpośrednio do ręcznego wprowadzenia danych.
+        \item jeśli użytkownik wybierze skanowanie, robi zdjęcie paragonu, system odczytuje z~niego dane przez OCR i~uzupełnia pola formularza, po czym można powtórzyć ujęcie albo przejść do ręcznej poprawy brakujących wartości (wariant~A3, Tabela~\ref{tab:scenariusz_alt_uc1});
+        \item w~przeciwnym razie użytkownik od razu wpisuje dane ręcznie.
     \end{itemize}
-    \item Użytkownik realizuje ,,Wprowadzenie danych lub Korekta błędnych danych'', system na bieżąco wykonuje ,,Przeliczenie brakującej wartości'' (\hyperlink{rb:RB-04}{RB-04}), po czym następuje ,,Zatwierdzenie formularza''.
-    \item System przeprowadza ,,Walidację stanu licznika'' (\hyperlink{rb:RB-01}{RB-01}) i~sprawdza warunek ,,Czy licznik > poprzedniego?'':
+    \item Po wpisaniu lub poprawieniu pól system na bieżąco przelicza brakującą wartość, a~użytkownik zatwierdza formularz.
+    \item System sprawdza stan licznika względem poprzedniego wpisu:
     \begin{itemize}
-        \item jeśli nie, system wykonuje ,,Wyświetlenie błędnego przebiegu'' (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc1}), a~przepływ wraca do korekty danych w~formularzu;
-        \item jeśli tak, proces przechodzi do kontroli chronologii daty.
+        \item jeśli przebieg jest za niski, pojawia się komunikat o~błędzie (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc1}) i~formularz wraca do poprawy;
+        \item jeśli przebieg się zgadza, sprawdzana jest data wpisu.
     \end{itemize}
-    \item System sprawdza decyzję ,,Czy obecna data >= ostatniego wpisu?'' (\hyperlink{rb:RB-05}{RB-05}):
-    \begin{itemize}
-        \item jeśli nie, system realizuje ,,Ostrzeżenie o~dacie wstecznej'' (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc1}), a~użytkownik podejmuje decyzję ,,Czy zapisać mimo to?'': wybór opcji nie cofa do edycji formularza, natomiast wybór opcji tak pozwala kontynuować zapis;
-        \item jeśli tak, proces przechodzi bezpośrednio do kontroli rodzaju tankowania.
-    \end{itemize}
-    \item System sprawdza warunek ,,Czy tankowanie do pełna?'' (\hyperlink{rb:RB-02}{RB-02}):
-    \begin{itemize}
-        \item jeśli tak, system sprawdza warunek ,,Czy pominięto tankowanie?'': jeśli nie, wykonuje ,,Obliczenie śr. spalania od ostatniego tankowania do pełna'' (\hyperlink{uc:UC07}{UC07}); jeśli tak, pomija obliczenie i~rozpoczyna nowy cykl;
-        \item jeśli nie, krok obliczenia spalania zostaje pominięty.
-    \end{itemize}
-    \item Następnie system realizuje ,,Zapis wpisu w~bazie. Aktualizacja stanu licznika'' (\hyperlink{wf:WF-10}{WF-10}) oraz ,,Wyświetlenie potwierdzenia''.
-    \item Proces kończy się stanem ,,Zarejestrowane tankowanie''.
+    \item Gdy data jest wcześniejsza niż ostatnie tankowanie, system wyświetla ostrzeżenie o~dacie wstecznej (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc1}) i~pyta, czy zapisać wpis mimo to; odmowa cofa do edycji, a~zgoda puszcza zapis dalej.
+    \item Przy tankowaniu do pełna system sprawdza, czy nie pominięto poprzedniego wpisu -- jeśli ciągłość jest zachowana, wylicza średnie spalanie od ostatniego pełnego tankowania, w~przeciwnym razie pomija obliczenia i~zaczyna nowy cykl.
+    \item Na końcu system zapisuje wpis w~bazie, aktualizuje licznik pojazdu i~wyświetla potwierdzenie.
 \end{enumerate}
-
-\clearpage
 
 \begin{figure}[H]
     \centering
@@ -514,24 +497,17 @@ Diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc03}) przedstawia 
 \subsection{Diagram aktywności procesu rejestracji wydatku eksploatacyjnego (UC10)}
 \label{subsec:diagram_aktywnosci_uc06}
 
-Kolejny diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) obejmuje partycje \textbf{Użytkownik} oraz \textbf{System} i~realizuje następujące kroki:
+Drugi diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) przedstawia dodawanie wydatku w~partycjach \textbf{Użytkownik} oraz \textbf{System}:
 \begin{enumerate}
-    \item Proces rozpoczyna się od stanu początkowego ,,Użytkownik w~module kosztów''.
-    \item Użytkownik wykonuje ,,Wybór dodania nowego wydatku'', co prowadzi do ,,Wyświetlenia formularza wydatku'' przez system.
-    \item Użytkownik realizuje ,,Uzupełnienie formularza -- kategorii, kwoty i~daty''.
-    \item System przeprowadza ,,Walidację danych'' i~sprawdza warunek ,,Czy dane poprawne?'':
+    \item Użytkownik znajduje się w~module kosztów i~wybiera dodanie nowego wydatku.
+    \item System wyświetla formularz, w~którym użytkownik uzupełnia kategorię, kwotę oraz datę.
+    \item Po zatwierdzeniu sprawdzana jest poprawność pól:
     \begin{itemize}
-        \item jeśli nie, system realizuje ,,Wyświetlenie komunikatu o~błędzie'' (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc2}), a~przepływ wraca do poprawy formularza przez użytkownika;
-        \item jeśli tak, proces przechodzi do konfiguracji przypomnień.
+        \item w~razie błędów system pokazuje komunikat (wariant~A2, Tabela~\ref{tab:scenariusz_alt_uc2}) i~cofa do poprawy formularza;
+        \item gdy dane są poprawne, sprawdzane jest ustawienie przypomnień.
     \end{itemize}
-    \item Następnie pojawia się decyzja ,,Czy włączono opcję przypomnień?'':
-    \begin{itemize}
-        \item jeśli tak, system realizuje ,,Propozycja przypomnienia 7~dni przed'' (\hyperlink{rb:RB-03}{RB-03}), a~użytkownik wykonuje ,,Konfiguracja terminów powiadomień'' (\hyperlink{uc:UC11}{UC11});
-        \item jeśli nie, proces pomija konfigurację powiadomień (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc2}).
-    \end{itemize}
-    \item Użytkownik wykonuje ,,Zatwierdzenie formularza'', po czym system zapisuje wydatek w~lokalnej bazie oraz rejestruje zaplanowane powiadomienia (\hyperlink{wf:WF-10}{WF-10}).
-    \item Następnie system realizuje ,,Wyświetlenie potwierdzenia i~odświeżenie listy''.
-    \item Proces kończy się stanem ,,Zarejestrowany wydatek''.
+    \item Jeśli włączono przypomnienia, system proponuje termin siedem dni przed datą zdarzenia i~pozwala dopasować powiadomienia; w~przeciwnym razie ten krok jest pomijany (wariant~A1, Tabela~\ref{tab:scenariusz_alt_uc2}).
+    \item Po potwierdzeniu formularza wydatek i~ewentualne przypomnienia trafiają do lokalnej bazy, a~system wyświetla potwierdzenie i~odświeża listę.
 \end{enumerate}
 
 \clearpage
@@ -543,8 +519,6 @@ Kolejny diagram aktywności (\figurename~\ref{fig:diagram_aktywnosci_uc06}) obej
     \label{fig:diagram_aktywnosci_uc06}
     \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
 \end{figure}
-
-
 
 % ==============================================================================
 \section{Diagramy sekwencji}
@@ -646,44 +620,267 @@ Przebieg interakcji:
 \section{Diagramy stanów}
 \label{sec:diagramy_stanow}
 
-% Diagramy maszyny stanów (\emph{State Machine Diagrams}) modelują cykl życia wybranych obiektów systemu, których zachowanie zmienia się w~odpowiedzi na zachodzące zdarzenia i~operacje.
+Poniżej przedstawiono diagramy stanów dla trzech wybranych obiektów aplikacji: profilu pojazdu, sesji eksportu i~importu pliku CSV oraz przypomnienia eksploatacyjnego. Pokazują one, jak zmienia się stan każdego z~tych obiektów w~zależności od działań użytkownika i~wyników walidacji lub zapisu.
 
+\titlespacing{\subsection}{0pt}{3mm}{2.5mm}
+\subsection{Diagram stanów profilu pojazdu}
+\label{subsec:diagram_stanow_pojazd}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
 
-% \subsection{Diagram stanów 1: [Nazwa pierwszego obiektu, np. Cykl życia profilu pojazdu]}
-% \label{subsec:diagram_stanow_1}
+\noindent Profil pojazdu przechodzi w~bazie aplikacji przez kilka etapów zależnych od poprawności formularza i~wyboru użytkownika:
+\begin{enumerate}
+    \item Rozpoczyna od utworzenia nowego wpisu.
+    \item Po zapisaniu poprawnych danych od razu staje się pojazdem aktywnym na ekranie głównym.
+    \item W~razie błędów w~polach, duplikatu numeru rejestracyjnego lub próby usunięcia używanego źródła zasilania trafia do stanu błędu walidacji, skąd po poprawkach wraca do formularza.
+    \item Przy przełączeniu na inny samochód przechodzi w~stan nieaktywny, a~po ponownym wskazaniu wraca do aktywnego.
+    \item Z~poziomu edycji użytkownik może usunąć profil po potwierdzeniu w~oknie dialogowym.
+\end{enumerate}
 
-% % TODO: Opis obiektu, dla którego modelowany jest stan (uzasadnienie biznesowe).
+\noindent Cały cykl życia profilu pojazdu przedstawia \figurename~\ref{fig:diagram_stanow_pojazd}.
 
-% \begin{figure}[H]
-%     \centering
-%     % Miejsce na diagram stanów 1
-%     % \includegraphics[width=0.8\linewidth]{figures/fig_state_pojazd.pdf}
-%     \caption{Diagram stanów obiektu [Nazwa obiektu 1]}
-%     \label{fig:diagram_stanow_1}
-%     \zrodlo{Opracowanie własne.}
-% \end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/diagramy/Statemachinediagram1.eps}
+    \caption{Diagram stanów profilu pojazdu}
+    \label{fig:diagram_stanow_pojazd}
+    \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
+\end{figure}
 
-% % TODO: Opis stanów, zdarzeń i przejść:
-% % - możliwe stany (np. NowyNieaktywowany, AktywnyDomyślny, WycofanyZEksploatacji / Archiwalny),
-% % - zdarzenia wyzwalające przejścia (np. wybór jako aktywny profil, edycja danych, archiwizacja),
-% % - warunki dozorujące (strażnicy / guards) i akcje wejściowe/wyjściowe.
+\clearpage
 
+\noindent Opis poszczególnych stanów:
+\begin{enumerate}
+    \item Brak profilu (stan początkowy):
+    \begin{itemize}
+        \item W~bazie nie ma jeszcze danego pojazdu i~system czeka na jego utworzenie.
+        \item Przejście: zdarzenie Dodanie pojazdu przenosi obiekt do stanu Tworzenie profilu.
+    \end{itemize}
+    \item Tworzenie profilu:
+    \begin{itemize}
+        \item Użytkownik uzupełnia dane pojazdu, przebieg początkowy oraz źródła zasilania.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item dane poprawne: zapis ustawia profil jako Aktywny,
+            \item błąd w~polach lub duplikat numeru rejestracyjnego: przejście do Błąd walidacji.
+        \end{itemize}
+    \end{itemize}
+    \item Błąd walidacji:
+    \begin{itemize}
+        \item Zapis zostaje zablokowany do czasu poprawy błędnych pól albo przywrócenia źródła zasilania powiązanego z~tankowaniami.
+        \item Po poprawie danych obiekt wraca do Tworzenie profilu (dla nowego pojazdu) albo do Edycja profilu (podczas modyfikacji).
+    \end{itemize}
+    \item Aktywny:
+    \begin{itemize}
+        \item Profil jest zapisany w~bazie i~wybrany jako bieżący pojazd na ekranie głównym.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item zmiana pojazdu: przejście do stanu Nieaktywny,
+            \item wybór edycji danych: przejście do stanu Edycja profilu.
+        \end{itemize}
+    \end{itemize}
+    \item Nieaktywny:
+    \begin{itemize}
+        \item Pojazd pozostaje w~'garażu, gdy użytkownik przegląda inny samochód.
+        \item Wskazanie go na liście przywraca stan Aktywny.
+    \end{itemize}
+    \item Edycja profilu:
+    \begin{itemize}
+        \item Użytkownik modyfikuje dane pojazdu lub jego źródła zasilania.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item zapis poprawnych zmian lub anulowanie: powrót do Aktywny,
+            \item błąd walidacji lub próba usunięcia używanego źródła: przejście do Błąd walidacji,
+            \item wybór usunięcia pojazdu: przejście do Potwierdzenie usunięcia.
+        \end{itemize}
+    \end{itemize}
+    \item Potwierdzenie usunięcia:
+    \begin{itemize}
+        \item Aplikacja wyświetla okno dialogowe przed skasowaniem pojazdu i~jego historii.
+        \item Anulowanie cofa do Edycja profilu, natomiast potwierdzenie usuwa powiązane dane i~kończy cykl w~stanie Pojazd usunięty.
+    \end{itemize}
+    \item Pojazd usunięty (stan końcowy):
+    \begin{itemize}
+        \item Profil wraz ze wszystkimi wpisami i~przypomnieniami zostaje trwale usunięty z~bazy.
+    \end{itemize}
+\end{enumerate}
 
-% \subsection{Diagram stanów 2: [Nazwa drugiego obiektu, np. Cykl życia zobowiązania eksploatacyjnego / przypomnienia]}
-% \label{subsec:diagram_stanow_2}
+\clearpage
 
-% % TODO: Opis drugiego obiektu (np. Zobowiązanie / Przypomnienie o przeglądzie lub polisie OC).
+\titlespacing{\subsection}{0pt}{3mm}{2.5mm}
+\subsection{Diagram stanów sesji eksportu i~importu CSV}
+\label{subsec:diagram_stanow_csv}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
 
-% \begin{figure}[H]
-%     \centering
-%     % Miejsce na diagram stanów 2
-%     % \includegraphics[width=0.8\linewidth]{figures/fig_state_przypomnienie.pdf}
-%     \caption{Diagram stanów obiektu [Nazwa obiektu 2]}
-%     \label{fig:diagram_stanow_2}
-%     \zrodlo{Opracowanie własne.}
-% \end{figure}
+\noindent Sesja transferu pliku CSV obsługuje eksport historii na urządzenie oraz import danych z~kopii zapasowej bez nadpisywania obecnych wpisów:
+\begin{enumerate}
+    \item Po uruchomieniu operacji sesja otwiera systemowy selektor plików.
+    \item Jeśli użytkownik anuluje wybór w~selektorze, sesja wraca do stanu początkowego oczekiwania.
+    \item Wskazanie miejsca zapisu od razu uruchamia eksport w~transakcji, natomiast wybór pliku do importu najpierw wczytuje go i~buduje podgląd.
+    \item Po potwierdzeniu podglądu system scala nowe rekordy z~bazą i~pomija duplikaty.
+    \item Operacja kończy się komunikatem o~zapisaniu danych albo o~błędzie transferu.
+\end{enumerate}
 
-% % TODO: Opis stanów, zdarzeń i przejść:
-% % - stany obiektu (np. Zaplanowane, Oczekujące, WymagająceUwagi / Powiadomione, Zrealizowane / Opłacone, Przeterminowane),
-% % - zdarzenia (np. upływ czasu, nadejście bufora 7 dni - RB-03, potwierdzenie opłaty przez kierowcę, edycja terminu),
-% % - podsumowanie cyklu życia obiektu.
+\noindent Przebieg zmian stanu podczas eksportu i~importu CSV pokazuje \figurename~\ref{fig:diagram_stanow_csv}.
+
+\clearpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/diagramy/Statemachinediagram2.eps}
+    \caption{Diagram stanów sesji eksportu i~importu CSV}
+    \label{fig:diagram_stanow_csv}
+    \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
+\end{figure}
+
+\noindent Opis poszczególnych stanów:
+\begin{enumerate}
+    \item Start sesji CSV (stan początkowy):
+    \begin{itemize}
+        \item Użytkownik wywołuje eksport lub import z~ustawień albo z~ekranu pustego garażu.
+        \item Przejście: rozpoczęcie operacji przenosi sesję do stanu Bezczynny.
+    \end{itemize}
+    \item Bezczynny:
+    \begin{itemize}
+        \item Sesja czeka na otwarcie okna wyboru pliku.
+        \item Po wywołaniu selektora przechodzi do Wybór pliku SAF.
+    \end{itemize}
+    \item Wybór pliku SAF:
+    \begin{itemize}
+        \item System Android wyświetla okno wskazania pliku lub lokalizacji zapisu.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item anulowanie wyboru: powrót do Bezczynny,
+            \item wskazanie pliku do importu: przejście do Odczyt i~podgląd CSV,
+            \item wskazanie pliku do eksportu: przejście do Przetwarzanie transakcji.
+        \end{itemize}
+    \end{itemize}
+    \item Odczyt i~podgląd CSV:
+    \begin{itemize}
+        \item Aplikacja czyta plik i~zlicza pojazdy oraz wpisy możliwe do wczytania.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item błąd odczytu lub pusty plik: przejście do Błąd transferu,
+            \item podgląd gotowy: przejście do Oczekiwanie na potwierdzenie.
+        \end{itemize}
+    \end{itemize}
+    \item Oczekiwanie na potwierdzenie:
+    \begin{itemize}
+        \item Użytkownik widzi podsumowanie pliku przed uruchomieniem zapisu.
+        \item Anulowanie cofa do stanu Bezczynny, a~wybór Importuj przy poprawnych wpisach uruchamia Przetwarzanie transakcji.
+    \end{itemize}
+    \item Przetwarzanie transakcji:
+    \begin{itemize}
+        \item System zapisuje plik CSV albo scala importowane rekordy z~bazą w~jednej transakcji.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item błąd zapisu: przejście do Błąd transferu,
+            \item zapis zakończony powodzeniem: przejście do Zakończono sukcesem.
+        \end{itemize}
+    \end{itemize}
+    \item Błąd transferu:
+    \begin{itemize}
+        \item Transakcja zostaje wycofana, a~aplikacja pokazuje komunikat o~błędzie.
+        \item Zamknięcie komunikatu kończy działanie w~stanie Koniec sesji CSV.
+    \end{itemize}
+    \item Zakończono sukcesem:
+    \begin{itemize}
+        \item Użytkownik otrzymuje potwierdzenie zapisu wraz z~podsumowaniem.
+        \item Po zamknięciu komunikatu sesja przechodzi do Koniec sesji CSV.
+    \end{itemize}
+    \item Koniec sesji CSV (stan końcowy):
+    \begin{itemize}
+        \item Sesja eksportu lub importu zostaje zakończona.
+    \end{itemize}
+\end{enumerate}
+
+\clearpage
+
+\titlespacing{\subsection}{0pt}{3mm}{2.5mm}
+\subsection{Diagram stanów przypomnienia eksploatacyjnego}
+\label{subsec:diagram_stanow_przypomnienie}
+\titlespacing{\subsection}{7mm}{3mm}{2.5mm}
+
+\noindent Przypomnienie eksploatacyjne towarzyszy wydatkom powiązanym z~datą ważności albo docelowym przebiegiem:
+\begin{enumerate}
+    \item Podczas tworzenia wydatku z~terminem aplikacja proponuje domyślne przypomnienie siedem dni wcześniej.
+    \item Po zapisie przypomnienie zostaje zaplanowane lub zachowane w~bazie jako wyłączone, zależnie od ustawień powiadomień.
+    \item Gdy nadejdzie wskazana data albo pojazd osiągnie próg przebiegu, system wyświetla lokalne powiadomienie.
+    \item Przypomnienia cykliczne po wyzwoleniu wyznaczają kolejny termin, a~jednorazowe kończą swój cykl.
+    \item Jeśli termin minął bez powiadomienia lub użytkownik chce zmienić parametry, przypomnienie trafia do edycji albo zostaje usunięte.
+\end{enumerate}
+
+\noindent Kolejne stany przypomnienia eksploatacyjnego ilustruje \figurename~\ref{fig:diagram_stanow_przypomnienie}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/diagramy/Statemachinediagram4.eps}
+    \caption{Diagram stanów przypomnienia eksploatacyjnego}
+    \label{fig:diagram_stanow_przypomnienie}
+    \zrodlo{Opracowanie własne przy użyciu Software Ideas Modeler.}
+\end{figure}
+
+\noindent Opis poszczególnych stanów:
+\begin{enumerate}
+    \item Nowy wydatek (stan początkowy):
+    \begin{itemize}
+        \item Użytkownik dodaje wydatek wymagający kontroli terminu lub przebiegu.
+        \item Po wskazaniu daty albo progu przebiegu powstaje stan Zaproponowane.
+    \end{itemize}
+    \item Zaproponowane:
+    \begin{itemize}
+        \item Formularz przygotowuje domyślne przypomnienie przed zapisaniem wydatku. Jeśli powiadomienia są wyłączone w~ustawieniach, przed zapisem aplikacja pyta, czy włączyć je od razu, czy pozostawić wyłączone.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item zapis przy włączonych powiadomieniach: przejście do Zaplanowane,
+            \item zapis przy wyłączonych powiadomieniach: przejście do Skonfigurowane,
+            \item wyłączenie przed zapisem: przejście do Anulowane.
+        \end{itemize}
+    \end{itemize}
+    \item Skonfigurowane:
+    \begin{itemize}
+        \item Przypomnienie jest zapisane w~bazie i~widoczne na liście w~aplikacji, ale powiadomienia pozostają wyłączone w~ustawieniach, więc telefon nie wysyła alertu.
+        \item Gdy użytkownik włączy powiadomienia w~ustawieniach, wpis przechodzi do Zaplanowane, a~wybór edycji otwiera stan Edytowane.
+    \end{itemize}
+    \item Zaplanowane:
+    \begin{itemize}
+        \item Przypomnienie ma aktywny alarm w~systemie i~czeka na wskazaną datę lub próg przebiegu.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item osiągnięcie daty lub przebiegu: przejście do Wyzwolone,
+            \item upływ terminu bez wyzwolenia: przejście do Przeterminowane,
+            \item edycja przypomnienia: przejście do Edytowane,
+            \item wyłączenie powiadomień w~ustawieniach: powrót do Skonfigurowane (wpis zostaje w~bazie bez aktywnego alarmu),
+            \item usunięcie przypomnienia lub wydatku: przejście do Anulowane.
+        \end{itemize}
+    \end{itemize}
+    \item Przeterminowane:
+    \begin{itemize}
+        \item Termin minął bez wyświetlenia powiadomienia, na przykład gdy urządzenie było wyłączone. Wpis ma na liście status po terminie i~aplikacja nie wysyła już dla niego spóźnionego alertu.
+        \item Edycja terminu przenosi przypomnienie do stanu Edytowane.
+    \end{itemize}
+    \item Edytowane:
+    \begin{itemize}
+        \item Użytkownik zmienia datę lub przebieg przypomnienia w~formularzu wydatku.
+        \item Możliwe przejścia:
+        \begin{itemize}
+            \item zapis przy włączonych powiadomieniach: powrót do Zaplanowane,
+            \item zapis przy wyłączonych powiadomieniach: powrót do Skonfigurowane,
+            \item usunięcie: przejście do Anulowane.
+        \end{itemize}
+    \end{itemize}
+    \item Wyzwolone:
+    \begin{itemize}
+        \item Aplikacja wyświetliła lokalne powiadomienie dla użytkownika.
+        \item Dla wydatku cyklicznego wyznaczany jest kolejny termin i~obiekt wraca do Zaplanowane, a~dla jednorazowego przechodzi do Koniec przypomnienia.
+    \end{itemize}
+    \item Anulowane:
+    \begin{itemize}
+        \item Przypomnienie wyłączono przed zapisem albo usunięto razem z~wydatkiem lub pojazdem.
+        \item Zakończenie zamyka obiekt w~stanie Koniec przypomnienia.
+    \end{itemize}
+    \item Koniec przypomnienia (stan końcowy):
+    \begin{itemize}
+        \item Cykl życia przypomnienia dobiega końca po jego realizacji lub usunięciu.
+    \end{itemize}
+\end{enumerate}
+

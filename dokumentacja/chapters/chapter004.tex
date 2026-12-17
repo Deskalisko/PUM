@@ -1,13 +1,13 @@
 \chapter{Opis techniczny projektowanego systemu}
 \label{cha:opis_techniczny}
 
-Projektowany system powstaje jako natywna aplikacja mobilna na system Android, działająca w~całości na telefonie, bez zewnętrznego serwera i~API. Wybór natywnego Kotlina~\cite{kotlin_docs} zamiast rozwiązań wieloplatformowych (jak Flutter czy React Native) wynika z~zakresu ograniczonego do Androida oraz potrzeby bezpośredniej integracji z~systemowymi alarmami, pamięcią plików i~wbudowanym rozpoznawaniem tekstu przy niskim narzucie zasobów.
+Rozdział przedstawia stronę techniczną projektowanej aplikacji na system Android: proponowany stos technologiczny, podział na warstwy oraz minimalne wymagania sprzętowe i~systemowe. Całość zaplanowano jako natywną aplikację działającą wyłącznie na telefonie, bez własnego serwera i~zewnętrznego API, dzięki czemu użytkownik ma stały dostęp do historii pojazdu także bez połączenia z~siecią.
 
 % ==============================================================================
 \section{Proponowane technologie}
 \label{sec:proponowane_technologie}
 
-Dobór technologii opiera się na pracy offline, szybkim działaniu na bazie w~pamięci telefonu oraz interfejsie zgodnym z~Material Design~3~\cite{compose_docs}. W~przypadku skanowania paragonów proponuje się wariant wbudowany (\emph{bundled}) biblioteki ML~Kit v2~\cite{mlkit_docs}, dzięki czemu odczyt nie wymaga Usług Google Play ani połączenia z~siecią. Z~kolei zamiast ciężkich frameworków wstrzykiwania zależności wystarczy prosty, ręczny kontener zależności. Szczegółowe zestawienie proponowanych rozwiązań zawiera Tabela~\ref{tab:stos_technologiczny}.
+Ponieważ projekt obejmuje wyłącznie Androida, jako język wiodący przyjęto natywnego Kotlina~\cite{kotlin_docs}, co ułatwia bezpośrednią pracę z~systemowymi alarmami i~plikami oraz ogranicza narzut rozwiązań wieloplatformowych. Warstwa wizualna będzie oparta na Material Design~3~\cite{compose_docs}, a~skanowanie paragonów wykorzysta wariant wbudowany (\emph{bundled}) biblioteki ML~Kit v2~\cite{mlkit_docs}, niezależny od Usług Google Play. Przy skali pojedynczej aplikacji do spinania komponentów wystarczy prosty, ręczny kontener zależności. Kompletny wykaz proponowanych narzędzi znajduje się w~Tabeli~\ref{tab:stos_technologiczny}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
@@ -38,13 +38,13 @@ Dobór technologii opiera się na pracy offline, szybkim działaniu na bazie w~p
     \hline
     Interfejs użytkownika & Jetpack Compose, Material Design~3, Navigation, Coil & Ekrany w~ciemnym motywie, wykresy, arkusze formularzy, nawigacja oraz wczytywanie zdjęć pojazdów. \\
     \hline
-    Baza danych i~preferencje & SQLite + Room, Jetpack DataStore & Przechowywanie pojazdów, wpisów i~przypomnień (Room z~weryfikacją zapytań) oraz lekkich ustawień aplikacji (DataStore). \\
+    Baza danych i~preferencje & SQLite + Room, Jetpack DataStore & Przechowywanie pojazdów, wpisów i~przypomnień (Room z~weryfikacją zapytań) oraz prostych ustawień aplikacji (DataStore). \\
     \hline
     Rozpoznawanie tekstu & ML Kit Text Recognition v2 (bundled), FileProvider & Odczyt ilości paliwa i~kwoty ze zdjęcia paragonu bezpośrednio na urządzeniu. \\
     \hline
     Powiadomienia w~tle & AlarmManager, BroadcastReceiver & Planowanie alertów o~terminach i~odtwarzanie ich po restarcie telefonu. \\
     \hline
-    Wymiana danych & Moduł CSV, Storage Access Framework & Bezstratny eksport oraz przywracanie historii wpisów do i~z~plików tekstowych. \\
+    Wymiana danych & Moduł CSV, Storage Access Framework & Eksport i~przywracanie historii wpisów w~formacie CSV. \\
     \hline
     Budowanie i~testy & Android Studio, Gradle, JUnit, Robolectric & Budowanie pakietu aplikacji oraz testy logiki obliczeniowej, bazy danych i~widoków Compose. \\
     \hline
@@ -55,52 +55,42 @@ Dobór technologii opiera się na pracy offline, szybkim działaniu na bazie w~p
 \section{Architektura systemu}
 \label{sec:architektura_systemu}
 
-Dla systemu proponuje się jednomodułową architekturę warstwową opartą na wzorcu \textbf{MVVM} (\emph{Model-View-ViewModel}) i~jednokierunkowym przepływie danych (\textbf{UDF}). Taki podział oddziela widoki od obliczeń i~zapisu w~bazie, co ułatwia rozwój i~testowanie.
+Aplikacja będzie miała architekturę opartą na wzorcu MVVM (\emph{Model-View-ViewModel}), stanowiącą mobilny odpowiednik klasycznego MVC. Dzięki temu kod widoków nie miesza się z~obliczeniami ani z~zapisem w~bazie danych, co upraszcza późniejsze zmiany i~testy.
 
-\subsection{Komponenty i~komunikacja między warstwami}
-\label{subsec:komponenty_architektury}
-
-Aplikacja zostanie podzielona na cztery warstwy:
+Całość podzielono na cztery warstwy:
 
 \begin{enumerate}
     \item \textbf{Warstwa prezentacji:} ekrany w~Jetpack Compose, kontroler stanu \texttt{ViewModel} oraz obsługa skanowania paragonów.
     \item \textbf{Warstwa logiki biznesowej:} niezależne od interfejsu moduły walidacji, wyliczania spalania i~zasięgu, prognozowania budżetu oraz obsługi formatu CSV.
-    \item \textbf{Warstwa danych:} repozytoria udostępniające spójny dostęp do bazy danych oraz ustawień aplikacji.
-    \item \textbf{Integracja systemowa i~zależności:} obsługa powiadomień po stronie systemu Android oraz lekki kontener dostarczający zależności do pozostałych warstw.
+    \item \textbf{Warstwa danych:} repozytoria obsługujące zapis i~odczyt w~bazie danych oraz ustawieniach aplikacji.
+    \item \textbf{Integracja systemowa i~zależności:} obsługa powiadomień po stronie Androida oraz prosty kontener przekazujący obiekty do pozostałych warstw.
 \end{enumerate}
 
-Dane przepływają w~jednym kierunku: akcje z~interfejsu trafiają do \texttt{ViewModelu}, który uruchamia walidację i~obliczenia w~warstwie logiki, a~następnie zapisuje wynik przez repozytorium w~korutynach. Zmiany w~bazie automatycznie odświeżają widoki przez strumienie \texttt{Flow} i~\texttt{StateFlow}. Przy zapisie wydatku z~przypomnieniem moduł powiadomień rejestruje alarm w~systemie i~odtwarza go po restarcie telefonu.
+W~praktyce wygląda to prosto: po akcji użytkownika ekran przekazuje zdarzenie do \texttt{ViewModelu}, ten sprawdza dane lub uruchamia obliczenia w~warstwie logiki, a~zapis w~bazie zleca repozytorium w~tle. Gdy dane w~bazie się zmienią, strumienie \texttt{Flow} i~\texttt{StateFlow} same odświeżają widoki. Przy wydatkach z~terminem moduł powiadomień dodatkowo planuje alarm systemowy i~odtwarza go po ewentualnym restarcie telefonu.
 
-\begin{landscape}
-\subsection{Schemat architektury systemu}
-\label{subsec:schemat_architektury}
-
-Rozmieszczenie warstw, główne komponenty oraz kierunek przepływu danych przedstawia poniższy schemat (\figurename~\ref{fig:architektura_systemu}).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth, height=0.77\textheight, keepaspectratio]{figures/diagramy/Componentdiagram1.eps}
-    \caption{Schemat architektury technicznej projektowanego systemu}
-    \label{fig:architektura_systemu}
-    \zrodlo{Opracowanie własne.}
-\end{figure}
-\end{landscape}
+Podział na warstwy dobrze widać na diagramie klas w~Rozdziale~\ref{cha:struktura_danych} (\figurename~\ref{fig:diagram_klas}). Kolorem niebieskim wyróżniono na nim prezentację, żółtym logikę i~usługi, fioletowym dostęp do danych, a~zielonym model domenowy.
 
 % ==============================================================================
 \section{Wymagania sprzętowe i~środowiskowe}
 \label{sec:wymagania_sprzetowe}
 
-Aplikację projektuje się tak, aby działała płynnie na typowych smartfonach ze średniej półki:
+Założenia sprzętowe dobrano z~myślą o~typowych smartfonach ze średniej półki:
 
 \begin{itemize}
-    \item \textbf{System operacyjny:} \textbf{Android 12.0 (API~31)} lub nowszy.
+    \item \textbf{System operacyjny:} Android 12.0 (API~31) lub nowszy.
     \item \textbf{Minimalne wymagania sprzętowe:}
     \begin{itemize}
         \item procesor 64-bitowy ARM64,
         \item minimum 3~GB RAM (zalecane 4~GB RAM dla sprawnego działania modułu OCR),
-        \item minimum 100~MB wolnej pamięci wewnętrznej na aplikację z~wbudowanym modelem OCR, bazę danych, zdjęcia pojazdów i~pliki CSV,
+        \item minimum 100~MB wolnej pamięci wewnętrznej (wystarcza na samą aplikację z~wbudowanym modelem OCR, kilkanaście profili pojazdów ze zdjęciami, kilka tysięcy wpisów w~bazie oraz kopie CSV),
         \item ekran dotykowy o~rozdzielczości minimum $720 \times 1600$~pikseli,
         \item opcjonalny tylny aparat min. 8~Mpx z~autofokusem (wymagany tylko do skanowania paragonów).
     \end{itemize}
-    \item \textbf{Zależności systemowe i~uprawnienia:} niezależność od połączenia sieciowego i~Usług Google Play; systemowa obsługa \emph{Storage Access Framework} oraz aparatu; uprawnienia do powiadomień (od systemu Android~13 / API~33), dokładnych alarmów oraz reakcji na ponowne uruchomienie urządzenia.
+    \item \textbf{Zależności systemowe i~uprawnienia:}
+    \begin{itemize}
+        \item brak wymogu \emph{Usług Google Play} oraz połączenia z~internetem,
+        \item obsługa \emph{Storage Access Framework} przy eksporcie i~imporcie CSV (bez dostępu do całej pamięci telefonu),
+        \item dostęp do aparatu przez \emph{FileProvider} wyłącznie podczas skanowania paragonu,
+        \item uprawnienie do powiadomień (wymagane od Androida~13 / API~33 po włączeniu przypomnień) oraz odtwarzania zaplanowanych alertów po restarcie telefonu.
+    \end{itemize}
 \end{itemize}
