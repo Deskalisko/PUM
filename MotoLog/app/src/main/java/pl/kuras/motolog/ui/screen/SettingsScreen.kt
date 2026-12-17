@@ -8,8 +8,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -76,21 +80,51 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
     val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
     val uiScale by vm.uiScale.collectAsStateWithLifecycle()
     val accessibility by vm.accessibility.collectAsStateWithLifecycle()
+    val notificationPermissionAsked by vm.notificationPermissionAsked.collectAsStateWithLifecycle()
     var showTimePicker by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
+    var showDisableNotificationsConfirm by remember { mutableStateOf(false) }
+    var showOpenNotificationSettingsDialog by remember { mutableStateOf(false) }
+    var pendingEnableFromSystemSettings by remember { mutableStateOf(false) }
+    var hasSystemNotificationPermission by remember { mutableStateOf(Notifications.hasPermission(context)) }
     var showWipeConfirm by remember { mutableStateOf(false) }
     var showAccessibilitySection by remember { mutableStateOf(accessibility.activeCount > 0) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = Notifications.hasPermission(context)
+                hasSystemNotificationPermission = granted
+                if (granted && pendingEnableFromSystemSettings) {
+                    pendingEnableFromSystemSettings = false
+                    vm.setNotificationsEnabled(true)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val deniedMessage = tr("Brak zgody na powiadomienia systemowe.", "Notification permission was not granted.")
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         vm.markNotificationPermissionAsked()
+        hasSystemNotificationPermission = granted
         if (granted) {
             vm.setNotificationsEnabled(true)
         } else {
             vm.setNotificationsEnabled(false)
-            vm.showMessage(deniedMessage)
+            val activity = context.findFragmentActivity()
+            val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                activity != null &&
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+            if (!canAskAgain) {
+                showOpenNotificationSettingsDialog = true
+            } else {
+                vm.showMessage(deniedMessage)
+            }
         }
     }
 
@@ -182,9 +216,20 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                                 checked = notifications,
                                 onCheckedChange = { enabled ->
                                     if (!enabled) {
-                                        vm.setNotificationsEnabled(false)
+                                        showDisableNotificationsConfirm = true
                                     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Notifications.hasPermission(context)) {
-                                        showNotificationRationale = true
+                                        val activity = context.findFragmentActivity()
+                                        val canAsk = !notificationPermissionAsked || (
+                                            activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                                                activity,
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            )
+                                        )
+                                        if (canAsk) {
+                                            showNotificationRationale = true
+                                        } else {
+                                            showOpenNotificationSettingsDialog = true
+                                        }
                                     } else {
                                         vm.setNotificationsEnabled(true)
                                     }
@@ -241,6 +286,32 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                             )
                         },
                         modifier = Modifier.clickable { showTimePicker = true },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ListItem(
+                        headlineContent = {
+                            Text(tr("Ustawienia powiadomień w systemie", "System notification settings"), style = MaterialTheme.typography.bodyLarge)
+                        },
+                        supportingContent = {
+                            Text(
+                                if (hasSystemNotificationPermission) {
+                                    tr("Uprawnienie systemowe włączone", "System permission granted")
+                                } else {
+                                    tr("Zablokowane w systemie — dotknij, aby włączyć", "Blocked in system — tap to enable")
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (hasSystemNotificationPermission) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+                            )
+                        },
+                        trailingContent = {
+                            Icon(
+                                painterResource(MotoIcons.KeyboardArrowRight),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        modifier = Modifier.clickable { Notifications.openNotificationSettings(context) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
                     )
                 }
@@ -396,6 +467,55 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                     vm.markNotificationPermissionAsked()
                     vm.setNotificationsEnabled(false)
                 }) { Text(tr("Nie teraz", "Not now")) }
+            }
+        )
+    }
+
+    if (showDisableNotificationsConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDisableNotificationsConfirm = false },
+            title = { Text(tr("Wyłączyć powiadomienia?", "Disable notifications?")) },
+            text = {
+                Text(
+                    tr(
+                        "Nie otrzymasz przypomnień na pasku powiadomień o zbliżających się polisach, przeglądach, serwisach i ratach.",
+                        "You will not receive notification shade reminders for upcoming policies, inspections, services, and installments."
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDisableNotificationsConfirm = false
+                    vm.setNotificationsEnabled(false)
+                }) { Text(tr("Wyłącz", "Disable")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDisableNotificationsConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
+    }
+
+    if (showOpenNotificationSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showOpenNotificationSettingsDialog = false },
+            title = { Text(tr("Uprawnienie powiadomień zablokowane", "Notification permission blocked")) },
+            text = {
+                Text(
+                    tr(
+                        "Powiadomienia dla MotoLog są zablokowane w systemie Android. Otwórz ustawienia systemowe aplikacji, aby je włączyć.",
+                        "Notifications for MotoLog are blocked in Android settings. Open system app settings to enable them."
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showOpenNotificationSettingsDialog = false
+                    pendingEnableFromSystemSettings = true
+                    Notifications.openNotificationSettings(context)
+                }) { Text(tr("Otwórz ustawienia", "Open settings")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOpenNotificationSettingsDialog = false }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }

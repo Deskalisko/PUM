@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.ErrorText
 import pl.kuras.motolog.ui.components.FormCard
@@ -87,6 +88,7 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     var showSources by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showCameraPermissionDialog by remember { mutableStateOf(false) }
     var tempUri by remember { mutableStateOf<Uri?>(null) }
     var tempFile by remember { mutableStateOf<File?>(null) }
     val isEn = LocalAppLanguage.current == AppLanguage.EN
@@ -148,7 +150,9 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         } catch (_: ActivityNotFoundException) {
             error = noCameraAppErr
         } catch (_: SecurityException) {
-            error = noCameraPermErr
+            tempFile?.delete()
+            tempFile = null
+            showCameraPermissionDialog = true
         }
     }
 
@@ -375,6 +379,30 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         ) {
             DatePicker(state = state)
         }
+    }
+
+    if (showCameraPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showCameraPermissionDialog = false },
+            title = { Text(tr("Brak dostępu do aparatu", "Camera access blocked")) },
+            text = {
+                Text(
+                    tr(
+                        "Aby zeskanować paragon, zezwól aplikacji na korzystanie z aparatu w ustawieniach systemu.",
+                        "To scan a receipt, allow camera access in system app settings."
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCameraPermissionDialog = false
+                    Notifications.openAppSettings(context)
+                }) { Text(tr("Otwórz ustawienia", "Open settings")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCameraPermissionDialog = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
     }
 }
 

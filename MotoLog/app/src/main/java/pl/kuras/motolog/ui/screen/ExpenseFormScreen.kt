@@ -1,9 +1,13 @@
 package pl.kuras.motolog.ui.screen
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -88,21 +92,33 @@ import pl.kuras.motolog.ui.i18n.tr
 
 private data class ReminderDraft(val name: String, val date: Long, val time: String)
 
-private fun defaultReminderName(category: ExpenseCategory, english: Boolean): String = if (english) {
-    when (category) {
-        ExpenseCategory.INSURANCE -> "Policy – 7 days before expiry"
-        ExpenseCategory.INSPECTION -> "Inspection – 7 days before due"
-        ExpenseCategory.SERVICE -> "Service – 7 days before due"
-        ExpenseCategory.LEASING -> "Installment – 7 days before due"
-        ExpenseCategory.OTHER -> "Expense – 7 days before due"
+private fun defaultReminderName(category: ExpenseCategory, leadDays: Int, english: Boolean): String {
+    val whenPl = when {
+        leadDays <= 0 -> "w dniu terminu"
+        leadDays == 1 -> "1 dzień przed terminem"
+        else -> "$leadDays dni przed terminem"
     }
-} else {
-    when (category) {
-        ExpenseCategory.INSURANCE -> "Polisa – 7 dni przed końcem"
-        ExpenseCategory.INSPECTION -> "Przegląd – 7 dni przed terminem"
-        ExpenseCategory.SERVICE -> "Serwis – 7 dni przed terminem"
-        ExpenseCategory.LEASING -> "Rata – 7 dni przed terminem"
-        ExpenseCategory.OTHER -> "Wydatek – 7 dni przed terminem"
+    val whenEn = when {
+        leadDays <= 0 -> "on due date"
+        leadDays == 1 -> "1 day before due"
+        else -> "$leadDays days before due"
+    }
+    return if (english) {
+        when (category) {
+            ExpenseCategory.INSURANCE -> "Policy – $whenEn"
+            ExpenseCategory.INSPECTION -> "Inspection – $whenEn"
+            ExpenseCategory.SERVICE -> "Service – $whenEn"
+            ExpenseCategory.LEASING -> "Installment – $whenEn"
+            ExpenseCategory.OTHER -> "Expense – $whenEn"
+        }
+    } else {
+        when (category) {
+            ExpenseCategory.INSURANCE -> "Polisa – $whenPl"
+            ExpenseCategory.INSPECTION -> "Przegląd – $whenPl"
+            ExpenseCategory.SERVICE -> "Serwis – $whenPl"
+            ExpenseCategory.LEASING -> "Rata – $whenPl"
+            ExpenseCategory.OTHER -> "Wydatek – $whenPl"
+        }
     }
 }
 
@@ -152,6 +168,9 @@ fun ExpenseFormScreen(
         defaultHour.toString().padStart(2, '0') + ":" + defaultMinute.toString().padStart(2, '0')
     }
     var showNotificationRationale by remember { mutableStateOf(false) }
+    var showEnableNotificationsDialog by remember { mutableStateOf(false) }
+    var showOpenNotificationSettingsDialog by remember { mutableStateOf(false) }
+    var enableNotificationsOnPermissionResult by remember { mutableStateOf(false) }
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val allEntries by vm.allEntries.collectAsStateWithLifecycle()
     val existing = remember(entryId, allEntries) { allEntries.firstOrNull { it.id == entryId } }
@@ -271,7 +290,7 @@ fun ExpenseFormScreen(
             ExpenseCategory.OTHER -> otherNext
         }
         if (defaultReminderActive && nextDateForReminder > 0) {
-            extraReminders.add(ReminderDraft(defaultReminderName(category, isEn), nextDateForReminder - leadDays, defaultTime))
+            extraReminders.add(ReminderDraft(defaultReminderName(category, leadDays, isEn), nextDateForReminder - leadDays, defaultTime))
         }
 
         vm.saveExpense(
@@ -295,8 +314,12 @@ fun ExpenseFormScreen(
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
         vm.markNotificationPermissionAsked()
+        if (granted && enableNotificationsOnPermissionResult) {
+            vm.setNotificationsEnabled(true)
+        }
+        enableNotificationsOnPermissionResult = false
         performSave()
     }
 
@@ -385,13 +408,27 @@ fun ExpenseFormScreen(
             ExpenseCategory.OTHER -> otherNext
         }
         val hasAnyReminder = reminders.isNotEmpty() || (defaultReminderActive && nextDateForReminder > 0)
+        if (hasAnyReminder && !notificationsEnabled) {
+            showEnableNotificationsDialog = true
+            return
+        }
         if (hasAnyReminder &&
             notificationsEnabled &&
-            !notificationPermissionAsked &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !Notifications.hasPermission(context)
         ) {
-            showNotificationRationale = true
+            val activity = context.findActivity()
+            val canAsk = !notificationPermissionAsked || (
+                activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            )
+            if (canAsk) {
+                showNotificationRationale = true
+            } else {
+                showOpenNotificationSettingsDialog = true
+            }
             return
         }
         performSave()
@@ -622,7 +659,7 @@ fun ExpenseFormScreen(
                     ExpenseCategory.OTHER -> otherNext
                 }
                 val defaultReminder = if (defaultReminderActive && nextDateForReminder > 0) {
-                    ReminderDraft(defaultReminderName(category, isEn), nextDateForReminder - leadDays, defaultTime)
+                    ReminderDraft(defaultReminderName(category, leadDays, isEn), nextDateForReminder - leadDays, defaultTime)
                 } else null
                 val allReminders = reminders + listOfNotNull(defaultReminder)
                 SectionTitle(tr("Przypomnienia", "Reminders"), allReminders.size.toString() + tr(" aktywne", " active"))
@@ -883,6 +920,79 @@ fun ExpenseFormScreen(
         )
     }
 
+    if (showEnableNotificationsDialog) {
+        AlertDialog(
+            onDismissRequest = { showEnableNotificationsDialog = false },
+            title = { Text(tr("Powiadomienia są wyłączone", "Notifications are disabled")) },
+            text = {
+                Text(
+                    tr(
+                        "Ten wydatek ma zaplanowane przypomnienia, ale powiadomienia w ustawieniach aplikacji są wyłączone. Czy chcesz je teraz włączyć?",
+                        "This expense has scheduled reminders, but notifications are disabled in app settings. Would you like to enable them now?"
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEnableNotificationsDialog = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Notifications.hasPermission(context)) {
+                        val activity = context.findActivity()
+                        val canAsk = !notificationPermissionAsked || (
+                            activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                                activity,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            )
+                        )
+                        if (canAsk) {
+                            enableNotificationsOnPermissionResult = true
+                            showNotificationRationale = true
+                        } else {
+                            showOpenNotificationSettingsDialog = true
+                        }
+                    } else {
+                        vm.setNotificationsEnabled(true)
+                        performSave()
+                    }
+                }) { Text(tr("Włącz i zapisz", "Enable and save")) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showEnableNotificationsDialog = false
+                    performSave()
+                }) { Text(tr("Pozostaw wyłączone", "Keep disabled")) }
+            }
+        )
+    }
+
+    if (showOpenNotificationSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showOpenNotificationSettingsDialog = false },
+            title = { Text(tr("Uprawnienie powiadomień zablokowane", "Notification permission blocked")) },
+            text = {
+                Text(
+                    tr(
+                        "Powiadomienia dla MotoLog są zablokowane w ustawieniach systemu Android. Otwórz ustawienia, aby je włączyć, lub zapisz wydatek bez nich.",
+                        "Notifications for MotoLog are blocked in Android system settings. Open settings to enable them, or save the expense anyway."
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showOpenNotificationSettingsDialog = false
+                    vm.setNotificationsEnabled(true)
+                    Notifications.openNotificationSettings(context)
+                    performSave()
+                }) { Text(tr("Otwórz ustawienia", "Open settings")) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showOpenNotificationSettingsDialog = false
+                    performSave()
+                }) { Text(tr("Zapisz mimo to", "Save anyway")) }
+            }
+        )
+    }
+
     if (showNotificationRationale) {
         AlertDialog(
             onDismissRequest = {
@@ -918,4 +1028,10 @@ fun ExpenseFormScreen(
             }
         )
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
