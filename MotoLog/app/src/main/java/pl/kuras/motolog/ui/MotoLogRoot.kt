@@ -44,7 +44,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,7 +131,7 @@ fun MotoLogRoot(vm: AppViewModel = viewModel()) {
         ThemeMode.DARK -> true
     }
     val context = LocalContext.current
-    SideEffect {
+    LaunchedEffect(isDark) {
         (context as? ComponentActivity)?.enableEdgeToEdge(
             statusBarStyle = if (isDark) {
                 SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)

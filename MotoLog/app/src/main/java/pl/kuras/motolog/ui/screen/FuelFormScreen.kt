@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,8 +96,8 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     var showCameraPermissionDialog by remember { mutableStateOf(false) }
     var ocrChoices by remember { mutableStateOf<List<ParsedReceipt>>(emptyList()) }
     var ocrNotice by remember { mutableStateOf<String?>(null) }
-    var tempUri by remember { mutableStateOf<Uri?>(null) }
-    var tempFile by remember { mutableStateOf<File?>(null) }
+    var tempUriString by rememberSaveable { mutableStateOf<String?>(null) }
+    var tempFilePath by rememberSaveable { mutableStateOf<String?>(null) }
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val noCameraAppErr = tr("Brak aplikacji aparatu na urządzeniu.", "No camera app found on device.")
     val missingFieldsErr = tr("Uzupełnij przebieg, ilość i koszt.", "Enter odometer, amount, and cost.")
@@ -111,7 +112,10 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     }
 
     fun applyParsedReceipt(parsed: ParsedReceipt) {
-        parsed.amount?.let { amountText = String.format(java.util.Locale.ROOT, "%.2f", it) }
+        parsed.amount?.let { amt ->
+            val fmt3 = String.format(java.util.Locale.ROOT, "%.3f", amt)
+            amountText = if (fmt3.endsWith("0")) fmt3.dropLast(1) else fmt3
+        }
         parsed.unitPrice?.let { priceText = DateUtils.formatMoneyInput(it) }
         if (parsed.cost != null) {
             costText = DateUtils.formatMoneyInput(parsed.cost)
@@ -139,14 +143,15 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     }
 
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        val uri = tempUri
+        val uri = tempUriString?.let(Uri::parse)
         if (success && uri != null) {
             OcrHelper.recognizeFromUri(
                 context = context,
                 uri = uri,
                 onComplete = {
-                    tempFile?.delete()
-                    tempFile = null
+                    tempFilePath?.let { File(it).delete() }
+                    tempFilePath = null
+                    tempUriString = null
                 }
             ) { text ->
                 val items = ReceiptParser.parseAll(text)
@@ -190,8 +195,9 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                 }
             }
         } else {
-            tempFile?.delete()
-            tempFile = null
+            tempFilePath?.let { File(it).delete() }
+            tempFilePath = null
+            tempUriString = null
         }
     }
 
@@ -199,15 +205,16 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         val dir = File(context.cacheDir, "ocr").apply { mkdirs() }
         val file = File(dir, "scan_" + System.currentTimeMillis() + ".jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
-        tempFile = file
-        tempUri = uri
+        tempFilePath = file.absolutePath
+        tempUriString = uri.toString()
         try {
             takePicture.launch(uri)
         } catch (_: ActivityNotFoundException) {
             error = noCameraAppErr
         } catch (_: SecurityException) {
-            tempFile?.delete()
-            tempFile = null
+            tempFilePath?.let { File(it).delete() }
+            tempFilePath = null
+            tempUriString = null
             showCameraPermissionDialog = true
         }
     }
