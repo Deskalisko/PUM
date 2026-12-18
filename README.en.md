@@ -21,4 +21,5 @@
 - **Demo Fleet CSV:** [README/motolog_demo_flota.csv](README/motolog_demo_flota.csv)
 - **Project Prompts:** <a href="README/prompt.txt" target="_blank">README/prompt.txt</a>
 - **Database Schema (DBML):** [README/dbdiagram.txt](README/dbdiagram.txt)
+- **MD3 Wireframe Sketches (phones & tablet):** <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank">Dominik Kuraś.pdf</a>
 - **Privacy Policy:** [privacy-policy.html](https://deskalisko.github.io/PUM/privacy-policy.html)
