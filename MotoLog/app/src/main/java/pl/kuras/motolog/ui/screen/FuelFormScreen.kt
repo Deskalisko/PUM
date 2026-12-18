@@ -78,24 +78,24 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     val entries by vm.entries.collectAsStateWithLifecycle()
     val existing = remember(entryId, entries) { entries.firstOrNull { it.id == entryId } }
 
-    var date by remember(existing) { mutableStateOf(existing?.date ?: DateUtils.todayEpochDay()) }
-    var odometerText by remember(existing) { mutableStateOf(existing?.odometer?.toString() ?: "") }
-    var amountText by remember(existing) { mutableStateOf(existing?.refueling?.amount?.toString() ?: "") }
-    var priceText by remember(existing) { mutableStateOf(existing?.refueling?.unitPrice?.let { DateUtils.formatMoneyInput(it) } ?: "") }
-    var costText by remember(existing) { mutableStateOf(existing?.cost?.let { DateUtils.formatMoneyInput(it) } ?: "") }
-    var full by remember(existing) { mutableStateOf(existing?.refueling?.full ?: true) }
-    var skipped by remember(existing) { mutableStateOf(existing?.refueling?.skippedPrevious ?: false) }
-    var noteText by remember(existing) { mutableStateOf(existing?.note ?: "") }
-    var sourceId by remember(existing, vehicle) {
+    var date by rememberSaveable(existing?.id) { mutableStateOf(existing?.date ?: DateUtils.todayEpochDay()) }
+    var odometerText by rememberSaveable(existing?.id) { mutableStateOf(existing?.odometer?.toString() ?: "") }
+    var amountText by rememberSaveable(existing?.id) { mutableStateOf(existing?.refueling?.amount?.toString() ?: "") }
+    var priceText by rememberSaveable(existing?.id) { mutableStateOf(existing?.refueling?.unitPrice?.let { DateUtils.formatMoneyInput(it) } ?: "") }
+    var costText by rememberSaveable(existing?.id) { mutableStateOf(existing?.cost?.let { DateUtils.formatMoneyInput(it) } ?: "") }
+    var full by rememberSaveable(existing?.id) { mutableStateOf(existing?.refueling?.full ?: true) }
+    var skipped by rememberSaveable(existing?.id) { mutableStateOf(existing?.refueling?.skippedPrevious ?: false) }
+    var noteText by rememberSaveable(existing?.id) { mutableStateOf(existing?.note ?: "") }
+    var sourceId by rememberSaveable(existing?.id, vehicle?.id) {
         mutableStateOf(existing?.refueling?.sourceId ?: vehicle?.sources?.firstOrNull()?.id ?: 0L)
     }
-    var showDate by remember { mutableStateOf(false) }
+    var showDate by rememberSaveable { mutableStateOf(false) }
     var showSources by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
-    var showCameraPermissionDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
+    var showCameraPermissionDialog by rememberSaveable { mutableStateOf(false) }
     var ocrChoices by remember { mutableStateOf<List<ParsedReceipt>>(emptyList()) }
-    var ocrNotice by remember { mutableStateOf<String?>(null) }
+    var ocrNotice by rememberSaveable { mutableStateOf<String?>(null) }
     var tempUriString by rememberSaveable { mutableStateOf<String?>(null) }
     var tempFilePath by rememberSaveable { mutableStateOf<String?>(null) }
     val isEn = LocalAppLanguage.current == AppLanguage.EN

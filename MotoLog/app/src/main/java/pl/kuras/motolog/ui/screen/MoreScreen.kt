@@ -84,11 +84,11 @@ fun MoreScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var showExportDialog by remember { mutableStateOf(false) }
+    var showExportDialog by rememberSaveable { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var showPrivacyDialog by remember { mutableStateOf(false) }
-    var showBugReportDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
+    var showBugReportDialog by rememberSaveable { mutableStateOf(false) }
 
     val todayEpoch = LocalDate.now().toEpochDay()
     val activeRemindersCount = remember(reminders, todayEpoch) {

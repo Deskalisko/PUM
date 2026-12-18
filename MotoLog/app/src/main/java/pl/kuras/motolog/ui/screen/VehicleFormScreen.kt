@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,13 +83,13 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     val existing = remember(vehicleId, vehicles) { vehicles.firstOrNull { it.id == vehicleId } }
     val context = LocalContext.current
 
-    var make by remember(existing) { mutableStateOf(existing?.make ?: "") }
-    var model by remember(existing) { mutableStateOf(existing?.model ?: "") }
-    var plate by remember(existing) { mutableStateOf(existing?.plate ?: "") }
-    var yearText by remember(existing) { mutableStateOf(existing?.year?.toString() ?: "") }
-    var odometerText by remember(existing) { mutableStateOf(existing?.initialOdometer?.toString() ?: "") }
-    var photoPath by remember(existing) { mutableStateOf(existing?.photoPath) }
-    var pendingCropUri by remember { mutableStateOf<Uri?>(null) }
+    var make by rememberSaveable(existing?.id) { mutableStateOf(existing?.make ?: "") }
+    var model by rememberSaveable(existing?.id) { mutableStateOf(existing?.model ?: "") }
+    var plate by rememberSaveable(existing?.id) { mutableStateOf(existing?.plate ?: "") }
+    var yearText by rememberSaveable(existing?.id) { mutableStateOf(existing?.year?.toString() ?: "") }
+    var odometerText by rememberSaveable(existing?.id) { mutableStateOf(existing?.initialOdometer?.toString() ?: "") }
+    var photoPath by rememberSaveable(existing?.id) { mutableStateOf(existing?.photoPath) }
+    var pendingCropUriString by rememberSaveable { mutableStateOf<String?>(null) }
     var sources by remember(existing) {
         mutableStateOf(
             existing?.sources?.map { SourceDraft(it.id, it.kind, it.capacity.toString()) }
@@ -142,7 +143,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
-            pendingCropUri = uri
+            pendingCropUriString = uri.toString()
         }
     }
 
@@ -422,14 +423,14 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
         )
     }
 
-    val cropUri = pendingCropUri
+    val cropUri = pendingCropUriString?.let(Uri::parse)
     if (cropUri != null) {
         VehiclePhotoCropDialog(
             sourceUri = cropUri,
-            onDismiss = { pendingCropUri = null },
+            onDismiss = { pendingCropUriString = null },
             onCropped = { croppedPath ->
                 photoPath = croppedPath
-                pendingCropUri = null
+                pendingCropUriString = null
             }
         )
     }

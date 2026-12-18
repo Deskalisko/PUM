@@ -57,7 +57,8 @@ fun BugReportDialog(
 
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
-    var screenshotUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var screenshotUriStrings by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
+    val screenshotUris = remember(screenshotUriStrings) { screenshotUriStrings.map(Uri::parse) }
     var sending by remember { mutableStateOf(false) }
     var pendingRemoveScreenshotIndex by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -70,7 +71,7 @@ fun BugReportDialog(
         ActivityResultContracts.PickMultipleVisualMedia(BugReporter.MAX_SCREENSHOTS)
     ) { uris ->
         if (uris.isNotEmpty()) {
-            screenshotUris = (screenshotUris + uris).distinct().take(BugReporter.MAX_SCREENSHOTS)
+            screenshotUriStrings = (screenshotUriStrings + uris.map(Uri::toString)).distinct().take(BugReporter.MAX_SCREENSHOTS)
         }
     }
 
@@ -218,7 +219,7 @@ fun BugReportDialog(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        screenshotUris = screenshotUris.filterIndexed { i, _ -> i != removeIdx }
+                        screenshotUriStrings = screenshotUriStrings.filterIndexed { i, _ -> i != removeIdx }
                         pendingRemoveScreenshotIndex = null
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)

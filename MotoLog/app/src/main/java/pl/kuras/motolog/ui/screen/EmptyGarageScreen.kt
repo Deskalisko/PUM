@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,7 @@ fun EmptyGarageScreen(vm: AppViewModel) {
     val importingCsv by vm.importingCsv.collectAsStateWithLifecycle()
     val widthClass = LocalWindowWidthClass.current
     val snackbarHostState = remember { SnackbarHostState() }
-    var showVehicleForm by remember { mutableStateOf(false) }
+    var showVehicleForm by rememberSaveable { mutableStateOf(false) }
     var readingImport by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
 

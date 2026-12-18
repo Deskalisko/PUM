@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,10 +87,25 @@ fun VehiclePhotoCropDialog(
     var loadError by remember(sourceUri) { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
-    var scale by remember(sourceUri) { mutableFloatStateOf(1f) }
-    var offsetX by remember(sourceUri) { mutableFloatStateOf(0f) }
-    var offsetY by remember(sourceUri) { mutableFloatStateOf(0f) }
+    var scale by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(1f) }
+    var offsetX by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
     var viewportPx by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(bitmap, viewportPx) {
+        val bmp = bitmap ?: return@LaunchedEffect
+        if (viewportPx <= 0) return@LaunchedEffect
+        val (cx, cy) = PhotoCropMath.clampOffset(
+            bitmapWidth = bmp.width,
+            bitmapHeight = bmp.height,
+            viewportSizePx = viewportPx.toFloat(),
+            scale = scale,
+            offsetX = offsetX,
+            offsetY = offsetY
+        )
+        offsetX = cx
+        offsetY = cy
+    }
 
     val loadErrorText = tr("Nie udało się wczytać zdjęcia.", "Could not load photo.")
     LaunchedEffect(sourceUri) {
