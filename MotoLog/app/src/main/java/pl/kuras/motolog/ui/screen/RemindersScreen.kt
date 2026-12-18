@@ -37,6 +37,7 @@ import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.tr
@@ -62,7 +63,7 @@ fun RemindersScreen(
 
     GlowSurface {
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().tutorialTarget("target_reminders_content"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {

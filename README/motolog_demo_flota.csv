@@ -1,0 +1,67 @@
+make;model;plate;year;initial_odometer;type;date;odometer;cost;note;source_kind;amount;unit_price;source_capacity;source_consumption;full;skipped_previous;category;name;insurer;policy_number;valid_until;annual;inspection_station;inspection_next;service_category;workshop;parts_cost;labor_cost;service_next;service_next_odometer;installment_no;installments_total;leasing_next;recurrence;other_next;reminders
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20605;18000;35145;Start okresu - pelny bak Pb95;PETROL_95;55.00;639;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20605;18000;1720;Pelne ladowanie w garazu;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20608;18082;1441;Ladowanie nocne w domu;ELECTRIC;15.17;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20611;18158;1358;Ladowanie domowe wallbox;ELECTRIC;14.29;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20614;18240;1434;Ladowanie po dojazdach;ELECTRIC;15.09;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20618;18690;15996;Trasa A4 Rzeszow-Krakow i powrot;PETROL_95;24.80;645;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20618;18690;1720;Ladowanie po powrocie z trasy;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20622;18770;1406;Dojazdy do pracy (EV);ELECTRIC;14.80;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20626;18845;2720;Slupek AC przy galerii;ELECTRIC;13.95;195;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20630;18928;1467;Ladowanie w domu;ELECTRIC;15.44;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20635;18970;1404;Krotkie doladowanie pod sklepem;ELECTRIC;7.20;195;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20638;19035;1150;Do pelna po doladowaniu;ELECTRIC;12.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20642;19115;1398;Miasto klima;ELECTRIC;14.72;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20646;19680;23537;Wyjazd w strone Mazur (z klima);PETROL_95;36.10;652;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20647;19735;2194;Ladowanie AC w hotelu;ELECTRIC;10.45;210;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20652;20310;22635;Powrot z Mazur S17/S19;PETROL_95;34.40;658;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20652;20310;1720;Ladowanie po urlopie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20667;20510;1444;Zapomnialem wpisac poprzedniego ladowania - nowy cykl;ELECTRIC;15.20;95;18.1;0.0;true;true;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20672;20592;1433;Dojazdy sierpnien;ELECTRIC;15.08;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20677;20670;1363;Dojazdy do pracy;ELECTRIC;14.35;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20684;20751;1416;Ladowanie garaz;ELECTRIC;14.90;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20692;20830;1389;Miasto EV;ELECTRIC;14.62;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20701;21390;22482;Trasa Wroclaw A4 (tryb HV);PETROL_95;35.80;628;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20701;21390;1720;Pelne ladowanie po trasie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20729;21465;1439;Jesien - ogrzewanie kabiny;ELECTRIC;15.15;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20737;21540;1461;Ladowanie nocne;ELECTRIC;15.38;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20745;21614;1463;Miasto chlodne poranki;ELECTRIC;15.40;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20752;22140;21170;Trasa rodzinna 526 km;PETROL_95;34.20;619;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20752;22140;1720;Ladowanie w garazu;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20762;22212;1436;Dojazdy listopad;ELECTRIC;15.12;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20771;22284;1457;Ladowanie domowe;ELECTRIC;15.34;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20779;22355;1450;Miasto - deszcz i ogrzewanie;ELECTRIC;15.26;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20793;22890;22402;Grudniowa trasa - zima i ogrzewanie;PETROL_95;35.90;624;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20793;22890;1720;Pelne ladowanie po trasie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20797;22958;1427;Zima - miasto (22 kWh/100);ELECTRIC;15.02;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20801;23026;1434;Zima - pelne ladowanie w domu;ELECTRIC;15.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20654;20340;345000;OC/AC/NNW z ochrona baterii;;;;18.1;0.0;;;INSURANCE;Polisa OC/AC;PZU;PZU/PHEV/2026/114;21018;false;;;;;;;;;;;;;;Polisa RAV4 7 dni~21012~09:00
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20775;22310;119000;Przeglad po 20 tys. km + wymiana oleju 0W16;;;;18.1;0.0;;;SERVICE;Przeglad okresowy ASO;;;;;;;OIL_FILTERS;Toyota Rzeszow;64000;55000;21140;37310;;;;;;Serwis RAV4 za rok~21133~09:00
+Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20802;23066;6900;Plyn zimowy -22C i wycieraczka tylna;;;;18.1;0.0;;;OTHER;Eksploatacja zimowa;;;;;;;;;;;;;;;;NONE;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20606;94000;11213;Pelna butla LPG na start;LPG;38.80;289;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20606;94000;31950;Pelny bak Pb95 na rozruch;PETROL_95;50.00;639;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20616;94420;10773;LPG trasa + miasto;LPG;37.80;285;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20627;94835;10772;LPG do odbicia zaworu;LPG;38.20;282;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20627;94835;3980;Dotankowanie Pb95 na rozruch;PETROL_95;6.20;642;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20639;95260;10769;LPG wakacje krajowka;LPG;38.60;279;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20651;95680;10814;LPG klima w trasie;LPG;38.90;278;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20651;95680;3953;Benzyna rozruchowa do pelna;PETROL_95;6.10;648;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20664;96105;10874;LPG - max wejscie 39.4 l;LPG;39.40;276;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20677;96520;10650;LPG do pelna;LPG;37.90;281;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20677;96520;4064;Pb95 do pelna (rozruch);PETROL_95;6.40;635;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20685;96710;4260;Dolewka LPG po drodze;LPG;15.00;284;48.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20693;96945;6820;LPG do pelna po dolewce;LPG;24.10;283;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20706;97360;10897;Wrzesien - dojazdy LPG;LPG;38.10;286;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20706;97360;4062;Pb95 do pelna;PETROL_95;6.50;625;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20721;97770;11098;LPG miasto + trasa;LPG;38.40;289;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20735;98175;11319;Pazdziernik LPG;LPG;38.50;294;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20735;98175;4388;Pb95 na chlodniejsze poranki;PETROL_95;7.10;618;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20750;98570;11324;LPG jesien;LPG;38.00;298;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20765;98965;11567;Listopad LPG;LPG;38.30;302;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20765;98965;4835;Pb95 do pelna (dluzsze dogrzewanie);PETROL_95;7.90;612;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20780;99355;11620;LPG zima - miasto;LPG;38.10;305;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20793;99740;11711;LPG do odbicia zaworu;LPG;37.90;309;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20793;99740;4828;Pb95 do pelna przed zima;PETROL_95;7.80;619;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20683;96650;16200;Badanie techniczne z doplata LPG;;;;48.0;0.0;;;INSPECTION;Przeglad SKP (LPG);;;;;SKP Rzeszow-Zalesie;21048;;;;;;;;;;;;Przeglad Octavia LPG~21041~09:00
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20738;98230;34000;Wymiana filtrow fazy lotnej i cieklej + regulacja map;;;;48.0;0.0;;;SERVICE;Serwis instalacji LPG;;;;;;;OTHER;AutoGaz Expert;14000;20000;21103;113230;;;;;;Serwis LPG Octavia~21095~09:00
+Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20802;100080;168000;Odnowienie polisy OC+Assistance;;;;48.0;0.0;;;INSURANCE;Polisa OC/ASS;Warta;WRT/2026/99210;21167;true;;;;;;;;;;;;;;Polisa Octavia LPG~21160~09:00

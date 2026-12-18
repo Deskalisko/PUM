@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.components.TimePickerModal
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.ThemeMode
@@ -130,7 +131,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
 
     GlowSurface {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).tutorialTarget("target_settings_content")
         ) {
             Text(tr("Ustawienia", "Settings"), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))

@@ -1,7 +1,4 @@
-**/wzor/
-motolog_demo_flota.csv
-**/Filip/
-**/ocr_testy/
+**/__pycache__/
 
 # ==========================================
 # LaTeX
@@ -29,7 +26,6 @@ motolog_demo_flota.csv
 # Android Studio & Gradle
 # ==========================================
 # Pliki budowania
-*.apk
 *.aab
 .wrangler/
 *.ap_

@@ -59,6 +59,7 @@ import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
@@ -315,7 +316,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeroRangeCard(
+internal fun HomeHeroRangeCard(
     vehicle: Vehicle,
     entries: List<Entry>,
     todayEpoch: Long,
@@ -335,7 +336,7 @@ private fun HomeHeroRangeCard(
         onClick = onOpenCalculator,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().tutorialTarget("target_home_range")
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -421,7 +422,7 @@ private fun HomeHeroRangeCard(
 }
 
 @Composable
-private fun HomeMetricsBlock(
+internal fun HomeMetricsBlock(
     monthLabel: String,
     monthCost: String,
     odometerText: String,
@@ -430,7 +431,10 @@ private fun HomeMetricsBlock(
     onOpenAnalytics: () -> Unit,
     onEditReminderEntry: (Entry) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        modifier = Modifier.tutorialTarget("target_home_metrics"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             Card(
                 onClick = onOpenAnalytics,

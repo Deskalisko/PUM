@@ -386,7 +386,7 @@ internal fun readCsvFileName(context: Context, uri: Uri): String {
 }
 
 @Composable
-private fun QuickMoreTile(
+internal fun QuickMoreTile(
     @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
@@ -446,7 +446,7 @@ private fun MoreSectionLabel(text: String) {
 }
 
 @Composable
-private fun MoreGroupSurface(content: @Composable () -> Unit) {
+internal fun MoreGroupSurface(content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large,
@@ -457,7 +457,7 @@ private fun MoreGroupSurface(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MoreListRow(
+internal fun MoreListRow(
     @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,

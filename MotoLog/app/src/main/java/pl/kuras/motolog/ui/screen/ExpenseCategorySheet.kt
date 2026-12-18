@@ -77,6 +77,15 @@ fun ExpenseCategorySheet(onDismiss: () -> Unit, onSelect: (ExpenseCategory) -> U
 }
 
 @Composable
+internal fun ExpenseCategoryPreviewGrid(onSelect: (ExpenseCategory) -> Unit = {}) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CategoryRow(options[0], options[1], onSelect)
+        CategoryRow(options[2], options[3], onSelect)
+        CategoryCard(options[4], onClick = { onSelect(options[4].category) })
+    }
+}
+
+@Composable
 private fun CategoryRow(first: CategoryOption, second: CategoryOption, onSelect: (ExpenseCategory) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         CategoryCard(first, Modifier.weight(1f)) { onSelect(first.category) }

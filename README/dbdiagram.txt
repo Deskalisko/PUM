@@ -1,0 +1,129 @@
+Table vehicle {
+  id integer [pk, increment, not null]
+  make text [not null]
+  model text [not null]
+  plate text [not null, unique]
+  year integer [not null]
+  initialOdometer integer [not null]
+  photoPath text [null]
+  createdAt integer [not null]
+  updatedAt integer [not null]
+}
+
+Table power_source {
+  id integer [pk, increment, not null]
+  vehicleId integer [not null]
+  kind text [not null] // PETROL_95 (Benzyna), DIESEL, LPG, ELECTRIC (+ legacy PETROL_98)
+  capacity real [not null]
+  consumption real [not null]
+
+  Indexes {
+    vehicleId
+    (vehicleId, kind) [unique]
+  }
+}
+
+Table entry {
+  id integer [pk, increment, not null]
+  vehicleId integer [not null]
+  type text [not null]
+  date integer [not null]
+  odometer integer [null]
+  cost integer [not null]
+  note text [null]
+  createdAt integer [not null]
+  updatedAt integer [not null]
+
+  Indexes {
+    vehicleId
+    date
+  }
+}
+
+Table refueling {
+  entryId integer [pk, not null]
+  sourceId integer [not null]
+  amount real [not null]
+  unitPrice integer [not null]
+  full integer [not null]
+  skippedPrevious integer [not null]
+
+  Indexes {
+    sourceId
+  }
+}
+
+Table expense {
+  entryId integer [pk, not null]
+  category text [not null]
+  name text [not null]
+}
+
+Table policy {
+  entryId integer [pk, not null]
+  insurer text [null]
+  policyNumber text [null]
+  validUntil integer [null]
+  annual integer [not null]
+}
+
+Table inspection {
+  entryId integer [pk, not null]
+  station text [null]
+  nextDate integer [null]
+}
+
+Table service {
+  entryId integer [pk, not null]
+  serviceCategory text [not null]
+  workshop text [null]
+  partsCost integer [null]
+  laborCost integer [null]
+  nextDate integer [null]
+  nextOdometer integer [null]
+}
+
+Table leasing {
+  entryId integer [pk, not null]
+  installmentNo integer [null]
+  installmentsTotal integer [null]
+  nextDate integer [null]
+  recurrence text [not null]
+  intervalMonths integer [not null, default: 1]
+  endDate integer [null]
+  intervalUnit text [not null, default: 'MONTHS']
+}
+
+Table other_expense {
+  entryId integer [pk, not null]
+  nextDate integer [null]
+  recurrence text [not null]
+  intervalMonths integer [not null, default: 1]
+  endDate integer [null]
+  intervalUnit text [not null, default: 'MONTHS']
+}
+
+Table reminder {
+  id integer [pk, increment, not null]
+  entryId integer [not null]
+  name text [not null]
+  date integer [not null]
+  time text [not null]
+
+  Indexes {
+    entryId
+    date
+  }
+}
+
+Ref: power_source.vehicleId ?> vehicle.id [delete: cascade] // 1:0..2
+Ref: entry.vehicleId ?> vehicle.id [delete: cascade] // 1:0..*
+Ref: refueling.entryId ?- entry.id [delete: cascade] // 1:0..1
+Ref: refueling.sourceId ?> power_source.id [delete: restrict] // 1:0..*
+Ref: expense.entryId ?- entry.id [delete: cascade] // 1:0..1
+Ref: policy.entryId ?- expense.entryId [delete: cascade] // 1:0..1
+Ref: inspection.entryId ?- expense.entryId [delete: cascade] // 1:0..1
+Ref: service.entryId ?- expense.entryId [delete: cascade] // 1:0..1
+Ref: leasing.entryId ?- expense.entryId [delete: cascade] // 1:0..1
+Ref: other_expense.entryId ?- expense.entryId [delete: cascade] // 1:0..1
+Ref: reminder.entryId ?> expense.entryId [delete: cascade] // 1:0..*

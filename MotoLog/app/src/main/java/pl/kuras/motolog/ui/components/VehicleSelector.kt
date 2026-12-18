@@ -57,7 +57,7 @@ fun VehicleSelector(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().tutorialTarget("target_vehicle_selector")) {
         if (active != null) {
             VehiclePill(active, onClick = { expanded = !expanded })
         } else {

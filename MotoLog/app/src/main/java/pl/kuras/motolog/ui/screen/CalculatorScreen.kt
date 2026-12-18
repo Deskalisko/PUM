@@ -58,6 +58,7 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
@@ -214,7 +215,7 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CockpitRangeSection(
+internal fun CockpitRangeSection(
     snapshot: VehicleRangeSnapshot,
     isEn: Boolean,
     locale: Locale
@@ -223,7 +224,7 @@ private fun CockpitRangeSection(
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
             shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().tutorialTarget("target_calc_range")
         ) {
             Row(
                 modifier = Modifier

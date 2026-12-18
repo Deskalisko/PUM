@@ -491,7 +491,7 @@ private fun AnalyticsScopeSelector(
 }
 
 @Composable
-private fun AnalyticsMonthSummaryCard(
+internal fun AnalyticsMonthSummaryCard(
     currentMonthCost: Long,
     monthDiff: Int,
     avgPerEntry: Long,
@@ -538,7 +538,7 @@ private fun AnalyticsMonthSummaryCard(
 }
 
 @Composable
-private fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
+internal fun AnalyticsForecastHeroCard(forecast: ForecastCalculator.Forecast) {
     val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
     val heroMuted = heroInk.copy(alpha = 0.78f)
     Surface(

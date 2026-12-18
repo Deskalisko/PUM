@@ -1,0 +1,211 @@
+zanim zaczniesz cokolwiek pisac utworz sobie plik MEMORY.md i prowadz go przez caly projekt, uzyj do tego skilli od pamieci i oszczedzania tokenow (agent-memory, memory-file-maintenance, caveman, caveman-compress, tokenleak). nie czytaj sto razy tych samych plikow i nie lej wody.
+
+wpisz sobie tam od razu pare twardych zasad ktorych masz pilnowac:
+- przed wiekszymi zmianami i wyborem architektury albo bazy najpierw robisz brainstorming (obra-superpowers-brainstorming) i plan (obra-superpowers-writing-plans), dopiero jak powiem ze jest ok to piszesz kod
+- kazdy ekran albo formularz z polami tekstowymi musi miec imePadding przed scrollem, zeby klawiatura nigdy nie zaslaniala pola w ktore sie pisze
+- nie grzeb w ADB, nie wrzucaj nic na telefon i nie odpalaj na nim apki dopoki sam o to nie poprosze
+- nie odpalaj za kazdym razem calego gradle i wszystkich testow - testuj tylko to nad czym akurat robimy, calosc dopiero jak powiem
+- raz na jakis czas odpalaj /graphify (i aktualizuj go po wiekszych zmianach), zebys mial mape powiazan w projekcie i nie skanowal wszystkiego od zera
+
+
+zrob od zera aplikacje na Androida w Kotlinie i Jetpack Compose o nazwie MotoLog (pakiet pl.kuras.motolog, minSdk 31, rdzen w 100% offline, bez logowania i bez reklam). architektura jednomodulowa (:app) z podzialem na data / domain / ui / util, MVVM, lokalna baza Room (SQLite) + DataStore do ustawien, a wszystkie kwoty w bazie maja byc w groszach jako integer/Long zeby nic sie nie gubilo przy zaokragleniach.
+
+do zaprojektowania bazy i architektury uzyj skilli: dpconde-claude-android-skill, liuyi0808-android-review-architecture, liuyi0808-android-review-kotlin-quality, supabase-agent-skills-supabase-postgres-best-practices (albo database-design pod porzadne relacje, indeksy, kaskady i 3NF) oraz obra-superpowers-brainstorming.
+
+do interfejsu i ciemnego motywu uzyj: ui-ux-pro-max, material-3, material-design-3-ui, m3-expressive i compose-expert. jasny motyw dobierz juz sam tak zeby pasowal do oliwkowo-limonkowego klimatu apki w MD3 i mial dobry kontrast (w ustawieniach ma byc przelacznik systemowy / jasny / ciemny). ikony wrzuc jako wektory Material Symbols (VectorDrawable), wywal material-icons-extended bo przez to strasznie puchnie plik apk.
+
+do testowania znajdz sobie sam odpowiednie skille przez /find-skills (cos pod testy logiki na JVM oraz Compose + Robolectric na rozne rozdzielczosci).
+
+ponizej masz cala rozpiske jak ta aplikacja ma dzialac i wygladac:
+
+1. Ogolna koncepcja
+MotoLog - mobilny dziennik pojazdow. Pozwala prowadzic historie:
+- tankowan i ladowan pojazdow,
+- spalania i zuzycia energii,
+- wydatkow,
+- napraw i serwisow,
+- polis,
+- badan technicznych - PT,
+- leasingu i rat (z cyklicznoscia),
+- przypomnien (datowych i po przebiegu),
+- przebiegu,
+- prognozowanych kosztow na nastepny miesiac.
+Uzytkownik moze miec wiele pojazdow. Wszystkie ekrany poza porownaniem calego garazu (oraz lista wszystkich przypomnien) dotycza aktualnie wybranego pojazdu.
+Aplikacja nie ma logowania ani konta. Po uruchomieniu od razu pokazuje ostatnio wybrany pojazd. Za pierwszym razem pojawia sie 6-krokowy samouczek (Instruktor), a jak nie ma jeszcze zadnego auta to ekran pustego garazu z dwoma opcjami: Dodaj pojazd albo Importuj historie z CSV.
+
+2. Styl wizualny Material Design 3
+Kolory i motywy:
+Apka dziala w MD3 w trzech trybach do wyboru w Ustawieniach: Systemowy, Jasny i Ciemny (domyslnie Systemowy):
+- w ciemnym motywie glowne tlo jest prawie czarne z delikatnym zielonym odcieniem, karty grafitowe, wyzsze warstwy nieco jasniejsze,
+- w jasnym motywie kolory dobierz tak zeby zachowac oliwkowo-limonkowa tozsamosc i pelny kontrast WCAG,
+- podstawowy kolor akcji to limonkowa zielen, niebieski oznacza koszty i serwis, fiolet oznacza polisy, skanowanie i akcje specjalne, a czerwien bledy oraz usuwanie.
+Najwazniejsze przyciski maja limonkowe tlo i ciemny tekst, a drugorzedne uzywaja tonalnego tla.
+
+Ksztalty i typografia:
+- zaokraglenia z MaterialTheme.shapes: male pola i ikony ok. 10-14 dp, karty ok. 16-18 dp, najwazniejsze karty i arkusze ok. 24-30 dp, FAB zaokraglony prostokatnie,
+- duze i wyrazne liczby przy zasiegu i prognozie kosztow, mniejsze etykiety sekcji (np. KOSZTY W TYM MIESIACU).
+
+Animacje:
+- krotkie i naturalne (arkusze wysuwaja sie z dolu, lista pojazdow rozwija sie z gory, przejscia miedzy ekranami z lekkim slajdem i fade, powiadomienie o sukcesie nad dolna nawigacja). W trybie Dostepnosci mozna je wylaczyc.
+
+3. Konstrukcja glownego ekranu aplikacji
+Na telefonie aplikacja zajmuje caly ekran.
+Dolna nawigacja ma 4 zakladki: Start, Historia, Analizy, Wiecej.
+Przycisk Dodaj (FAB z plusem) jest w prawym dolnym rogu nad dolna nawigacja. Po kliknieciu wysuwa sie arkusz z dwoma opcjami: Tankowanie/Ladowanie oraz Wydatek (serwisy, PT, polisa, leasing, inne).
+Na tabletach i szerokich ekranach (>= 600 dp) zamiast dolnego paska ma byc boczny pasek nawigacji (NavigationRail) z przyciskiem Dodaj u gory, a tam gdzie ma to sens (np. Start, Analizy, Historia, Wiecej) układ w dwoch kolumnach (np. w Historii lista po lewej i podglad wybranego wpisu po prawej). Ponizej 320 dp szerokosci zablokuj ekran komunikatem ze jest za maly.
+
+4. Gorny selektor pojazdu (zarzadzanie pojazdami)
+Selektor pokazuje miniature pojazdu, marke i model, numer rejestracyjny, rodzaj paliwa (jedno lub dwa) i strzalke w dol. Po kliknieciu pod selektorem rozwija sie panel z gory (tlo pod spodem lekko przyciemnione):
+- naglowek Wybierz pojazd,
+- lista wszystkich pojazdow z miniaturka (albo ikona), marka, modelem, rejestracja, ostatnim znanym przebiegiem i zaznaczeniem aktywnego auta,
+- przycisk edycji przy kazdym aucie,
+- przycisk Dodaj pojazd.
+Wybranie pojazdu ustawia go jako aktywny, zamyka panel, odswieza dane i pokazuje krotkie potwierdzenie.
+W edycji pojazdu nie edytuje sie juz przebiegu (zostaje wartosc z utworzenia i aktualizuje sie przez wpisy). Jest tam: zdjecie, marka, model, rocznik, numer rejestracyjny, zrodla paliwa/energii, zapis zmian oraz przycisk usuniecia pojazdu z potwierdzeniem konsekwencji (usuniecie auta usuwa cala jego historie).
+
+5. Ekran Start
+Na gorze jest selektor aktywnego pojazdu.
+Pod nim najwazniejsza, klikalna limonkowa karta zasiegu (klikniecie przenosi prosto do Kalkulatora zasiegu):
+- przewidywany aktualny zasieg w km (wyliczany z pojemnosci zbiornikow, spalania i szacowanego zuzycia od ostatniego tankowania),
+- kolowy wskaznik poziomu paliwa/energii w %,
+- rozbicie zasiegu na oba zrodla (jesli auto ma dwa).
+Nizej dwa kafelki obok siebie:
+- wydatki w biezacym miesiacu (klikalne, przenosza do Analiz),
+- aktualny przebieg.
+Pod nimi (warunkowo, tylko jesli cos wypada w ciagu 30 dni albo do kolejnego serwisu zostalo <= 1000 km) pojawia sie klikalny pasek Najblizszy termin.
+Na dole sekcja Ostatnie wpisy (do 5 na telefonie, do 10 na tablecie). Kazdy wpis pokazuje ikone, nazwe/kategorie, krotka etykiete paliwa (PB, ON, LPG, EV) + wyliczone spalanie (dla tankowan), przebieg, kwote i date. Klikniecie wpisu otwiera jego edycje, a Pokaz wszystkie przenosi do Historii.
+
+6. Ekran Historia
+Na gorze selektor pojazdu, pod nim przewijany poziomo pasek filtrow: Wszystkie, Tankowania, Serwisy, Polisy, Przeglady (aktywny filtr ma limonkowe tlo i ikone zatwierdzenia).
+Pod filtrami karta podsumowania (liczba widocznych wpisow i suma kosztow dla wybranego filtra i auta).
+Lista wpisow uporzadkowana od najnowszych, z lokalnym doczytywaniem po 30 wpisow przy przewijaniu (zeby nie ladowalo wszystkiego naraz).
+Wpis tankowania pokazuje ilosc paliwa/energii, krotka etykiete, wyliczone spalanie, przebieg, koszt i date.
+Wpis wydatku pokazuje kategorie, nazwe, przebieg (jesli podany), date kolejnego terminu / waznosci (np. polisa/przeglad/serwis), koszt i date.
+Klikniecie wpisu otwiera edycje (a na tablecie podglad szczegolow z prawej strony z przyciskami Edytuj i Usun). Usuwanie wpisu jest dopiero w edycji (z potwierdzeniem w dialogu), nigdy bezposrednio na liscie.
+
+7. Ekran Analizy
+Na gorze selektor pojazdu i przelacznik zakresu: Aktualny pojazd / Wszystkie pojazdy.
+Pierwsza karta na gorze to Karta biezacego miesiaca (Koszty w tym miesiacu, procentowy wzrost lub spadek wzgledem poprzedniego miesiaca, sredni koszt pojedynczego wpisu).
+Druga sekcja to Prognoza kolejnego miesiaca (z nazwa miesiaca w mianowniku, np. Prognoza na styczen 2027). Duza limonkowa karta pokazuje prognozowana kwote, procent wydatkow planowanych oraz rozbicie na sredni koszt paliwa (z wybranego zakresu, bez psucia sredniej niepelnym biezacym miesiacem gdy sa starsze miesiace) i zaplanowane terminy (polisy, serwisy, przeglady, cykliczny leasing i inne wydatki). Dla wszystkich pojazdow pokazuje tez rozbicie na kazde auto.
+Trzecia sekcja to Koszty w czasie z przelacznikiem zakresu: 3 miesiace, 6 miesiecy, 12 miesiecy, Wlasny (otwiera arkusz wyboru daty poczatkowej i koncowej). Wybrany zakres steruje statystykami ponizej. Wykres slupkowy powyzej 8 slupkow przewija sie poziomo (najnowszy slupek limonkowy, starsze grafitowe), a pod wykresem sa koszty w calym okresie i sredni koszt miesiaca.
+Nizej (widoczny tylko dla pojedynczego pojazdu, ukryty przy Wszystkie pojazdy) jest Wykres spalania / zuzycia liczony osobno dla wybranego zrodla (w l/100 km albo kWh/100 km) miedzy pelnymi tankowaniami.
+Pod spodem: Kategorie wydatkow (paliwo, serwis, ubezpieczenie, przeglad, leasing, inne z kwota, % i paskiem), Porownanie pojazdow (ikona, model, koszt/km, pasek, laczny koszt) oraz dolne kafelki (koszt paliwa, pozostale wydatki, liczba tankowan, liczba wydatkow).
+
+8. Kalkulator zasiegu
+Kokpitowy ekran bez zbednych zakladek:
+- u gory sekcja aktualnego zasiegu (duza liczba km, status fazy, kolowy wskaznik % i kafelki osobno dla kazdego zrodla),
+- trzy okna spalania do przelaczania: Ostatnie / Ostatnie 3 / Wszystko (srednia wazona dystansem),
+- dwufazowy bilans dla aut z dwoma zbiornikami:
+  - w hybrydzie plug-in (PHEV) najpierw schodzi bateria, potem benzyna (czyste cykle EV i paliwowe liczone osobno, bez zgadywania spalania benzyny jak ktos ma tylko ladowania),
+  - w LPG + benzyna najpierw idzie gaz (realna pojemnosc butli ok. 80% albo najwieksze pelne tankowanie + benzyna rozruchowa), a jak gaz sie skonczy to przechodzi na sama benzyne,
+- w srodku symulacja przebiegu: aktualny przebieg do wpisania recznie i szybkie przyciski +10/+50/+100 na gorze oraz -10/-50/-100 na dole (z blokada zejscia ponizej ostatniego zapisanego przebiegu w historii) + mozliwosc recznej zmiany spalania dla obu zrodel naraz (bez psucia historii w bazie),
+- na dole Planer trasy (pola budzet, spalanie, dystans, cena paliwa z przyciskiem uzupelniania z auta i wyczyszczenia).
+
+9. Centralna akcja Dodaj
+Po kliknieciu plusa wysuwa sie dolny arkusz z dwoma kartami: Tankowanie (Paliwo lub ladowanie) oraz Wydatek (Serwis, polisa, leasing).
+
+10. Formularz tankowania
+Pelnoekranowy arkusz. Na gorze karta Skanuj paragon (ML Kit Text Recognition v2 offline, zdjecie aparatem przez FileProvider, kasowanie pliku tymczasowego po odczycie). Po skanie uzupelnia ilosc, cene jednostkowa, koszt calkowity i rozpoznaje paliwo, zmieniajac napis na Dane odczytane - sprawdź pola (nie zapisuje samo, wszystko mozna poprawic). Jak na paragonie sa dwa paliwa a auto ma dwa zbiorniki, wyskakuje okienko wyboru ktore paliwo wpisac; jak auto ma jeden zbiornik to dopasowuje samo z krotkim banerem.
+Pola formularza: data, stan licznika, wybor zrodla zasilania (jesli auto ma 2), ilosc paliwa/energii, koszt calkowity, cena jednostkowa (dzialaja wszystkie 3 zaleznosci: ilosc+koszt -> cena, ilosc+cena -> koszt, koszt+cena -> ilosc), przelacznik Tankowanie do pelna, przelacznik Pominieto ostatnie tankowanie (chroni statystyki po dluzszej przerwie), zablokowane do edycji pole Srednie spalanie liczone na zywo oraz notatka.
+Walidacja: przebieg musi byc >= 0 i zachowywac chronologie wzgledem sasiadujacych wpisow; przy dacie wczesniejszej niz ostatnie tankowanie wyskakuje ostrzezenie (mozna wrocic albo zapisac mimo to).
+
+11. Wybor rodzaju wydatku
+Po wybraniu Wydatek otwiera sie ekran 5 szablonow: Polisa, Przeglad, Serwis, Leasing lub rata, Inny wydatek.
+
+12. Szablon Polisa
+Pola: nazwa polisy, kwota (wymagana), data oplacenia, ubezpieczyciel, numer polisy, data waznosci (domyslnie data + 1 rok - 1 dzien), przebieg opcjonalny, przypomnienia, notatka.
+
+13. Szablon Przeglad
+Pola: nazwa badania, koszt (wymagany), data, stacja kontroli, termin nastepnego badania (domyslnie data + 1 rok - 1 dzien), przebieg opcjonalny, przypomnienia, notatka.
+
+14. Szablon Serwis
+10 kategorii: olej i filtry, hamulce, silnik, skrzynia biegow i naped, zawieszenie, uklad kierowniczy, opony i kola, elektryka i akumulator, klimatyzacja, nadwozie i wnetrze.
+Pola: nazwa uslugi, data, kategoria, warsztat, koszt czesci (opcjonalny), koszt robocizny (opcjonalny), koszt calkowity (aktualizuje sie z czesci + robocizny albo mozna wpisac recznie), przebieg, data nastepnego serwisu, przebieg nastepnego serwisu, przypomnienia, notatka.
+
+15. Szablon Leasing lub rata
+Pola: nazwa zobowiazania, kwota, data platnosci (Od kiedy), data koncowa (Do kiedy - opcjonalna), numer raty, liczba wszystkich rat (walidacja total >= nr), termin kolejnej raty, cyklicznosc (brak / co tydzien / co miesiac / co rok / Wlasna - co ile tygodni, miesiecy lub lat), przebieg opcjonalny, przypomnienia, notatka. Domyslnie miesiecznie; cykliczna rata wchodzi do prognozy kolejnego miesiaca i sama przesuwa przypomnienie po wywolaniu.
+
+16. Szablon Inny wydatek
+Pola: dowolna nazwa, kwota, data, kolejny termin, data koncowa (opcjonalna), cyklicznosc (jak wyzej, wlacznie z Wlasna), przebieg opcjonalny, przypomnienia, notatka (winiety, parkingi, myjnie, akcesoria itp.).
+
+17. Edytor przypomnien
+Kazdy wydatek moze miec wiele przypomnien.
+Szybkie chipy: X dni wczesniej o ustawionej godzinie (liczba dni i godzina z minutami brana z Ustawien, domyslnie 7 dni / 09:00), dzien wczesniej, w dniu wydarzenia. Przy polisie/przegladzie/innym terminie domyslne przypomnienie wlacza sie samo.
+Klikniecie Dodaj wlasny termin automatycznie przewija formularz na dol do kreatora (nazwa, data, godzina z zegarem MD3). Klikniecie istniejacego przypomnienia laduje je do edycji. W nazwie przypomnienia zablokowane sa znaki ~ i | (zeby nie psuly CSV). Usuniecie jednego przypomnienia nie usuwa calego wydatku.
+
+18. Ekran Przypomnienia
+Na gorze liczba aktywnych przypomnien. Kazde przypomnienie (ze wszystkich pojazdow, z rejestracja auta i pigulka za ile dni) jest osobnym wierszem; dodatkowo pojawiaja sie tez alerty przebiegowe, jak do serwisu zostalo <= 1000 km albo termin minal. Klikniecie wiersza otwiera formularz powiazanego wydatku. Usuwanie dopiero w edycji.
+
+19. Formularz pojazdu
+Pola: zdjecie pojazdu (z podgladem 1:1 i kadrowaniem po wyborze nowego zdjecia), marka (min. 2 znaki), model (niepusty), numer rejestracyjny (min. 3 znaki, unikalny - blad pod polem przy duplikacie), rocznik (1900..nastepny rok) obok poczatkowego przebiegu (>= 0, tylko przy dodawaniu), 1 lub 2 zrodla zasilania (Benzyna, Diesel, LPG, Prad - w bazie i OCR z zachowaniem zgodnosci dla starszego 95/98) oraz pojemnosc zbiornika/baterii (1..300).
+
+20. Ekran Wiecej i Ustawienia
+W Wiecej:
+- szybkie kafelki na gorze: Przypomnienia (z licznikiem) oraz Ustawienia (na samym dole albo jako sekcja - z podgladem jezyka i skali),
+- Dane i kopia: Eksport danych (wybor pojazdow lub wszystkie, bezstratny CSV 41 kolumn), Import danych (podglad ile aut i wpisow wpadnie, wybor Scal albo Zastap w jednej transakcji bazy),
+- Pomoc i aplikacja: Instruktor (samouczek), Zglos problem (opis + do 2 screenow z galerii wysylane przez prostego Cloudflare Workera na GitHub Issues, bez zadnych tokenow w APK), Polityka prywatnosci (otwiera strone w zewnetrznej przegladarce po potwierdzeniu),
+- w Ustawieniach: jezyk Polski / English (od razu bez restartu), motyw Systemowy / Jasny / Ciemny, skala interfejsu i czcionek (88% / 100% / 115%), zwinieta sekcja Dostepnosc (wysoki kontrast, pogrubienie tekstu, szersze odstepy, duze przyciski 56dp, proste gesty do kadrowania, wylaczenie animacji), powiadomienia systemowe (pytanie o uprawnienie dopiero przy wlaczaniu, z wyjasnieniem), domyslna godzina z minutami i dni przed terminem, przycisk Ustawienia powiadomien w systemie oraz na dole Usuń wszelkie dane z potwierdzeniem odciskiem palca albo PIN-em telefonu.
+
+21. Najwazniejsze reguly biznesowe
+- Kazdy wpis nalezy do konkretnego pojazdu; widoki domyslnie pokazuja aktywny pojazd (poza porownaniem garazu i lista przypomnien).
+- Przebieg musi byc nieujemny i zgodny z chronologia sasiadujacych wpisow; data wsteczna daje ostrzezenie.
+- Cena jednostkowa, ilosc i koszt przeliczaja sie nawzajem (w groszach).
+- Srednie spalanie liczone jest osobno per zrodlo miedzy pelnymi tankowaniami (z uwzglednieniem flagi pominiecia).
+- Edycja lub usuniecie wpisu od razu przelicza wykresy, zasieg i prognozy; usuwanie wymaga potwierdzenia i jest dostepne tylko z ekranu edycji.
+- Usuniecie pojazdu usuwa cala jego historie i przypomnienia.
+
+
+utworz mi teraz dbdiagram.txt z calym schematem naszej bazy danych Room (kwoty jako integer w groszach, relacje, kaskady i indeksy pod 3NF). tutaj masz przykladowy kod innej bazy w dbdiagram zeby bylo wiadomo o jaka skladnie chodzi:
+
+Table author {
+  id integer [pk, increment, not null]
+  name text [not null]
+}
+
+Table book {
+  id integer [pk, increment, not null]
+  authorId integer [not null]
+  isbn text [not null, unique]
+  title text [not null]
+  priceCents integer [not null]
+
+  Indexes {
+    authorId
+  }
+}
+
+Table loan {
+  id integer [pk, increment, not null]
+  bookId integer [not null]
+  borrowedAt integer [not null]
+  returnedAt integer [null]
+
+  Indexes {
+    bookId
+    borrowedAt
+  }
+}
+
+Ref: book.authorId ?> author.id [delete: cascade]
+Ref: loan.bookId ?> book.id [delete: restrict]
+
+
+jesli chodzi o zdjecie pojazdu to przy dodawaniu chcialbym widziec to co przed chwila wybralem i jak jest pionowe albo szerokie to zeby nie robilo paskow po bokach w kwadracie, wiec zrob kadrownik 1:1 w MD3 gdzie moge palcami przesuwac i przyblizac zdjecie (bez dolnego suwaka zoomu i przycisku resetuj, same gesty) i zeby bylo widac lekko przyciemniona reszte zdjecia poza kadrem. jak wchodzimy w edycje pojazdu ktory juz ma zapisane zdjecie, to nie odpalaj znowu kadrowania na starej miniaturze, kadrowanie ma byc tylko jak wybiore nowe zdjecie.
+
+stworz skaner ocr ktory bedzie czytal paragony paliwowe (ilosc paliwa, cena jednostkowa, koszt calkowity i jakie to paliwo) i korzystal w aplikacji z ML Kit Text Recognition v2 offline (wariant bundled, aparat przez FileProvider i kasowanie pliku tymczasowego po skanie). ale zanim napiszesz to w Kotlinie, zrob sobie najpierw wersje pythonowa w osobnym katalogu ocr_testy/ oparta na moim testowym generatorze paragonow. napisz skrypt ktory wygeneruje z 600 paragonow z 6 polskich stacji (ORLEN, BP, CIRCLE_K, MOYA, SHELL, GREENWAY_EV) plus plik ze znanymi wynikami do porownania. ma tam byc mix roznych ukladow: jedno albo dwa paliwa na jednym paragonie, paliwo na poczatku, w srodku albo na koncu, zakupy ze sklepu (kawa, hot-dog, plyn do spryskiwaczy, olej, myjnia, zarowka), faktury z NIP, rabaty, a na obrazkach zgniecenia, lekki obrot i rozmycie. przetestuj na tym parser tekstu oraz EasyOCR na obrazkach, dopracuj skladanie wierszy po wspolrzednych (zeby laczylo lewa i prawa kolumne), ogarnij typowe bledy typu l zamiast 1, brakujaca gwiazdka *, sklejone 95/98 i odfiltruj Suma PTU, VAT, Reszta, Gotowka. dopiero jak na tych 600 probkach bedzie dobrze dzialac, przenies cala logike do Kotlina.
+
+zrob bezstratny eksport i import CSV (wszystkie kolumny z bazy, razem z cyklicznoscia co ile tygodni/miesiecy/lat i data konca) i wygeneruj tez gotowy plik CSV z danymi testowymi (2-3 rozne pojazdy, np. benzyna+LPG, hybryda i motocykl, z historia z roku wstecz, roznym spalaniem w okresach i roznymi wydatkami), zebym mogl sobie wrzucic na telefon i miec na czym sprawdzac apke.
+
+powiadomienia maja byc hybrydowe: czasowe przez AlarmManager (z odtworzeniem po restarcie telefonu i pytaniem o uprawnienie dopiero przy wlaczaniu powiadomien albo ustawianiu przypomnienia) oraz przebiegowe (jak do kolejnego serwisu zostanie 1000 km albo mniej, to ostrzezenie w aplikacji i powiadomienie). pilnuj tez zeby ustawienie godziny przypomnienia zapisywalo minuty (np. 5:30 a nie 5:00), przy wylaczaniu powiadomien wyskakiwalo potwierdzenie, przy trwalej odmowie uprawnien przekierowywalo do ustawien systemu (i odswiezalo stan po powrocie do apki), a przy zapisie wydatku z przypomnieniem przy wylaczonych powiadomieniach pytalo czy je wlaczyc.
+
+zrob jeszcze raz przeglad interfejsu (Start, Kalkulator, Wiecej, formularze) - wywal powtarzajace sie informacje i zbedne ramki, zrob czysty kokpitowy MD3, dorob w Ustawieniach zwinieta sekcje Dostepnosc oraz na dole Usuwanie wszelkich danych chronione biometria albo PIN-em telefonu.
+
+napisz konkretna strone privacy-policy.html pod nasza apke (bez lania wody i bez example.com czy zbednych identyfikatorow pakietu) i opublikuj ja na GitHub Pages przez gh CLI (na galezi gh-pages), a w apce w zakladce Wiecej po kliknieciu Polityki prywatnosci pokaz tylko pytanie czy przejsc do zewnetrznej przegladarki. do tego w Wiecej dodaj Zglos problem (opis + do 2 screenow z galerii) wysylajace zgloszenie przez prostego Cloudflare Workera na GitHub Issues, gdzie token do GitHuba siedzi tylko jako sekret na Cloudflare, a nie w kodzie czy APK.
+
+przepusc caly projekt pod katem wymagan Google Play (uzyj skilla do review pod Play Store) - wylaczony backup, bezpieczne otwieranie linkow i plikow jak brakuje aplikacji na telefonie, brak przykladowych adresow, R8 i zmniejszanie zasobow w release, opcjonalne podpisywanie z pliku keystore.properties wrzuconego w gitignore.
+
+przejrzyj apke pod katem martwego kodu (sprawdz 3 razy zanim cos usuniesz czy na pewno jest martwe), wywal zbedne komentarze z kodu aplikacji oraz sprawdz calosc przez /find-bugs i /code-review (np. zeby przy powrocie z aparatu OCR nie gubilo sciezki zdjecia i nie ucinalo 3 miejsc po przecinku).
+
+do testowania znajdz sobie skille przez /find-skills i przetestuj cala logike (spalanie, zasieg, prognozy, cyklicznosc, CSV, parser OCR) oraz UI przez Compose + Robolectric na JVM (ciemny i jasny motyw, wysoki kontrast, oraz sprawdzenie ekranow na okolo 20 roznych rozdzielczosciach od malego telefonu po tablet).
+
+raz na jakis czas odpalaj /graphify --update i sprawdzaj po grafie czy nie zostal jakis martwy kod, czy wszystko jest dobrze spiete i czy baza dalej trzyma 3NF i zgadza sie z dbdiagram.txt.

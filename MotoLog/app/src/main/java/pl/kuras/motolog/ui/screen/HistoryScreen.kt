@@ -55,6 +55,7 @@ import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
+import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
@@ -129,7 +130,7 @@ fun HistoryScreen(
                     }
                     item {
                         Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).tutorialTarget("target_history_filters"),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             filters.forEachIndexed { index, label ->
@@ -283,7 +284,7 @@ fun HistoryScreen(
             }
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).tutorialTarget("target_history_filters"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     filters.forEachIndexed { index, label ->
