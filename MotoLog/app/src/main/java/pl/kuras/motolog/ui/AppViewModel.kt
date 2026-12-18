@@ -14,8 +14,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.kuras.motolog.MotoLogApp
+import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.data.repository.CsvImporter
 import pl.kuras.motolog.domain.logic.CsvCodec
+import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
+import pl.kuras.motolog.domain.logic.OdometerStage
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.InspectionInfo
@@ -26,6 +29,7 @@ import pl.kuras.motolog.domain.model.PowerSource
 import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceInfo
 import pl.kuras.motolog.domain.model.Vehicle
+import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.notifications.ReminderScheduler
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
@@ -113,6 +117,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val id = repository.saveVehicle(vehicle)
             if (vehicle.id == 0L) settings.setActiveVehicle(id)
+            checkOdometerReminders(id)
             _message.value = tr(appLanguage.value, "Pojazd został zapisany", "Vehicle saved")
             onDone()
         }
@@ -142,6 +147,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             repository.remindersOnce().forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteAllData()
             settings.setActiveVehicle(null)
+            settings.clearOdometerAlertsNotified()
             java.io.File(app.filesDir, "vehicles").deleteRecursively()
             java.io.File(app.cacheDir, "ocr").deleteRecursively()
             _message.value = tr(appLanguage.value, "Wszystkie dane zostały usunięte", "All data deleted")
@@ -177,6 +183,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 full = full,
                 skippedPrevious = skippedPrevious
             )
+            checkOdometerReminders(vehicleId)
             _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
@@ -223,9 +230,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (settings.notificationsEnabled.first()) {
                 repository.remindersForEntry(savedId).forEach { ReminderScheduler.schedule(app, it) }
             }
+            checkOdometerReminders(vehicleId)
             _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
+    }
+
+    private suspend fun checkOdometerReminders(vehicleId: Long) {
+        if (!settings.notificationsEnabled.first()) return
+        val vehicle = repository.vehicles.first().firstOrNull { it.id == vehicleId } ?: return
+        val vehicleEntries = repository.entries(vehicleId).first()
+        val alerts = OdometerReminderEvaluator.findTriggeredAlerts(vehicle, vehicleEntries)
+        if (alerts.isEmpty()) return
+        val alreadyNotified = settings.notifiedOdometerKeys.first()
+        val freshAlerts = alerts.filter { it.dedupKey !in alreadyNotified }
+        if (freshAlerts.isEmpty()) return
+
+        val app = getApplication<Application>()
+        val lang = appLanguage.value
+        val vehicleLabel = "${vehicle.make} ${vehicle.model}".trim()
+        freshAlerts.forEach { alert ->
+            val targetStr = DateUtils.formatKm(alert.targetOdometer)
+            val title = when (alert.stage) {
+                OdometerStage.DUE -> tr(lang, "Osiągnięto przebieg serwisowy", "Service mileage reached")
+                OdometerStage.APPROACHING -> tr(lang, "Zbliża się serwis (przebieg)", "Upcoming service (mileage)")
+            }
+            val text = when (alert.stage) {
+                OdometerStage.DUE -> tr(
+                    lang,
+                    "$vehicleLabel: ${alert.serviceName} — termin przy $targetStr",
+                    "$vehicleLabel: ${alert.serviceName} — due at $targetStr"
+                )
+                OdometerStage.APPROACHING -> {
+                    val remStr = DateUtils.formatKm(alert.remainingKm)
+                    tr(
+                        lang,
+                        "$vehicleLabel: ${alert.serviceName} za $remStr ($targetStr)",
+                        "$vehicleLabel: ${alert.serviceName} in $remStr ($targetStr)"
+                    )
+                }
+            }
+            Notifications.show(app, title, text, notificationId = alert.dedupKey.hashCode())
+        }
+        settings.markOdometerAlertsNotified(freshAlerts.map { it.dedupKey }.toSet())
     }
 
     fun deleteEntry(id: Long, onDone: () -> Unit = {}) {

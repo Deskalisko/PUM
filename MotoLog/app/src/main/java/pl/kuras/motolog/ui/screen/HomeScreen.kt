@@ -48,8 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.logic.FuelLevelEstimator
+import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
+import pl.kuras.motolog.domain.logic.UpcomingHomeReminder
 import pl.kuras.motolog.domain.model.Entry
-import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.Vehicle
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.EntryRow
@@ -91,7 +92,9 @@ fun HomeScreen(
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val locale = appLocale()
     val todayEpoch = LocalDate.now().toEpochDay()
-    val nextReminder = remember(entries, todayEpoch) { findNextReminder(entries, todayEpoch) }
+    val nextReminder = remember(vehicle, entries, todayEpoch) {
+        vehicle?.let { OdometerReminderEvaluator.findNextHomeReminder(it, entries, todayEpoch) }
+    }
 
     GlowSurface {
         if (isExpanded && vehicle != null) {
@@ -416,7 +419,7 @@ private fun HomeMetricsBlock(
     monthLabel: String,
     monthCost: String,
     odometerText: String,
-    nextReminder: Pair<Reminder, Entry>?,
+    nextReminder: UpcomingHomeReminder?,
     todayEpoch: Long,
     onOpenAnalytics: () -> Unit,
     onEditReminderEntry: (Entry) -> Unit
@@ -473,17 +476,55 @@ private fun HomeMetricsBlock(
         }
 
         if (nextReminder != null) {
-            val (reminder, entry) = nextReminder
-            val daysLeft = reminder.date - todayEpoch
-            val daysLabel = when {
-                daysLeft <= 0L -> tr("dziś", "today")
-                daysLeft == 1L -> tr("jutro", "tomorrow")
-                else -> tr("za $daysLeft dni", "in $daysLeft days")
+            val titleText: String
+            val subtitleText: String
+            val badgeText: String
+            val targetEntry: Entry
+            val isDue: Boolean
+            when (nextReminder) {
+                is UpcomingHomeReminder.Timed -> {
+                    val reminder = nextReminder.reminder
+                    targetEntry = nextReminder.entry
+                    val daysLeft = reminder.date - todayEpoch
+                    isDue = daysLeft <= 0L
+                    titleText = reminder.name
+                    subtitleText = DateUtils.formatDate(reminder.date) + " · " + reminder.time
+                    badgeText = when {
+                        daysLeft <= 0L -> tr("dziś", "today")
+                        daysLeft == 1L -> tr("jutro", "tomorrow")
+                        else -> tr("za $daysLeft dni", "in $daysLeft days")
+                    }
+                }
+                is UpcomingHomeReminder.ByOdometer -> {
+                    val alert = nextReminder.alert
+                    targetEntry = alert.entry
+                    isDue = alert.remainingKm <= 0L
+                    titleText = alert.serviceName
+                    subtitleText = tr(
+                        "Cel: ${DateUtils.formatKm(alert.targetOdometer)} · teraz ${DateUtils.formatKm(alert.currentOdometer)}",
+                        "Target: ${DateUtils.formatKm(alert.targetOdometer)} · now ${DateUtils.formatKm(alert.currentOdometer)}"
+                    )
+                    badgeText = if (isDue) {
+                        tr("osiągnięto", "due")
+                    } else {
+                        tr("za ${DateUtils.formatKm(alert.remainingKm)}", "in ${DateUtils.formatKm(alert.remainingKm)}")
+                    }
+                }
+            }
+            val containerColor = if (isDue && nextReminder is UpcomingHomeReminder.ByOdometer) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            }
+            val contentColor = if (isDue && nextReminder is UpcomingHomeReminder.ByOdometer) {
+                MaterialTheme.colorScheme.onErrorContainer
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
             }
             Card(
-                onClick = { onEditReminderEntry(entry) },
+                onClick = { onEditReminderEntry(targetEntry) },
                 shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                colors = CardDefaults.cardColors(containerColor = containerColor),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -501,32 +542,34 @@ private fun HomeMetricsBlock(
                         Icon(
                             painterResource(MotoIcons.Notifications),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            tint = contentColor,
                             modifier = Modifier.size(18.dp)
                         )
                         Column {
                             Text(
-                                reminder.name,
+                                titleText,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = contentColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                DateUtils.formatDate(reminder.date) + " · " + reminder.time,
+                                subtitleText,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                                color = contentColor.copy(alpha = 0.8f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                     Surface(
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.12f),
+                        color = contentColor.copy(alpha = 0.12f),
                         shape = CircleShape
                     ) {
                         Text(
-                            daysLabel,
+                            badgeText,
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = contentColor,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -535,12 +578,6 @@ private fun HomeMetricsBlock(
         }
     }
 }
-
-private fun findNextReminder(entries: List<Entry>, todayEpoch: Long): Pair<Reminder, Entry>? =
-    entries
-        .flatMap { entry -> entry.reminders.map { it to entry } }
-        .filter { (rem, _) -> rem.date in todayEpoch..(todayEpoch + 30L) }
-        .minByOrNull { (rem, _) -> rem.date }
 
 private fun monthLocative(month: Month, english: Boolean): String = if (english) {
     when (month) {

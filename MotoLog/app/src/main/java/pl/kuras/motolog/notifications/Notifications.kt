@@ -65,7 +65,12 @@ object Notifications {
         return runCatching { context.startActivity(intent) }.isSuccess
     }
 
-    fun show(context: Context, title: String, text: String) {
+    fun show(
+        context: Context,
+        title: String,
+        text: String,
+        notificationId: Int = System.currentTimeMillis().toInt()
+    ) {
         if (!hasPermission(context)) return
         val manager = context.getSystemService(NotificationManager::class.java)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -85,6 +90,6 @@ object Notifications {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        manager.notify(notificationId, notification)
     }
 }

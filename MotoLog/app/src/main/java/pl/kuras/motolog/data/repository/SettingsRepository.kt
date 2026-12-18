@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
@@ -30,6 +31,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val accReduceMotionKey = booleanPreferencesKey("acc_reduce_motion")
     private val accLargeTouchKey = booleanPreferencesKey("acc_large_touch")
     private val accSimpleGesturesKey = booleanPreferencesKey("acc_simple_gestures")
+    private val notifiedOdometerKeysKey = stringSetPreferencesKey("notified_odometer_keys")
 
     val activeVehicleId: Flow<Long?> = dataStore.data.map { it[activeVehicleKey] }
     val reminderLeadDays: Flow<Int> = dataStore.data.map { it[leadDaysKey] ?: 7 }
@@ -38,6 +40,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val notificationsEnabled: Flow<Boolean> = dataStore.data.map { it[notificationsKey] ?: true }
     val notificationPermissionAsked: Flow<Boolean> = dataStore.data.map { it[notificationPermissionAskedKey] ?: false }
     val onboardingCompleted: Flow<Boolean> = dataStore.data.map { it[onboardingKey] ?: false }
+    val notifiedOdometerKeys: Flow<Set<String>> = dataStore.data.map { it[notifiedOdometerKeysKey] ?: emptySet() }
     val appLanguage: Flow<AppLanguage> = dataStore.data.map { prefs ->
         runCatching { AppLanguage.valueOf(prefs[appLanguageKey] ?: "") }.getOrDefault(AppLanguage.PL)
     }
@@ -111,5 +114,17 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             prefs[accLargeTouchKey] = next.largeTouchTargets
             prefs[accSimpleGesturesKey] = next.simpleGestures
         }
+    }
+
+    suspend fun markOdometerAlertsNotified(keys: Set<String>) {
+        if (keys.isEmpty()) return
+        dataStore.edit { prefs ->
+            val current = prefs[notifiedOdometerKeysKey] ?: emptySet()
+            prefs[notifiedOdometerKeysKey] = current + keys
+        }
+    }
+
+    suspend fun clearOdometerAlertsNotified() {
+        dataStore.edit { prefs -> prefs.remove(notifiedOdometerKeysKey) }
     }
 }

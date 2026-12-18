@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
 import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.AppViewModel
@@ -51,6 +53,12 @@ fun RemindersScreen(
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val sorted = reminders.sortedBy { it.date }
     val todayEpoch = LocalDate.now().toEpochDay()
+    val odometerAlerts = remember(vehicles, entries) {
+        vehicles.flatMap { veh ->
+            val vehEntries = entries.filter { it.vehicleId == veh.id }
+            OdometerReminderEvaluator.activeServiceAlerts(veh, vehEntries).map { veh to it }
+        }.sortedBy { (_, alert) -> alert.remainingKm }
+    }
 
     GlowSurface {
         LazyColumn(
@@ -62,13 +70,13 @@ fun RemindersScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(tr("Przypomnienia", "Reminders"), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    tr("Aktywne: ", "Active: ") + reminders.size +
+                    tr("Aktywne: ", "Active: ") + (reminders.size + odometerAlerts.size) +
                         tr(" · dotknij, aby edytować w wydatku", " · tap to edit in expense"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (reminders.isEmpty()) {
+            if (reminders.isEmpty() && odometerAlerts.isEmpty()) {
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Column(Modifier.padding(20.dp)) {
@@ -85,6 +93,89 @@ fun RemindersScreen(
                     }
                 }
             } else {
+                if (odometerAlerts.isNotEmpty()) {
+                    item {
+                        Text(
+                            tr("Według przebiegu", "By mileage"),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    items(odometerAlerts, key = { (_, alert) -> "odo-${alert.entry.id}-${alert.targetOdometer}" }) { (veh, alert) ->
+                        val isDue = alert.remainingKm <= 0L
+                        val isApproaching = alert.remainingKm in 1L..OdometerReminderEvaluator.ODOMETER_LEAD_KM
+                        val pillContainer = when {
+                            isDue -> MaterialTheme.colorScheme.errorContainer
+                            isApproaching -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                        }
+                        val pillContent = when {
+                            isDue -> MaterialTheme.colorScheme.onErrorContainer
+                            isApproaching -> MaterialTheme.colorScheme.onSecondaryContainer
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        val pillText = if (isDue) {
+                            tr("osiągnięto", "due")
+                        } else {
+                            tr("za ${DateUtils.formatKm(alert.remainingKm)}", "in ${DateUtils.formatKm(alert.remainingKm)}")
+                        }
+                        Card(
+                            onClick = { onOpenExpense(alert.entry.id, ExpenseCategory.SERVICE) },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                        ) {
+                            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(40.dp).background(pillContainer, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painterResource(MotoIcons.Build),
+                                        contentDescription = null,
+                                        tint = pillContent,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        alert.serviceName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        "${veh.plate} · ${tr("cel", "target")} ${DateUtils.formatKm(alert.targetOdometer)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Surface(color = pillContainer, shape = CircleShape) {
+                                    Text(
+                                        pillText,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = pillContent,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (sorted.isNotEmpty()) {
+                        item {
+                            Text(
+                                tr("Według daty", "By date"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
+                    }
+                }
                 items(sorted, key = { it.id }) { reminder ->
                     val entry = entries.firstOrNull { it.id == reminder.entryId }
                     val category = entry?.expense?.category
