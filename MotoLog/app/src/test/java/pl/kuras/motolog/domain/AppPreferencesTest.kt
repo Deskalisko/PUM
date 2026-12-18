@@ -13,6 +13,7 @@ import pl.kuras.motolog.domain.model.Recurrence
 import pl.kuras.motolog.domain.model.RecurrenceUnit
 import pl.kuras.motolog.domain.model.ServiceCategory
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.ThemeMode
 import pl.kuras.motolog.ui.i18n.UiScale
 import pl.kuras.motolog.ui.i18n.tr
 import java.time.LocalDate
@@ -30,6 +31,11 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun themeModeContainsSystemLightAndDark() {
+        assertEquals(listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK), ThemeMode.values().toList())
+    }
+
+    @Test
     fun translationHelperReturnsPolishOrEnglish() {
         assertEquals("Ustawienia", tr(AppLanguage.PL, "Ustawienia", "Settings"))
         assertEquals("Settings", tr(AppLanguage.EN, "Ustawienia", "Settings"))
@@ -37,8 +43,10 @@ class AppPreferencesTest {
 
     @Test
     fun enumsProvidePolishAndEnglishLabels() {
-        assertEquals("Benzyna 95", FuelKind.PETROL_95.label(false))
-        assertEquals("Petrol 95", FuelKind.PETROL_95.label(true))
+        assertEquals("Benzyna", FuelKind.PETROL_95.label(false))
+        assertEquals("Petrol", FuelKind.PETROL_95.label(true))
+        assertEquals("Benzyna", FuelKind.PETROL_98.label(false))
+        assertEquals("Petrol", FuelKind.PETROL_98.label(true))
         assertEquals("Polisa", ExpenseCategory.INSURANCE.label(false))
         assertEquals("Insurance", ExpenseCategory.INSURANCE.label(true))
         assertEquals("Olej i filtry", ServiceCategory.OIL_FILTERS.label(false))

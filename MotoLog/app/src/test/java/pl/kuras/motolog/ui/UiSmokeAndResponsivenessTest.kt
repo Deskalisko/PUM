@@ -2,7 +2,9 @@ package pl.kuras.motolog.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -15,21 +17,29 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.EntryType
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.ExpenseDetail
+import pl.kuras.motolog.domain.model.FuelKind
 import pl.kuras.motolog.domain.model.RefuelingDetail
 import pl.kuras.motolog.domain.model.ServiceCategory
 import pl.kuras.motolog.domain.model.ServiceInfo
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
+import pl.kuras.motolog.ui.components.EntryRow
 import pl.kuras.motolog.ui.components.WindowWidthClass
 import pl.kuras.motolog.ui.components.windowWidthClassFor
+import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.screen.AddSheet
 import pl.kuras.motolog.ui.screen.EntryDetailPane
 import pl.kuras.motolog.ui.screen.ExpenseCategorySheet
 import pl.kuras.motolog.ui.screen.OnboardingScreen
 import pl.kuras.motolog.ui.screen.VehiclePhotoSection
+import pl.kuras.motolog.ui.theme.Background
+import pl.kuras.motolog.ui.theme.LightBackground
+import pl.kuras.motolog.ui.theme.LightPrimary
+import pl.kuras.motolog.ui.theme.Lime
 import pl.kuras.motolog.ui.theme.MotoLogTheme
 
 @RunWith(RobolectricTestRunner::class)
@@ -236,5 +246,72 @@ class UiSmokeAndResponsivenessTest {
         composeRule.onNodeWithText("Wymiana oleju").assertIsDisplayed()
         composeRule.onNodeWithText("Olej i filtry").assertIsDisplayed()
         composeRule.onNodeWithText("AutoSerwis Kowalski").assertIsDisplayed()
+    }
+
+    @Test
+    fun motoLogTheme_lightAndDarkModes_applyExpectedColorSchemes() {
+        var lightBg: Color? = null
+        var lightPrimary: Color? = null
+        var darkBg: Color? = null
+        var darkPrimary: Color? = null
+        var lightHcOnBg: Color? = null
+        var darkHcOnBg: Color? = null
+
+        composeRule.setContent {
+            MotoLogTheme(darkTheme = false) {
+                lightBg = MaterialTheme.colorScheme.background
+                lightPrimary = MaterialTheme.colorScheme.primary
+                AddSheet(onDismiss = {}, onFuel = {}, onExpense = {})
+            }
+            MotoLogTheme(darkTheme = true) {
+                darkBg = MaterialTheme.colorScheme.background
+                darkPrimary = MaterialTheme.colorScheme.primary
+            }
+            MotoLogTheme(darkTheme = false, accessibility = AccessibilitySettings(highContrast = true)) {
+                lightHcOnBg = MaterialTheme.colorScheme.onBackground
+            }
+            MotoLogTheme(darkTheme = true, accessibility = AccessibilitySettings(highContrast = true)) {
+                darkHcOnBg = MaterialTheme.colorScheme.onBackground
+            }
+        }
+
+        assertEquals(LightBackground, lightBg)
+        assertEquals(LightPrimary, lightPrimary)
+        assertEquals(Background, darkBg)
+        assertEquals(Lime, darkPrimary)
+        assertEquals(Color.Black, lightHcOnBg)
+        assertEquals(Color.White, darkHcOnBg)
+    }
+
+    @Test
+    fun entryRow_refueling_showsShortFuelLabelAndConsumption() {
+        val entry = Entry(
+            id = 10L,
+            vehicleId = 1L,
+            type = EntryType.REFUELING,
+            date = 20010L,
+            odometer = 100500L,
+            cost = 25000L,
+            note = null,
+            refueling = RefuelingDetail(
+                sourceId = 1L,
+                amount = 40.0,
+                unitPrice = 625L,
+                full = true,
+                skippedPrevious = false
+            )
+        )
+        composeRule.setContent {
+            MotoLogTheme {
+                EntryRow(
+                    entry = entry,
+                    sourceLabel = FuelKind.PETROL_95.shortLabel,
+                    onClick = {},
+                    consumption = 8.0,
+                    unit = FuelKind.PETROL_95.unit
+                )
+            }
+        }
+        composeRule.onNodeWithText("PB · 40,0 l · 8,0 l/100 km · ${DateUtils.formatKm(100500L)}").assertIsDisplayed()
     }
 }

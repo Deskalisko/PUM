@@ -39,8 +39,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,7 +75,6 @@ import pl.kuras.motolog.ui.components.ErrorText
 import pl.kuras.motolog.ui.components.FormCard
 import pl.kuras.motolog.ui.components.FormDateField
 import pl.kuras.motolog.ui.components.FormPicker
-import pl.kuras.motolog.ui.components.FormSwitchRow
 import pl.kuras.motolog.ui.components.FormTextField
 import pl.kuras.motolog.ui.components.OutlineActionButton
 import pl.kuras.motolog.ui.components.PrimaryButton

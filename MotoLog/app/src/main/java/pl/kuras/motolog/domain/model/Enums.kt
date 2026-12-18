@@ -1,15 +1,27 @@
 package pl.kuras.motolog.domain.model
 
-enum class FuelKind(val label: String, val unit: String, val labelEn: String = label) {
-    PETROL_95("Benzyna 95", "l", "Petrol 95"),
-    PETROL_98("Benzyna 98", "l", "Petrol 98"),
-    DIESEL("Diesel", "l", "Diesel"),
-    LPG("LPG", "l", "LPG"),
-    ELECTRIC("Prąd", "kWh", "Electric");
+enum class FuelKind(
+    val label: String,
+    val unit: String,
+    val labelEn: String = label,
+    val shortLabel: String = label
+) {
+    PETROL_95("Benzyna", "l", "Petrol", "PB"),
+    PETROL_98("Benzyna", "l", "Petrol", "PB"),
+    DIESEL("Diesel", "l", "Diesel", "ON"),
+    LPG("LPG", "l", "LPG", "LPG"),
+    ELECTRIC("Prąd", "kWh", "Electric", "EV");
 
-    val isElectric: Boolean get() = this == ELECTRIC
+    fun isPetrol(): Boolean = this == PETROL_95 || this == PETROL_98
+
+    fun matchesCategory(other: FuelKind): Boolean =
+        this == other || (isPetrol() && other.isPetrol())
 
     fun label(english: Boolean): String = if (english) labelEn else label
+
+    companion object {
+        val selectableValues: List<FuelKind> = listOf(PETROL_95, DIESEL, LPG, ELECTRIC)
+    }
 }
 
 enum class EntryType { REFUELING, EXPENSE }

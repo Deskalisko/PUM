@@ -59,9 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.kuras.motolog.domain.logic.PhotoCropMath
-import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
-import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import java.io.File

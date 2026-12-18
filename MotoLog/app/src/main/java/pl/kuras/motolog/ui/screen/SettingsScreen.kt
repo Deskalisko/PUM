@@ -29,8 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,6 +62,7 @@ import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.TimePickerModal
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.ThemeMode
 import pl.kuras.motolog.ui.i18n.UiScale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
@@ -78,6 +77,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
     val formattedTime = hour.toString().padStart(2, '0') + ":" + minute.toString().padStart(2, '0')
     val notifications by vm.notificationsEnabled.collectAsStateWithLifecycle()
     val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
+    val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val uiScale by vm.uiScale.collectAsStateWithLifecycle()
     val accessibility by vm.accessibility.collectAsStateWithLifecycle()
     val notificationPermissionAsked by vm.notificationPermissionAsked.collectAsStateWithLifecycle()
@@ -162,6 +162,28 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(14.dp))
+                    Text(tr("Motyw aplikacji", "App theme"), style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(8.dp))
+                    val themes = ThemeMode.values()
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        themes.forEachIndexed { index, mode ->
+                            val label = when (mode) {
+                                ThemeMode.SYSTEM -> tr("Systemowy", "System")
+                                ThemeMode.LIGHT -> tr("Jasny", "Light")
+                                ThemeMode.DARK -> tr("Ciemny", "Dark")
+                            }
+                            SegmentedButton(
+                                selected = themeMode == mode,
+                                onClick = { vm.setThemeMode(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = themes.size)
+                            ) {
+                                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

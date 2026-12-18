@@ -62,8 +62,6 @@ import pl.kuras.motolog.data.local.RefuelingPoint
 import pl.kuras.motolog.domain.logic.AnalyticsPeriod
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.domain.logic.ConsumptionCalculator
-import pl.kuras.motolog.domain.logic.ConsumptionWindow
-import pl.kuras.motolog.domain.logic.ConsumptionWindows
 import pl.kuras.motolog.domain.logic.ForecastCalculator
 import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.Entry
@@ -71,7 +69,6 @@ import pl.kuras.motolog.domain.model.FuelKind
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.Vehicle
 import pl.kuras.motolog.ui.AppViewModel
-import pl.kuras.motolog.ui.components.FormDateField
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.OutlineActionButton
 import pl.kuras.motolog.ui.components.PrimaryButton

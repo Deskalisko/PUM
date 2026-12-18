@@ -25,7 +25,6 @@ import pl.kuras.motolog.domain.model.InspectionInfo
 import pl.kuras.motolog.domain.model.LeasingInfo
 import pl.kuras.motolog.domain.model.OtherInfo
 import pl.kuras.motolog.domain.model.PolicyInfo
-import pl.kuras.motolog.domain.model.PowerSource
 import pl.kuras.motolog.domain.model.Reminder
 import pl.kuras.motolog.domain.model.ServiceInfo
 import pl.kuras.motolog.domain.model.Vehicle
@@ -33,8 +32,8 @@ import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.notifications.ReminderScheduler
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.ThemeMode
 import pl.kuras.motolog.ui.i18n.UiScale
-import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.i18n.tr
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -90,6 +89,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val appLanguage: StateFlow<AppLanguage> = settings.appLanguage
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppLanguage.PL)
+
+    val themeMode: StateFlow<ThemeMode> = settings.themeMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
 
     val uiScale: StateFlow<UiScale> = settings.uiScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiScale.NORMAL)
@@ -306,6 +308,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAppLanguage(language: AppLanguage) {
         viewModelScope.launch { settings.setAppLanguage(language) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
     fun setUiScale(scale: UiScale) {

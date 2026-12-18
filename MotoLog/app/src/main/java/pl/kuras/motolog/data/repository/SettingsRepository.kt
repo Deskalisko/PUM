@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.ThemeMode
 import pl.kuras.motolog.ui.i18n.UiScale
 
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
@@ -24,6 +25,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val notificationPermissionAskedKey = booleanPreferencesKey("notification_permission_asked")
     private val onboardingKey = booleanPreferencesKey("onboarding_completed")
     private val appLanguageKey = stringPreferencesKey("app_language")
+    private val themeModeKey = stringPreferencesKey("theme_mode")
     private val uiScaleKey = stringPreferencesKey("ui_scale")
     private val accHighContrastKey = booleanPreferencesKey("acc_high_contrast")
     private val accBoldTextKey = booleanPreferencesKey("acc_bold_text")
@@ -43,6 +45,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val notifiedOdometerKeys: Flow<Set<String>> = dataStore.data.map { it[notifiedOdometerKeysKey] ?: emptySet() }
     val appLanguage: Flow<AppLanguage> = dataStore.data.map { prefs ->
         runCatching { AppLanguage.valueOf(prefs[appLanguageKey] ?: "") }.getOrDefault(AppLanguage.PL)
+    }
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
+        runCatching { ThemeMode.valueOf(prefs[themeModeKey] ?: "") }.getOrDefault(ThemeMode.SYSTEM)
     }
     val uiScale: Flow<UiScale> = dataStore.data.map { prefs ->
         runCatching { UiScale.valueOf(prefs[uiScaleKey] ?: "") }.getOrDefault(UiScale.NORMAL)
@@ -90,6 +95,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setAppLanguage(language: AppLanguage) {
         dataStore.edit { it[appLanguageKey] = language.name }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[themeModeKey] = mode.name }
     }
 
     suspend fun setUiScale(scale: UiScale) {

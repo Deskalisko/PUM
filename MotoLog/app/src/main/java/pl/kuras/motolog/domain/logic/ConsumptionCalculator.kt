@@ -1,6 +1,7 @@
 package pl.kuras.motolog.domain.logic
 
 import pl.kuras.motolog.data.local.RefuelingPoint
+import pl.kuras.motolog.domain.model.Entry
 
 data class ConsumptionPoint(
     val entryId: Long,
@@ -64,5 +65,27 @@ object ConsumptionCalculator {
 
         val average = if (result.isEmpty()) null else result.map { it.consumption }.average()
         return ConsumptionResult(result, average)
+    }
+
+    fun consumptionByEntry(entries: List<Entry>): Map<Long, ConsumptionPoint> {
+        val bySource = entries.mapNotNull { entry ->
+            val ref = entry.refueling ?: return@mapNotNull null
+            ref.sourceId to RefuelingPoint(
+                entryId = entry.id,
+                date = entry.date,
+                odometer = entry.odometer,
+                amount = ref.amount,
+                isFull = ref.full,
+                wasSkipped = ref.skippedPrevious
+            )
+        }.groupBy({ it.first }, { it.second })
+
+        return buildMap {
+            for ((_, points) in bySource) {
+                for (cp in compute(points).points) {
+                    put(cp.entryId, cp)
+                }
+            }
+        }
     }
 }

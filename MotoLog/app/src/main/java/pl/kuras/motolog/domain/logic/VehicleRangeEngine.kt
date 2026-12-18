@@ -3,7 +3,6 @@ package pl.kuras.motolog.domain.logic
 import pl.kuras.motolog.data.local.RefuelingPoint
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.FuelKind
-import pl.kuras.motolog.domain.model.PowerSource
 import pl.kuras.motolog.domain.model.Vehicle
 import kotlin.math.max
 import kotlin.math.min

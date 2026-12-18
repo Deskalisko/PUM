@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.domain.logic.ConsumptionCalculator
 import pl.kuras.motolog.domain.logic.FuelLevelEstimator
 import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
 import pl.kuras.motolog.domain.logic.UpcomingHomeReminder
@@ -84,6 +85,7 @@ fun HomeScreen(
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
+    val consumptionMap = remember(entries) { ConsumptionCalculator.consumptionByEntry(entries) }
     var showVehicles by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     var entered by remember { mutableStateOf(false) }
@@ -167,8 +169,10 @@ fun HomeScreen(
                         items(entries.take(10), key = { it.id }) { entry ->
                             EntryRow(
                                 entry = entry,
-                                sourceLabel = sourceLabelFor(entry, vehicle, isEn),
+                                sourceLabel = sourceLabelFor(entry, vehicle),
                                 onClick = { onEditEntry(entry) },
+                                consumption = consumptionMap[entry.id]?.consumption,
+                                unit = sourceUnitFor(entry, vehicle),
                                 modifier = Modifier.animateItem()
                             )
                         }
@@ -263,8 +267,10 @@ fun HomeScreen(
                         items(entries.take(5), key = { it.id }) { entry ->
                             EntryRow(
                                 entry = entry,
-                                sourceLabel = sourceLabelFor(entry, vehicle, isEn),
+                                sourceLabel = sourceLabelFor(entry, vehicle),
                                 onClick = { onEditEntry(entry) },
+                                consumption = consumptionMap[entry.id]?.consumption,
+                                unit = sourceUnitFor(entry, vehicle),
                                 modifier = Modifier.animateItem()
                             )
                         }
@@ -611,7 +617,12 @@ private fun monthLocative(month: Month, english: Boolean): String = if (english)
     }
 }
 
-private fun sourceLabelFor(entry: Entry, vehicle: Vehicle?, english: Boolean): String? {
+private fun sourceLabelFor(entry: Entry, vehicle: Vehicle?): String? {
     val sourceId = entry.refueling?.sourceId ?: return null
-    return vehicle?.sources?.firstOrNull { it.id == sourceId }?.kind?.label(english)
+    return vehicle?.sources?.firstOrNull { it.id == sourceId }?.kind?.shortLabel
+}
+
+private fun sourceUnitFor(entry: Entry, vehicle: Vehicle?): String {
+    val sourceId = entry.refueling?.sourceId ?: return "l"
+    return vehicle?.sources?.firstOrNull { it.id == sourceId }?.kind?.unit ?: "l"
 }

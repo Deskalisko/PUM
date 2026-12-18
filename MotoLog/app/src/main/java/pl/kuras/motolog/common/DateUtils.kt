@@ -9,7 +9,6 @@ object DateUtils {
 
     private val PL: Locale = Locale("pl", "PL")
     private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", PL)
-    private val monthFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", PL)
     private val shortMonthFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("LLL", PL)
 
     fun todayEpochDay(): Long = LocalDate.now().toEpochDay()
@@ -18,8 +17,6 @@ object DateUtils {
 
     fun formatDate(epochDay: Long?): String =
         epochDay?.let { toLocalDate(it).format(dateFmt) } ?: ""
-
-    fun formatMonth(epochDay: Long): String = toLocalDate(epochDay).format(monthFmt)
 
     fun formatShortMonth(epochDay: Long): String = toLocalDate(epochDay).format(shortMonthFmt)
 
@@ -44,9 +41,6 @@ object DateUtils {
     }
 
     fun formatMoney(zloty: Double): String = formatMoney((zloty * 100).toLong())
-
-    fun formatConsumption(value: Double, unit: String): String =
-        String.format(PL, "%.1f %s/100 km", value, unit)
 
     fun formatMoneyInput(grosze: Long): String {
         val nf = NumberFormat.getNumberInstance(PL)

@@ -1,6 +1,5 @@
 package pl.kuras.motolog.ui.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -41,14 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.domain.logic.ConsumptionCalculator
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.ui.AppViewModel
@@ -62,7 +60,6 @@ import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
-import java.util.Locale
 
 private val filtersPl = listOf("Wszystkie", "Tankowania", "Serwisy", "Polisy", "Przeglądy")
 private val filtersEn = listOf("All", "Refuelings", "Services", "Policies", "Inspections")
@@ -79,6 +76,7 @@ fun HistoryScreen(
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
+    val consumptionMap = remember(entries) { ConsumptionCalculator.consumptionByEntry(entries) }
     var filterIndex by remember { mutableIntStateOf(0) }
 
     var shown by remember { mutableIntStateOf(PAGE_SIZE) }
@@ -185,12 +183,14 @@ fun HistoryScreen(
                     } else {
                         val paged = visible.take(shown)
                         items(paged, key = { it.id }, contentType = { "entry" }) { entry ->
-                            val label = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }?.kind?.label(isEn)
+                            val source = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
                             val isSelected = entry.id == selectedEntry?.id
                             EntryRow(
                                 entry = entry,
-                                sourceLabel = label,
+                                sourceLabel = source?.kind?.shortLabel,
                                 onClick = { selectedEntryId = entry.id },
+                                consumption = consumptionMap[entry.id]?.consumption,
+                                unit = source?.kind?.unit ?: "l",
                                 modifier = Modifier
                                     .animateItem()
                                     .clip(MaterialTheme.shapes.large)
@@ -235,12 +235,15 @@ fun HistoryScreen(
 
                 Box(modifier = Modifier.weight(0.54f).fillMaxSize()) {
                     if (selectedEntry != null) {
-                        val label = vehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }?.kind?.label(isEn)
+                        val source = vehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }
+                        val label = source?.kind?.label(isEn)
                         EntryDetailPane(
                             entry = selectedEntry,
                             sourceLabel = label,
                             onEdit = { onEditEntry(selectedEntry) },
-                            onDelete = { onDeleteEntry(selectedEntry.id) }
+                            onDelete = { onDeleteEntry(selectedEntry.id) },
+                            consumption = consumptionMap[selectedEntry.id]?.consumption,
+                            unit = source?.kind?.unit ?: "l"
                         )
                     } else {
                         Card(
@@ -334,11 +337,13 @@ fun HistoryScreen(
             } else {
                 val paged = visible.take(shown)
                 items(paged, key = { it.id }, contentType = { "entry" }) { entry ->
-                    val label = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }?.kind?.label
+                    val source = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
                     EntryRow(
                         entry = entry,
-                        sourceLabel = label,
+                        sourceLabel = source?.kind?.shortLabel,
                         onClick = { onEditEntry(entry) },
+                        consumption = consumptionMap[entry.id]?.consumption,
+                        unit = source?.kind?.unit ?: "l",
                         modifier = Modifier.animateItem()
                     )
                 }
@@ -381,7 +386,9 @@ internal fun EntryDetailPane(
     sourceLabel: String?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    consumption: Double? = null,
+    unit: String = "l"
 ) {
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val locale = appLocale()
@@ -425,8 +432,11 @@ internal fun EntryDetailPane(
             entry.odometer?.let { DetailLine(tr("Przebieg", "Odometer"), DateUtils.formatKm(it)) }
             entry.refueling?.let { ref ->
                 sourceLabel?.let { DetailLine(tr("Źródło", "Source"), it) }
-                DetailLine(tr("Ilość", "Amount"), String.format(locale, "%.2f", ref.amount))
+                DetailLine(tr("Ilość", "Amount"), String.format(locale, "%.2f", ref.amount) + " " + unit)
                 DetailLine(tr("Cena jednostkowa", "Unit price"), DateUtils.formatMoney(ref.unitPrice))
+                consumption?.let {
+                    DetailLine(tr("Średnie spalanie", "Avg. consumption"), String.format(locale, "%.1f %s/100 km", it, unit))
+                }
                 DetailLine(tr("Do pełna", "Full tank"), if (ref.full) tr("Tak", "Yes") else tr("Nie", "No"))
                 if (ref.skippedPrevious) {
                     DetailLine(tr("Pominięto poprzednie", "Skipped previous"), tr("Tak", "Yes"))

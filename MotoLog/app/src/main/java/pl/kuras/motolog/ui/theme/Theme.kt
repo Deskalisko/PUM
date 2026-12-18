@@ -1,10 +1,11 @@
 package pl.kuras.motolog.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -62,6 +63,53 @@ private val MotoLogHighContrastColors = MotoLogColors.copy(
     outlineVariant = Color(0xFF7B8A70)
 )
 
+private val MotoLogLightColors = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    inversePrimary = Lime,
+    secondary = LightSecondary,
+    onSecondary = LightOnSecondary,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiary,
+    onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    background = LightBackground,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextMuted,
+    surfaceTint = LightPrimary,
+    surfaceDim = Color(0xFFD7DDD2),
+    surfaceBright = LightBackground,
+    surfaceContainerLowest = LightSurfaceContainerLowest,
+    surfaceContainerLow = LightSurfaceContainerLow,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceContainerHigh,
+    surfaceContainerHighest = LightSurfaceContainerHighest,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant,
+    error = LightError,
+    onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
+    scrim = Color(0xFF000000),
+    inverseSurface = LightInverseSurface,
+    inverseOnSurface = LightInverseOnSurface
+)
+
+private val MotoLogLightHighContrastColors = MotoLogLightColors.copy(
+    onBackground = Color.Black,
+    onSurface = Color.Black,
+    onSurfaceVariant = Color(0xFF242920),
+    outline = Color(0xFF4C5247),
+    outlineVariant = Color(0xFF73796D)
+)
+
 private fun TextStyle.withAccessibility(bold: Boolean, wide: Boolean): TextStyle = copy(
     fontWeight = if (bold) {
         when (fontWeight) {
@@ -96,10 +144,16 @@ private fun buildTypography(bold: Boolean, wide: Boolean): Typography =
 
 @Composable
 fun MotoLogTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
     accessibility: AccessibilitySettings = AccessibilitySettings(),
     content: @Composable () -> Unit
 ) {
-    val colors = if (accessibility.highContrast) MotoLogHighContrastColors else MotoLogColors
+    val colors = when {
+        darkTheme && accessibility.highContrast -> MotoLogHighContrastColors
+        darkTheme -> MotoLogColors
+        accessibility.highContrast -> MotoLogLightHighContrastColors
+        else -> MotoLogLightColors
+    }
     val typography = remember(accessibility.boldText, accessibility.wideSpacing) {
         buildTypography(accessibility.boldText, accessibility.wideSpacing)
     }

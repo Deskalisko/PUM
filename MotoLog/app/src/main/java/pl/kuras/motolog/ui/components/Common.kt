@@ -1,41 +1,26 @@
 package pl.kuras.motolog.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -51,22 +36,6 @@ import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
-import pl.kuras.motolog.ui.theme.Background
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MotoLogTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-        navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(painterResource(MotoIcons.ArrowBack), contentDescription = tr("Wróć", "Back")) }
-            }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-    )
-}
 
 @Composable
 fun GlowSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
@@ -122,51 +91,23 @@ fun VehiclePill(vehicle: Vehicle, onClick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-fun StatCard(label: String, value: String, accent: Boolean = false, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                value,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
-
-@Composable
-fun SectionHeader(title: String, actionText: String? = null, onAction: (() -> Unit)? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        if (actionText != null && onAction != null) {
-            TextButton(onClick = onAction) { Text(actionText, style = MaterialTheme.typography.labelLarge) }
-        }
-    }
-}
-
-@Composable
 fun entryTitle(entry: Entry): String = entry.expense?.name ?: tr("Tankowanie", "Refueling")
 
 @Composable
-fun entrySubtitle(entry: Entry, sourceLabel: String?): String {
+fun entrySubtitle(
+    entry: Entry,
+    sourceLabel: String?,
+    consumption: Double? = null,
+    unit: String = "l"
+): String {
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val odometer = entry.odometer?.let { DateUtils.formatKm(it) }
     if (entry.refueling != null) {
         val ref = entry.refueling
         val label = sourceLabel ?: tr("Paliwo", "Fuel")
-        return label + " · " + String.format(appLocale(), "%.1f", ref.amount) + " l" + (odometer?.let { " · " + it } ?: "")
+        val locale = appLocale()
+        val consumptionText = consumption?.let { " · " + String.format(locale, "%.1f", it) + " $unit/100 km" } ?: ""
+        return label + " · " + String.format(locale, "%.1f", ref.amount) + " " + unit + consumptionText + (odometer?.let { " · " + it } ?: "")
     }
     val expense = entry.expense ?: return ""
     val service = expense.service
@@ -202,7 +143,14 @@ private fun entryIcon(entry: Entry): Triple<Int, Color, Color> {
 }
 
 @Composable
-fun EntryRow(entry: Entry, sourceLabel: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun EntryRow(
+    entry: Entry,
+    sourceLabel: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    consumption: Double? = null,
+    unit: String = "l"
+) {
     val (iconRes, tint, container) = entryIcon(entry)
     Card(
         onClick = onClick,
@@ -221,7 +169,7 @@ fun EntryRow(entry: Entry, sourceLabel: String?, onClick: () -> Unit, modifier: 
             Column(Modifier.weight(1f)) {
                 Text(entryTitle(entry), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    entrySubtitle(entry, sourceLabel),
+                    entrySubtitle(entry, sourceLabel, consumption, unit),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -234,12 +182,5 @@ fun EntryRow(entry: Entry, sourceLabel: String?, onClick: () -> Unit, modifier: 
             }
             Spacer(Modifier.width(8.dp))
         }
-    }
-}
-
-@Composable
-fun EmptyHint(text: String) {
-    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

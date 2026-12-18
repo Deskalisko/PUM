@@ -42,7 +42,4 @@ interface EntryDao {
 
     @Query("SELECT MAX(odometer) FROM entry WHERE vehicleId = :vehicleId")
     suspend fun maxOdometer(vehicleId: Long): Long?
-
-    @Query("SELECT * FROM entry WHERE vehicleId = :vehicleId AND odometer IS NOT NULL ORDER BY date ASC, id ASC")
-    suspend fun odometerEntries(vehicleId: Long): List<EntryEntity>
 }

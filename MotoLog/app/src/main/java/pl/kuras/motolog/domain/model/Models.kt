@@ -11,7 +11,6 @@ data class Vehicle(
     val sources: List<PowerSource> = emptyList()
 ) {
     val displayName: String get() = make + " " + model
-    val sourceLabels: String get() = sources.joinToString(" + ") { it.kind.label }
 }
 
 data class PowerSource(

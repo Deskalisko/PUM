@@ -284,7 +284,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                         Spacer(Modifier.height(12.dp))
                         OutlineActionButton(tr("Dodaj drugie źródło", "Add second source")) {
                             val used = sources.map { it.kind }.toSet()
-                            val next = FuelKind.values().firstOrNull { it !in used } ?: FuelKind.ELECTRIC
+                            val next = FuelKind.selectableValues.firstOrNull { cand -> used.none { it.matchesCategory(cand) } } ?: FuelKind.ELECTRIC
                             sources = sources + SourceDraft(0L, next, "")
                         }
                     }
@@ -471,7 +471,7 @@ private fun SourceEditor(
         Box {
             FormPicker(tr("Rodzaj paliwa / energii", "Fuel / energy type"), draft.kind.label(isEn), onClick = onOpen)
             DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-                FuelKind.values().forEach { kind ->
+                FuelKind.selectableValues.forEach { kind ->
                     DropdownMenuItem(text = { Text(kind.label(isEn)) }, onClick = { onKind(kind) })
                 }
             }

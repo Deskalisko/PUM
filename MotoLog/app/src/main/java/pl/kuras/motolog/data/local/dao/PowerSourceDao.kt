@@ -27,7 +27,4 @@ interface PowerSourceDao {
 
     @Delete
     suspend fun delete(source: PowerSourceEntity)
-
-    @Query("DELETE FROM power_source WHERE vehicleId = :vehicleId")
-    suspend fun deleteByVehicle(vehicleId: Long)
 }

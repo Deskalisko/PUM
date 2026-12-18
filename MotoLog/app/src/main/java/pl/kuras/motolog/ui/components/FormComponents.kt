@@ -126,12 +126,14 @@ fun FormTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     suffix: String? = null,
     singleLine: Boolean = true,
+    enabled: Boolean = true,
     isError: Boolean = false,
     supportingText: String? = null
 ) {
     TextField(
         value = value,
         onValueChange = onValueChange,
+        enabled = enabled,
         label = { Text(label) },
         placeholder = if (placeholder.isNotEmpty()) ({ Text(placeholder) }) else null,
         suffix = if (suffix != null) ({ Text(suffix) }) else null,
@@ -143,9 +145,15 @@ fun FormTextField(
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledSupportingTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledSuffixColor = MaterialTheme.colorScheme.onSurfaceVariant,
             errorContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f),
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
             errorIndicatorColor = Color.Transparent
         ),
         modifier = modifier.fillMaxWidth()

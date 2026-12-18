@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import pl.kuras.motolog.data.local.MotoLogDatabase
-import pl.kuras.motolog.data.local.RefuelingPoint
 import pl.kuras.motolog.data.local.entity.EntryEntity
 import pl.kuras.motolog.data.local.entity.ExpenseEntity
 import pl.kuras.motolog.data.local.entity.InspectionEntity
@@ -52,10 +51,6 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
         coroutineScope {
             list.map { entity -> async { entity.toDomain(powerSourceDao.getByVehicle(entity.id)) } }.awaitAll()
         }
-    }
-
-    fun observeVehicle(id: Long): Flow<Vehicle?> = vehicleDao.observeById(id).mapLatest { entity ->
-        entity?.let { it.toDomain(powerSourceDao.getByVehicle(it.id)) }
     }
 
     fun entries(vehicleId: Long): Flow<List<Entry>> =
@@ -124,9 +119,6 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
             }
         }
     }
-
-    suspend fun refuelingPoints(vehicleId: Long, sourceId: Long): List<RefuelingPoint> =
-        refuelingDao.pointsForSource(vehicleId, sourceId)
 
     suspend fun saveVehicle(vehicle: Vehicle): Long = db.withTransaction {
         val now = System.currentTimeMillis()

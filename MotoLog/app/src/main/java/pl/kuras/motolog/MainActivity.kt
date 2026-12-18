@@ -6,7 +6,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import pl.kuras.motolog.ui.MotoLogRoot
-import pl.kuras.motolog.ui.theme.MotoLogTheme
 
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,9 +13,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MotoLogTheme {
-                MotoLogRoot()
-            }
+            MotoLogRoot()
         }
     }
 }

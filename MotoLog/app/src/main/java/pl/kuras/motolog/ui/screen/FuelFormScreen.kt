@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.data.local.RefuelingPoint
+import pl.kuras.motolog.domain.logic.ConsumptionCalculator
 import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.ErrorText
@@ -60,9 +62,11 @@ import pl.kuras.motolog.ui.components.SheetHeader
 import pl.kuras.motolog.ui.components.SheetSurface
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
+import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.ui.ocr.OcrHelper
+import pl.kuras.motolog.ui.ocr.ParsedReceipt
 import pl.kuras.motolog.ui.ocr.ReceiptParser
 import java.io.File
 
@@ -89,11 +93,12 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     var error by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showCameraPermissionDialog by remember { mutableStateOf(false) }
+    var ocrChoices by remember { mutableStateOf<List<ParsedReceipt>>(emptyList()) }
+    var ocrNotice by remember { mutableStateOf<String?>(null) }
     var tempUri by remember { mutableStateOf<Uri?>(null) }
     var tempFile by remember { mutableStateOf<File?>(null) }
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val noCameraAppErr = tr("Brak aplikacji aparatu na urządzeniu.", "No camera app found on device.")
-    val noCameraPermErr = tr("Brak uprawnień do uruchomienia aparatu.", "Missing camera permission.")
     val missingFieldsErr = tr("Uzupełnij przebieg, ilość i koszt.", "Enter odometer, amount, and cost.")
 
     val context = LocalContext.current
@@ -103,6 +108,23 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
         if (amount != null && price != null && amount > 0 && price > 0) {
             costText = String.format(java.util.Locale.forLanguageTag("pl-PL"), "%.2f", amount * price)
         }
+    }
+
+    fun applyParsedReceipt(parsed: ParsedReceipt) {
+        parsed.amount?.let { amountText = String.format(java.util.Locale.ROOT, "%.2f", it) }
+        parsed.unitPrice?.let { priceText = DateUtils.formatMoneyInput(it) }
+        if (parsed.cost != null) {
+            costText = DateUtils.formatMoneyInput(parsed.cost)
+        } else {
+            recomputeCost()
+        }
+        val matchedSource = parsed.fuelKind?.let { kind ->
+            vehicle?.sources?.firstOrNull { it.kind.matchesCategory(kind) }
+        }
+        if (matchedSource != null) {
+            sourceId = matchedSource.id
+        }
+        error = null
     }
 
     fun recomputePriceOrAmount() {
@@ -127,11 +149,45 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     tempFile = null
                 }
             ) { text ->
-                val parsed = ReceiptParser.parse(text)
-                parsed.amount?.let { amountText = String.format(java.util.Locale.ROOT, "%.2f", it) }
-                parsed.unitPrice?.let { priceText = DateUtils.formatMoneyInput(it) }
-                parsed.cost?.let { costText = DateUtils.formatMoneyInput(it) }
-                recomputeCost()
+                val items = ReceiptParser.parseAll(text)
+                if ((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                    android.util.Log.d("MotoLogOCR", "=== PARSED RECEIPT ITEMS (${items.size}) === $items")
+                }
+                ocrNotice = null
+                val sources = vehicle?.sources.orEmpty()
+                when {
+                    items.size > 1 -> {
+                        val matching = items.filter { item ->
+                            val kind = item.fuelKind ?: return@filter false
+                            sources.any { it.kind.matchesCategory(kind) }
+                        }
+                        if (sources.size == 1 && matching.size == 1) {
+                            val onlySource = sources.first()
+                            applyParsedReceipt(matching.first())
+                            ocrNotice = if (isEn) {
+                                "Detected ${items.size} fuel items on receipt; selected ${onlySource.kind.label(true)} (vehicle's only source)."
+                            } else {
+                                "Wykryto ${items.size} paliwa na paragonie, wybrano tylko ${onlySource.kind.label(false)} (jedyne źródło pojazdu)."
+                            }
+                        } else if (sources.size > 1 && matching.size == 1) {
+                            val matchedKind = matching.first().fuelKind
+                            applyParsedReceipt(matching.first())
+                            ocrNotice = if (isEn) {
+                                "Detected ${items.size} fuel items on receipt; selected ${matchedKind?.label(true) ?: "fuel"} matching your vehicle."
+                            } else {
+                                "Wykryto ${items.size} paliwa na paragonie, wybrano ${matchedKind?.label(false) ?: "paliwo"} pasujące do pojazdu."
+                            }
+                        } else {
+                            ocrChoices = if (matching.size >= 2) matching else items
+                        }
+                    }
+                    items.size == 1 -> applyParsedReceipt(items.first())
+                    else -> error = if (isEn) {
+                        "Could not read receipt data. Enter values manually."
+                    } else {
+                        "Nie udało się odczytać danych z paragonu. Wpisz wartości ręcznie."
+                    }
+                }
             }
         } else {
             tempFile?.delete()
@@ -260,6 +316,32 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                 }
                 Spacer(Modifier.height(14.dp))
                 OutlineActionButton(tr("Skanuj paragon (OCR)", "Scan receipt (OCR)"), onClick = { launchScan() })
+                ocrNotice?.let { notice ->
+                    Spacer(Modifier.height(10.dp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painterResource(MotoIcons.Info),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                notice,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(22.dp))
                 SectionTitle(tr("Tankowanie", "Refueling"))
@@ -306,6 +388,90 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                     Spacer(Modifier.height(8.dp))
                     SwitchRow(tr("Tankowanie do pełna", "Full tank"), full) { full = it }
                     SwitchRow(tr("Pominięto ostatnie tankowanie", "Skipped previous refueling"), skipped) { skipped = it }
+
+                    val targetId = existing?.id ?: Long.MAX_VALUE
+                    val sourcePoints = remember(entries, existing?.id, sourceId) {
+                        entries.mapNotNull { entry ->
+                            if (entry.id == existing?.id) return@mapNotNull null
+                            val ref = entry.refueling ?: return@mapNotNull null
+                            if (ref.sourceId != sourceId) return@mapNotNull null
+                            RefuelingPoint(
+                                entryId = entry.id,
+                                date = entry.date,
+                                odometer = entry.odometer,
+                                amount = ref.amount,
+                                isFull = ref.full,
+                                wasSkipped = ref.skippedPrevious
+                            )
+                        }
+                    }
+                    val liveConsumption = remember(sourcePoints, targetId, date, parsedOdo, parsedAmount, full, skipped) {
+                        val odo = parsedOdo
+                        val amt = parsedAmount
+                        if (odo == null || amt == null || amt <= 0.0 || sourceId <= 0L) {
+                            null
+                        } else {
+                            val currentPoint = RefuelingPoint(
+                                entryId = targetId,
+                                date = date,
+                                odometer = odo,
+                                amount = amt,
+                                isFull = full,
+                                wasSkipped = skipped
+                            )
+                            ConsumptionCalculator.compute(sourcePoints + currentPoint)
+                                .points
+                                .firstOrNull { it.entryId == targetId }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    val avgValue = if (liveConsumption != null) {
+                        String.format(appLocale(), "%.1f", liveConsumption.consumption)
+                    } else {
+                        "—"
+                    }
+                    val prevFullOdo = remember(sourcePoints, date, parsedOdo) {
+                        sourcePoints
+                            .filter { it.isFull && !it.wasSkipped && it.odometer != null && it.date <= date }
+                            .maxWithOrNull(compareBy({ it.date }, { it.odometer }))
+                            ?.odometer
+                    }
+                    val activeSourceName = vehicleValue.sources.firstOrNull { it.id == sourceId }?.kind?.label(isEn) ?: tr("tego paliwa", "this fuel")
+                    val avgSupport = when {
+                        liveConsumption != null -> tr(
+                            "Wyliczone z dystansu ${DateUtils.formatKm(liveConsumption.distanceKm)}",
+                            "Calculated from ${DateUtils.formatKm(liveConsumption.distanceKm)}"
+                        )
+                        !full -> tr(
+                            "Zaznacz \"Tankowanie do pełna\", aby wyliczyć spalanie",
+                            "Enable \"Full tank\" to calculate consumption"
+                        )
+                        skipped -> tr(
+                            "Wyłącz \"Pominięto ostatnie tankowanie\", aby wyliczyć spalanie",
+                            "Disable \"Skipped previous\" to calculate consumption"
+                        )
+                        prevFullOdo == null -> tr(
+                            "Brak wcześniejszego pełnego tankowania dla: $activeSourceName",
+                            "No previous full refueling for: $activeSourceName"
+                        )
+                        parsedOdo != null && parsedOdo <= prevFullOdo -> tr(
+                            "Przebieg musi być > ${DateUtils.formatKm(prevFullOdo)}",
+                            "Odometer must be > ${DateUtils.formatKm(prevFullOdo)}"
+                        )
+                        else -> tr(
+                            "Wpisz przebieg i ilość paliwa",
+                            "Enter odometer and fuel amount"
+                        )
+                    }
+                    FormTextField(
+                        value = avgValue,
+                        onValueChange = {},
+                        label = tr("Średnie spalanie", "Avg. consumption"),
+                        modifier = Modifier.fillMaxWidth(),
+                        suffix = "$unit/100 km",
+                        enabled = false,
+                        supportingText = avgSupport
+                    )
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -338,6 +504,57 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
                 Spacer(Modifier.height(36.dp))
             }
         }
+    }
+
+    if (ocrChoices.size > 1) {
+        AlertDialog(
+            onDismissRequest = { ocrChoices = emptyList() },
+            title = { Text(tr("Wybierz pozycję z paragonu", "Choose fuel item from receipt")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        tr(
+                            "Wykryto kilka pozycji paliwowych. Wybierz tę, którą chcesz wpisać:",
+                            "Multiple fuel items detected. Pick the one to fill in:"
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    ocrChoices.forEach { item ->
+                        val itemTitle = item.label?.takeIf { it.isNotBlank() } ?: tr("Paliwo", "Fuel")
+                        val parts = buildList {
+                            item.amount?.let { add(String.format(java.util.Locale.forLanguageTag("pl-PL"), "%.2f", it)) }
+                            item.unitPrice?.let { add(DateUtils.formatMoney(it) + "/j") }
+                            item.cost?.let { add(DateUtils.formatMoney(it)) }
+                        }.joinToString(" · ")
+                        Card(
+                            onClick = {
+                                applyParsedReceipt(item)
+                                ocrChoices = emptyList()
+                            },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(itemTitle, style = MaterialTheme.typography.titleSmall)
+                                if (parts.isNotEmpty()) {
+                                    Text(
+                                        parts,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { ocrChoices = emptyList() }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
     }
 
     if (showDeleteConfirm && existing != null) {

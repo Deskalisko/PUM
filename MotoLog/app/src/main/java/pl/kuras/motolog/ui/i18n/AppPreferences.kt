@@ -15,6 +15,12 @@ enum class UiScale(val factor: Float, val percentLabel: String) {
     LARGE(1.15f, "115%")
 }
 
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK
+}
+
 data class AccessibilitySettings(
     val highContrast: Boolean = false,
     val boldText: Boolean = false,
