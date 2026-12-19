@@ -218,3 +218,11 @@ przejrzyj apke pod katem martwego kodu (sprawdz 3 razy zanim cos usuniesz czy na
 do testowania znajdz sobie skille przez /find-skills i przetestuj cala logike (spalanie, zasieg, prognozy, cyklicznosc, CSV, parser OCR) oraz UI przez Compose + Robolectric na JVM (ciemny i jasny motyw, wysoki kontrast, oraz sprawdzenie ekranow na okolo 20 roznych rozdzielczosciach od malego telefonu po tablet).
 
 raz na jakis czas odpalaj /graphify --update i sprawdzaj po grafie czy nie zostal jakis martwy kod, czy wszystko jest dobrze spiete i czy baza dalej trzyma 3NF i zgadza sie z dbdiagram.txt.
+
+pilnuj tez po drodze kilku drobiazgow ktore wyszly przy budowaniu i uzywaniu apki:
+- katalog build Gradle przekieruj poza OneDrive (np. C:/gradle-builds/MotoLog), bo OneDrive potrafi blokowac pliki podczas kompilacji
+- w polu model pojazdu wpisujemy sama nazwe modelu (np. Octavia, MT-07), bez pojemnosci i rodzaju paliwa, bo zrodla zasilania sa osobno
+- przy parsowaniu kwot i liczb z formularzy usuwaj tez twarde spacje z formatowania tysiecy, zeby edycja duzych kwot sie nie sypala
+- w naglowku prognozy miesiaca uzyj mianownika (np. Prognoza na styczen 2027, nie stycznia), a przy imporcie CSV w jednej transakcji pokazuj pasek ladowania
+- na Starcie zasieg ma doliczac estymowany dystans za dni ktore minely od ostatniego wpisu (srednia z 180 dni), a w Kalkulatorze liczyc dokladnie od wpisanego przebiegu bez tej projekcji
+- w nazwie przypomnienia zablokuj znaki ~ i | (separatory CSV), a w repozytorium pilnuj zeby nigdy nie trafily pliki .jks, .keystore, keystore.properties ani folder .wrangler
