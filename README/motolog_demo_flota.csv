@@ -65,3 +65,44 @@ Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20793;99740;4828;Pb95 do
 Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20683;96650;16200;Badanie techniczne z doplata LPG;;;;48.0;0.0;;;INSPECTION;Przeglad SKP (LPG);;;;;SKP Rzeszow-Zalesie;21048;;;;;;;;;;;;Przeglad Octavia LPG~21041~09:00
 Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20738;98230;34000;Wymiana filtrow fazy lotnej i cieklej + regulacja map;;;;48.0;0.0;;;SERVICE;Serwis instalacji LPG;;;;;;;OTHER;AutoGaz Expert;14000;20000;21103;113230;;;;;;Serwis LPG Octavia~21095~09:00
 Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20802;100080;168000;Odnowienie polisy OC+Assistance;;;;48.0;0.0;;;INSURANCE;Polisa OC/ASS;Warta;WRT/2026/99210;21167;true;;;;;;;;;;;;;;Polisa Octavia LPG~21160~09:00
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20442;41200;27686;Pelny bak na start zimy;DIESEL;44.80;618;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20462;41940;26770;Dojazdy zimowe, krotkie odcinki;DIESEL;42.90;624;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20468;;149500;Rata 1 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (1/24);;;;;;;;;;;;;1;24;20499;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20481;42650;26166;Mróz rano, wyzsze spalanie;DIESEL;41.60;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20499;;149500;Rata 2 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (2/24);;;;;;;;;;;;;2;24;20527;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20500;43420;27475;Wyjazd w Bieszczady i miasto;DIESEL;43.20;636;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20516;44150;289000;Pelny pakiet OC, AC, NNW i Assistance;;;;50.0;0.0;;;INSURANCE;Polisa OC/AC;Allianz;ALZ/2026/4821;20881;true;;;;;;;;;;;;;;Polisa Golf za 7 dni~20874~09:00
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20518;44230;26439;Orlen przy S19;DIESEL;42.10;628;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20527;;149500;Rata 3 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (3/24);;;;;;;;;;;;;3;24;20558;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20537;45040;25522;Cieplej, mieszana jazda;DIESEL;41.50;615;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20551;45610;18000;Przekladka kol z wywazeniem na lato;;;;50.0;0.0;;;SERVICE;Wymiana opon (lato);;;;;;;TIRES_WHEELS;Wulkanizacja Podkarpacie;0;18000;20753;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20557;45880;25779;Po zmianie opon na letnie;DIESEL;42.40;608;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20558;;149500;Rata 4 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (4/24);;;;;;;;;;;;;4;24;20588;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20576;46750;25817;Majowka trasa krajowa;DIESEL;43.10;599;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20588;;149500;Rata 5 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (5/24);;;;;;;;;;;;;5;24;20619;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20593;47510;26000;Ozonowanie i dobicie czynnika klimatyzacji;;;;50.0;0.0;;;SERVICE;Serwis klimatyzacji;;;;;;;AIR_CONDITIONING;AutoKlima Rzeszow;8000;18000;20958;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20595;47590;24871;Dojazdy do pracy;DIESEL;41.80;595;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20614;48440;25645;Klima w miescie;DIESEL;42.60;602;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20616;48520;84000;Olej 5W30 plus filtr oleju, powietrza i kabinowy;;;;50.0;0.0;;;SERVICE;Olej i filtry;;;;;;;OIL_FILTERS;AutoSerwis Rzeszow;52000;32000;20981;63520;;;;;;Serwis olejowy Golf~20974~09:00
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20619;;149500;Rata 6 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (6/24);;;;;;;;;;;;;6;24;20649;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20633;49310;26955;Wyjazd do Krakowa A4;DIESEL;43.90;614;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20649;;149500;Rata 7 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (7/24);;;;;;;;;;;;;7;24;20680;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20651;50160;26311;Urlop, bagaznik dachowy;DIESEL;42.30;622;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20659;50520;12700;Dolewka na trasie (nie do pelna);DIESEL;20.00;635;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20671;51060;16857;Dotankowanie do pelna po urlopie;DIESEL;26.80;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20680;;149500;Rata 8 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (8/24);;;;;;;;;;;;;8;24;20711;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20687;51790;9900;Coroczne badanie techniczne bez uwag;;;;50.0;0.0;;;INSPECTION;Przeglad SKP;;;;;SKP Rzeszow-Zalesie;21052;;;;;;;;;;;;Przeglad Golf za 7 dni~21045~09:00
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20691;51920;26431;Powrot do zwyklych dojazdow;DIESEL;42.70;619;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20711;52760;25601;Wrzesien miasto i trasa;DIESEL;41.90;611;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20711;;149500;Rata 9 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (9/24);;;;;;;;;;;;;9;24;20741;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20714;52890;76000;Klocki hamulcowe przod i plyn hamulcowy;;;;50.0;0.0;;;SERVICE;Hamulce przod;;;;;;;BRAKES;AutoSerwis Rzeszow;46000;30000;;85000;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20730;53590;26180;Spokojna jazda po S19;DIESEL;42.50;616;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20741;;149500;Rata 10 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (10/24);;;;;;;;;;;;;10;24;20772;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20750;54410;27050;Chlodniejsze poranki;DIESEL;42.80;632;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20753;54520;18000;Przekladka kol na zime;;;;50.0;0.0;;;SERVICE;Wymiana opon (zima);;;;;;;TIRES_WHEELS;Wulkanizacja Podkarpacie;0;18000;20916;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20770;55190;28123;Opony zimowe i mokra droga;DIESEL;43.40;648;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20772;;149500;Rata 11 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (11/24);;;;;;;;;;;;;11;24;20802;MONTHLY;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20786;55820;11500;Wycieraczki Bosch AeroTwin i plyn zimowy;;;;50.0;0.0;;;OTHER;Wycieraczki i plyn;;;;;;;;;;;;;;;;NONE;;
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20789;55940;28820;Zima w miescie;DIESEL;43.60;661;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20802;;149500;Rata 12 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (12/24);;;;;;;;;;;;;12;24;20833;MONTHLY;;Rata Golf 13/24~20830~09:00
+Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20803;56690;28858;Ostatnie tankowanie przed swietami;DIESEL;43.20;668;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
