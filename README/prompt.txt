@@ -233,3 +233,5 @@ pilnuj tez po drodze kilku drobiazgow ktore wyszly przy budowaniu i uzywaniu apk
 - w naglowku prognozy miesiaca uzyj mianownika (np. Prognoza na styczen 2027, nie stycznia), a przy imporcie CSV w jednej transakcji pokazuj pasek ladowania
 - na Starcie zasieg ma doliczac estymowany dystans za dni ktore minely od ostatniego wpisu (srednia z 180 dni), a w Kalkulatorze liczyc dokladnie od wpisanego przebiegu bez tej projekcji
 - w nazwie przypomnienia zablokuj znaki ~ i | (separatory CSV), a w repozytorium pilnuj zeby nigdy nie trafily pliki .jks, .keystore, keystore.properties ani folder .wrangler
+- kazde usuwanie w aplikacji (zdjecie pojazdu, drugie zrodlo zasilania, pojazd, wpis z historii, tankowanie, wydatek, przypomnienie, zalacznik w zgloszeniu bledu, wszystkie dane) musi wymagac potwierdzenia w dialogu MD3 (Anuluj / Usun)
+- w prognozie Analiz i liscie zaplanowanych wydatkow serie rat leasingowych filtruj do najnowszej raty na pojazd i liczbe rat (RecurrenceSchedule.activeForForecast), zeby oplacone raty historyczne (np. 1/24..11/24) nie dublowaly sie razem w kolejnym miesiacu

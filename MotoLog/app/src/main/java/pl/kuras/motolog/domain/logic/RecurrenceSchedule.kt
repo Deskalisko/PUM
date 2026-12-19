@@ -21,6 +21,31 @@ object RecurrenceSchedule {
 
     fun isRecurring(entry: Entry): Boolean = specOf(entry) != null
 
+    /**
+     * For leasing/installment series, keeps only the latest entry per vehicle and installment count
+     * so historical paid installments (e.g. 1/24..11/24) are not projected again into future months.
+     */
+    fun activeForForecast(entries: List<Entry>): List<Entry> {
+        val result = mutableListOf<Entry>()
+        val leasingGroups = linkedMapOf<Pair<Long, Int>, MutableList<Entry>>()
+        for (entry in entries) {
+            val leasing = entry.expense?.leasing
+            if (leasing != null) {
+                val key = entry.vehicleId to (leasing.installmentsTotal ?: -1)
+                leasingGroups.getOrPut(key) { mutableListOf() }.add(entry)
+            } else {
+                result.add(entry)
+            }
+        }
+        leasingGroups.values.forEach { group ->
+            val latest = group.maxWithOrNull(
+                compareBy({ it.date }, { it.expense?.leasing?.installmentNo ?: 0 }, { it.id })
+            )
+            if (latest != null) result.add(latest)
+        }
+        return result
+    }
+
     fun describe(entry: Entry, english: Boolean = false): String? {
         val spec = specOf(entry) ?: return null
         val cycle = if (english) {

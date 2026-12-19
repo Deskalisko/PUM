@@ -46,7 +46,7 @@ object ForecastCalculator {
         val hasRecentFuel = completeMonths.isNotEmpty()
         val fuelAverage = if (!hasRecentFuel) 0L else completeMonths.values.sum() / completeMonths.size
 
-        val planned = entries.sumOf { entry ->
+        val planned = RecurrenceSchedule.activeForForecast(entries).sumOf { entry ->
             RecurrenceSchedule.occurrencesInRange(entry, nextMonthStart, nextMonthEnd).size.toLong() * entry.cost
         }
 

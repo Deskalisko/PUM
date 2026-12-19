@@ -150,7 +150,7 @@ fun AnalyticsScreen(
     val fallbackExpenseName = tr("Wydatek", "Expense")
     val fallbackVehicleName = tr("Pojazd", "Vehicle")
     val plannedItems = remember(scoped, nextMonthStart, nextMonthEnd, fallbackExpenseName, fallbackVehicleName) {
-        scoped.flatMap { entry ->
+        RecurrenceSchedule.activeForForecast(scoped).flatMap { entry ->
             RecurrenceSchedule.occurrencesInRange(entry, nextMonthStart, nextMonthEnd).map { date ->
                 PlannedItem(
                     name = entry.expense?.name ?: fallbackExpenseName,
