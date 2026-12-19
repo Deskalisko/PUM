@@ -226,6 +226,7 @@ fun ExpenseFormScreen(
     var otherNext by remember(existing) { mutableStateOf(detail?.other?.nextDate ?: 0L) }
 
     var showServiceMenu by remember { mutableStateOf(false) }
+    var pendingDeleteReminder by remember { mutableStateOf<Triple<String, Boolean, Int>?>(null) }
     var showRecurrenceMenu by remember { mutableStateOf(false) }
     var showUnitMenu by remember { mutableStateOf(false) }
 
@@ -775,17 +776,7 @@ fun ExpenseFormScreen(
                             }
                             Button(
                                 onClick = {
-                                    if (isDefaultReminder) {
-                                        defaultReminderActive = false
-                                    } else if (editIndex >= 0) {
-                                        reminders = reminders.toMutableList().also { it.removeAt(editIndex) }
-                                        if (editingReminderIndex == editIndex) {
-                                            editingReminderIndex = -1
-                                            showReminderForm = false
-                                        } else if (editingReminderIndex > editIndex) {
-                                            editingReminderIndex -= 1
-                                        }
-                                    }
+                                    pendingDeleteReminder = Triple(reminder.name, isDefaultReminder, editIndex)
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -905,6 +896,51 @@ fun ExpenseFormScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
+    }
+
+    val remToDelete = pendingDeleteReminder
+    if (remToDelete != null) {
+        val (remName, isDef, remIdx) = remToDelete
+        AlertDialog(
+            onDismissRequest = { pendingDeleteReminder = null },
+            title = { Text(tr("Usunąć przypomnienie?", "Delete reminder?")) },
+            text = {
+                Text(
+                    tr(
+                        "Przypomnienie „$remName” zostanie usunięte po zapisaniu wydatku.",
+                        "Reminder \"$remName\" will be removed after you save the expense."
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (isDef) {
+                            defaultReminderActive = false
+                        } else if (remIdx in reminders.indices) {
+                            reminders = reminders.toMutableList().also { it.removeAt(remIdx) }
+                            if (editingReminderIndex == remIdx) {
+                                editingReminderIndex = -1
+                                showReminderForm = false
+                            } else if (editingReminderIndex > remIdx) {
+                                editingReminderIndex -= 1
+                            }
+                        }
+                        pendingDeleteReminder = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(tr("Usuń", "Delete"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteReminder = null }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }

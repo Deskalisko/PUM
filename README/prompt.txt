@@ -190,7 +190,7 @@ Ref: book.authorId ?> author.id [delete: cascade]
 Ref: loan.bookId ?> book.id [delete: restrict]
 
 
-jesli chodzi o zdjecie pojazdu to przy dodawaniu chcialbym widziec to co przed chwila wybralem i jak jest pionowe albo szerokie to zeby nie robilo paskow po bokach w kwadracie, wiec zrob kadrownik 1:1 w MD3 gdzie moge palcami przesuwac i przyblizac zdjecie (bez dolnego suwaka zoomu i przycisku resetuj, same gesty) i zeby bylo widac lekko przyciemniona reszte zdjecia poza kadrem. jak wchodzimy w edycje pojazdu ktory juz ma zapisane zdjecie, to nie odpalaj znowu kadrowania na starej miniaturze, kadrowanie ma byc tylko jak wybiore nowe zdjecie.
+jesli chodzi o zdjecie pojazdu to przy dodawaniu chcialbym widziec to co przed chwila wybralem i jak jest pionowe albo szerokie to zeby nie robilo paskow po bokach w kwadracie, wiec zrob kadrownik 1:1 w MD3 gdzie moge palcami przesuwac i przyblizac zdjecie (bez dolnego suwaka zoomu i przycisku resetuj, same gesty, plus proste przyciski krokowe jak ktos wlaczy Dostepnosc) i zeby bylo widac lekko przyciemniona reszte zdjecia poza kadrem. zapisuj wykadrowany kwadrat JPEG 1024x1024 lokalnie w katalogu aplikacji i sprzataj plik przy zmianie albo usunieciu auta. jak wchodzimy w edycje pojazdu ktory juz ma zapisane zdjecie, to nie odpalaj znowu kadrowania na starej miniaturze, kadrowanie ma byc tylko jak wybiore nowe zdjecie.
 
 stworz skaner ocr ktory bedzie czytal paragony paliwowe (ilosc paliwa, cena jednostkowa, koszt calkowity i jakie to paliwo) i korzystal w aplikacji z ML Kit Text Recognition v2 offline (wariant bundled, aparat przez FileProvider i kasowanie pliku tymczasowego po skanie). ale zanim napiszesz to w Kotlinie, zrob sobie najpierw wersje pythonowa w osobnym katalogu ocr_testy/ oparta na moim testowym generatorze paragonow. napisz skrypt ktory wygeneruje z 600 paragonow z 6 polskich stacji (ORLEN, BP, CIRCLE_K, MOYA, SHELL, GREENWAY_EV) plus plik ze znanymi wynikami do porownania. ma tam byc mix roznych ukladow: jedno albo dwa paliwa na jednym paragonie, paliwo na poczatku, w srodku albo na koncu, zakupy ze sklepu (kawa, hot-dog, plyn do spryskiwaczy, olej, myjnia, zarowka), faktury z NIP, rabaty, a na obrazkach zgniecenia, lekki obrot i rozmycie. przetestuj na tym parser tekstu oraz EasyOCR na obrazkach, dopracuj skladanie wierszy po wspolrzednych (zeby laczylo lewa i prawa kolumne), ogarnij typowe bledy typu l zamiast 1, brakujaca gwiazdka *, sklejone 95/98 i odfiltruj Suma PTU, VAT, Reszta, Gotowka. dopiero jak na tych 600 probkach bedzie dobrze dzialac, przenies cala logike do Kotlina.
 
@@ -211,7 +211,14 @@ przepisz cala dotychczasowa dokumentacje z latexa do glownego README.md po polsk
 
 napisz konkretna strone privacy-policy.html pod nasza apke (bez lania wody i bez example.com czy zbednych identyfikatorow pakietu) i opublikuj ja na GitHub Pages przez gh CLI (na galezi gh-pages), a w apce w zakladce Wiecej po kliknieciu Polityki prywatnosci pokaz tylko pytanie czy przejsc do zewnetrznej przegladarki. do tego w Wiecej dodaj Zglos problem (opis + do 2 screenow z galerii) wysylajace zgloszenie przez prostego Cloudflare Workera na GitHub Issues, gdzie token do GitHuba siedzi tylko jako sekret na Cloudflare, a nie w kodzie czy APK.
 
-przepusc caly projekt pod katem wymagan Google Play (uzyj skilla do review pod Play Store) - wylaczony backup, bezpieczne otwieranie linkow i plikow jak brakuje aplikacji na telefonie, brak przykladowych adresow, R8 i zmniejszanie zasobow w release, opcjonalne podpisywanie z pliku keystore.properties wrzuconego w gitignore.
+przepusc caly projekt pod katem wymagan Google Play (uzyj skilla do review pod Play Store) - wylaczony backup (allowBackup="false"), bezpieczne otwieranie linkow i plikow jak brakuje aplikacji na telefonie (ActivityNotFoundException), brak przykladowych adresow, R8 i zmniejszanie zasobow w release, opcjonalne podpisywanie z pliku keystore.properties wrzuconego w gitignore.
+
+jesli chodzi o uprawnienia i biometrie to nie wrzucaj nic na sile:
+- POST_NOTIFICATIONS pytaj dopiero jak ktos wlacza powiadomienia albo ustawia przypomnienie, a nie od razu po starcie apki
+- RECEIVE_BOOT_COMPLETED do odtwarzania alarmow po restarcie telefonu
+- INTERNET tylko pod opcjonalne Zglos problem przez Cloudflare Workera
+- USE_BIOMETRIC (BiometricPrompt z odciskiem palca albo PIN-em/wzorem/haslem telefonu) do potwierdzania Usuwania wszelkich danych w Ustawieniach
+- nie dawaj uprawnien do aparatu, galerii, pamieci, dokladnych alarmow ani lokalizacji, bo zdjecia i CSV ogarnia systemowy aparat, Photo Picker i SAF, a alarmy leca przez setAndAllowWhileIdle
 
 przejrzyj apke pod katem martwego kodu (sprawdz 3 razy zanim cos usuniesz czy na pewno jest martwe), wywal zbedne komentarze z kodu aplikacji oraz sprawdz calosc przez /find-bugs i /code-review (np. zeby przy powrocie z aparatu OCR nie gubilo sciezki zdjecia i nie ucinalo 3 miejsc po przecinku).
 

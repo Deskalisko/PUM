@@ -99,6 +99,8 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     var error by remember { mutableStateOf<String?>(null) }
     var attemptedSubmit by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showRemovePhotoConfirm by remember { mutableStateOf(false) }
+    var pendingRemoveSourceIndex by remember { mutableStateOf<Int?>(null) }
 
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val noGalleryMsg = tr("Brak aplikacji galerii na urządzeniu.", "No gallery app found on device.")
@@ -208,7 +210,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                         }
                     },
                     onRemove = {
-                        photoPath = null
+                        showRemovePhotoConfirm = true
                     }
                 )
                 Spacer(Modifier.height(18.dp))
@@ -277,7 +279,7 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
                         onCapacity = { v -> sources = sources.toMutableList().also { it[index] = draft.copy(capacity = v) } },
                         capacityError = if (capInvalid) capRangeError else null,
                         onRemove = if (index > 0) {
-                            { sources = sources.toMutableList().also { it.removeAt(index) } }
+                            { pendingRemoveSourceIndex = index }
                         } else null
                     )
                     if (index == sources.lastIndex && sources.size < 2) {
@@ -346,6 +348,76 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
+    }
+
+    if (showRemovePhotoConfirm) {
+        AlertDialog(
+            onDismissRequest = { showRemovePhotoConfirm = false },
+            title = { Text(tr("Usunąć zdjęcie pojazdu?", "Remove vehicle photo?")) },
+            text = {
+                Text(
+                    tr(
+                        "Zdjęcie zniknie z karty pojazdu po zapisaniu zmian.",
+                        "The photo will be removed from this vehicle after you save."
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        photoPath = null
+                        showRemovePhotoConfirm = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(tr("Usuń", "Remove"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemovePhotoConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
+    }
+
+    val removeSourceIndex = pendingRemoveSourceIndex
+    if (removeSourceIndex != null && removeSourceIndex in sources.indices) {
+        val srcLabel = sources[removeSourceIndex].kind.label(isEn)
+        AlertDialog(
+            onDismissRequest = { pendingRemoveSourceIndex = null },
+            title = { Text(tr("Usunąć drugie źródło?", "Remove second source?")) },
+            text = {
+                Text(
+                    tr(
+                        "Źródło $srcLabel zostanie usunięte z pojazdu po zapisaniu zmian.",
+                        "$srcLabel will be removed from this vehicle after you save."
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        sources = sources.toMutableList().also {
+                            if (removeSourceIndex in it.indices) it.removeAt(removeSourceIndex)
+                        }
+                        pendingRemoveSourceIndex = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(tr("Usuń", "Remove"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemoveSourceIndex = null }) { Text(tr("Anuluj", "Cancel")) }
             }
         )
     }

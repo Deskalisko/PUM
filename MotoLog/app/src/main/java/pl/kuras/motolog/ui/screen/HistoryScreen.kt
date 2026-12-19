@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -394,6 +397,7 @@ internal fun EntryDetailPane(
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val locale = appLocale()
     val refuelingWord = tr("Tankowanie", "Refueling")
+    var showDeleteConfirm by remember(entry.id) { mutableStateOf(false) }
     val title = when {
         entry.refueling != null -> if (sourceLabel != null) "$refuelingWord · $sourceLabel" else refuelingWord
         else -> entry.expense?.name ?: tr("Wydatek", "Expense")
@@ -476,11 +480,44 @@ internal fun EntryDetailPane(
                 Button(onClick = onEdit, modifier = Modifier.weight(1f)) {
                     Text(tr("Edytuj", "Edit"))
                 }
-                OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.weight(1f)) {
                     Text(tr("Usuń", "Delete"))
                 }
             }
         }
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(tr("Usunąć wpis?", "Delete entry?")) },
+            text = {
+                Text(
+                    tr(
+                        "Wpis „$title” zostanie trwale usunięty z historii.",
+                        "\"$title\" will be permanently deleted from history."
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(tr("Usuń", "Delete"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text(tr("Anuluj", "Cancel")) }
+            }
+        )
     }
 }
 

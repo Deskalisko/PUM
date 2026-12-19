@@ -58,6 +58,7 @@ fun BugReportDialog(
     var description by remember { mutableStateOf("") }
     var screenshotUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var sending by remember { mutableStateOf(false) }
+    var pendingRemoveScreenshotIndex by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val noGalleryMsg = tr("Brak aplikacji galerii na urządzeniu.", "No gallery app found on device.")
@@ -126,7 +127,7 @@ fun BugReportDialog(
                             )
                         }
                         TextButton(
-                            onClick = { screenshotUris = screenshotUris.filterIndexed { i, _ -> i != index } },
+                            onClick = { pendingRemoveScreenshotIndex = index },
                             enabled = !sending,
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                         ) {
@@ -199,4 +200,36 @@ fun BugReportDialog(
             }
         }
     )
+
+    val removeIdx = pendingRemoveScreenshotIndex
+    if (removeIdx != null && removeIdx in screenshotUris.indices) {
+        AlertDialog(
+            onDismissRequest = { pendingRemoveScreenshotIndex = null },
+            title = { Text(tr("Usunąć zrzut ekranu?", "Remove screenshot?")) },
+            text = {
+                Text(
+                    tr(
+                        "Ten załącznik nie zostanie wysłany ze zgłoszeniem.",
+                        "This attachment will not be sent with the report."
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        screenshotUris = screenshotUris.filterIndexed { i, _ -> i != removeIdx }
+                        pendingRemoveScreenshotIndex = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(tr("Usuń", "Remove"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemoveScreenshotIndex = null }) {
+                    Text(tr("Anuluj", "Cancel"))
+                }
+            }
+        )
+    }
 }
