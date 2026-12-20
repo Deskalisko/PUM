@@ -115,11 +115,11 @@ fun AnalyticsScreen(
     val active by vm.activeVehicle.collectAsStateWithLifecycle()
 
     
-    var scopeAll by remember { mutableStateOf(false) }
+    var scopeAll by rememberSaveable { mutableStateOf(false) }
     var rangeMode by rememberSaveable { mutableIntStateOf(6) }
-    var customFrom by remember { mutableStateOf<Long?>(null) }
-    var customTo by remember { mutableStateOf<Long?>(null) }
-    var showCustom by remember { mutableStateOf(false) }
+    var customFrom by rememberSaveable { mutableStateOf<Long?>(null) }
+    var customTo by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showCustom by rememberSaveable { mutableStateOf(false) }
     var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
 
     val isEn = LocalAppLanguage.current == AppLanguage.EN

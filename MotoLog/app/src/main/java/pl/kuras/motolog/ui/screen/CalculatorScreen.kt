@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,14 +106,14 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                 return@Column
             }
 
-            var window by remember(activeVehicle.id) { mutableStateOf(ConsumptionWindow.LAST_THREE) }
+            var window by rememberSaveable(activeVehicle.id) { mutableStateOf(ConsumptionWindow.LAST_THREE) }
             val maxOdometer = entries.mapNotNull { it.odometer }.maxOrNull() ?: activeVehicle.initialOdometer
             val baseSnapshot = remember(activeVehicle, entries, maxOdometer, window) {
                 VehicleRangeEngine.evaluate(activeVehicle, entries, maxOdometer, window)
             }
 
             val manualOverrides = remember(activeVehicle.id, window) { mutableStateMapOf<Long, Double>() }
-            var odometerText by remember(activeVehicle.id, maxOdometer) { mutableStateOf(maxOdometer.toString()) }
+            var odometerText by rememberSaveable(activeVehicle.id, maxOdometer) { mutableStateOf(maxOdometer.toString()) }
             val consumptionTexts = remember(activeVehicle.id, window, baseSnapshot) {
                 mutableStateMapOf<Long, String>().apply {
                     activeVehicle.sources.forEach { src ->
@@ -516,10 +517,10 @@ private fun TripPlannerCard(
     isEn: Boolean,
     locale: Locale
 ) {
-    var distanceText by remember { mutableStateOf("") }
-    var consumptionText by remember { mutableStateOf("") }
-    var fuelText by remember { mutableStateOf("") }
-    var priceText by remember { mutableStateOf("") }
+    var distanceText by rememberSaveable { mutableStateOf("") }
+    var consumptionText by rememberSaveable { mutableStateOf("") }
+    var fuelText by rememberSaveable { mutableStateOf("") }
+    var priceText by rememberSaveable { mutableStateOf("") }
 
     val distRaw = DateUtils.parseNumber(distanceText)
     val consRaw = DateUtils.parseNumber(consumptionText)

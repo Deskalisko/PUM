@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -185,9 +186,9 @@ private fun MainNavigation(vm: AppViewModel) {
     val currentRoute = backStack?.destination?.route ?: Routes.HOME
     val snackbarHostState = remember { SnackbarHostState() }
     val message by vm.message.collectAsStateWithLifecycle()
-    var showAdd by remember { mutableStateOf(false) }
-    var showCategoryPicker by remember { mutableStateOf(false) }
-    var showTutorialOverlay by remember { mutableStateOf(false) }
+    var showAdd by rememberSaveable { mutableStateOf(false) }
+    var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
+    var showTutorialOverlay by rememberSaveable { mutableStateOf(false) }
     val tutorialRegistry = remember { TutorialTargetRegistry() }
     val currentLang by vm.appLanguage.collectAsStateWithLifecycle()
     val currentTheme by vm.themeMode.collectAsStateWithLifecycle()

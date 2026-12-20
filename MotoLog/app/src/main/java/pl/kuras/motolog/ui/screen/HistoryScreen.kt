@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,9 +82,9 @@ fun HistoryScreen(
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
     val consumptionMap = remember(entries) { ConsumptionCalculator.consumptionByEntry(entries) }
-    var filterIndex by remember { mutableIntStateOf(0) }
+    var filterIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    var shown by remember { mutableIntStateOf(PAGE_SIZE) }
+    var shown by rememberSaveable { mutableIntStateOf(PAGE_SIZE) }
     LaunchedEffect(filterIndex, vehicle?.id) { shown = PAGE_SIZE }
 
     val visible = entries.filter { entry ->
@@ -99,7 +100,7 @@ fun HistoryScreen(
     val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val filters = if (isEn) filtersEn else filtersPl
-    var selectedEntryId by remember { mutableStateOf<Long?>(null) }
+    var selectedEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     val selectedEntry = remember(visible, selectedEntryId) {
         visible.firstOrNull { it.id == selectedEntryId } ?: visible.firstOrNull()
     }

@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -89,7 +90,7 @@ fun SettingsScreen(vm: AppViewModel, onOpenTutorial: () -> Unit) {
     var pendingEnableFromSystemSettings by remember { mutableStateOf(false) }
     var hasSystemNotificationPermission by remember { mutableStateOf(Notifications.hasPermission(context)) }
     var showWipeConfirm by remember { mutableStateOf(false) }
-    var showAccessibilitySection by remember { mutableStateOf(accessibility.activeCount > 0) }
+    var showAccessibilitySection by rememberSaveable { mutableStateOf(accessibility.activeCount > 0) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner, context) {
