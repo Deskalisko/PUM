@@ -10,7 +10,7 @@
 <p><strong>Mobilny dziennik tankowań, spalania i kosztów utrzymania pojazdów na Androida — bez konta, bez reklam i z rdzeniem działającym w 100% offline.</strong></p>
 
 <p>
-  <a href="https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre"><img src="https://img.shields.io/badge/Pobierz-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Pobierz APK"></a>
+  <a href="https://github.com/Deskalisko/PUM/releases/"><img src="https://img.shields.io/badge/Pobierz-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Pobierz APK"></a>
   <a href="README/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Dane%20testowe-Pobierz%20CSV-F3F4F6?style=for-the-badge" alt="Dane testowe CSV"></a>
   <a href="README/prompt.txt" target="_blank"><img src="https://img.shields.io/badge/Prompty-prompt.txt-F3F4F6?style=for-the-badge" alt="Prompty projektu"></a>
   <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank"><img src="https://img.shields.io/badge/Szkice%20MD3-PDF-F3F4F6?style=for-the-badge" alt="Szkice MD3 PDF"></a>
@@ -18,24 +18,6 @@
 </p>
 
 </div>
-
----
-
-## Pobieranie, instalacja i dane testowe
-
-### Instalacja gotowej aplikacji (APK)
-
-1. Pobierz podpisany pakiet instalacyjny Release z GitHub Releases: **[Pobierz MotoLog.apk (v1.0.0-pre)](https://github.com/Deskalisko/PUM/releases/download/v1.0.0-pre/app-release.apk)** ([strona wydania](https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre), wymagany system **Android 12.0 / API 31** lub nowszy).
-2. Otwórz pobrany plik `.apk` na telefonie i w razie potrzeby zezwól na instalację z nieznanego źródła.
-   - _Uwaga dla urządzeń Huawei:_ przy instalacji pakietu spoza AppGallery system może wyświetlić ostrzeżenie bezpieczeństwa o braku weryfikacji w sklepie — można je pominąć przyciskiem instalacji.
-3. Po pierwszym uruchomieniu zobaczysz **12-krokowy instruktaż z podświetleniem elementów ekranu („Instruktor”)**, który przechodzi po kolejnych zakładkach aplikacji i pokazuje, gdzie co kliknąć. Można go uruchomić ponownie w każdej chwili z zakładki **Więcej → Instruktor** (albo z Ustawień). Gdy w garażu nie ma jeszcze żadnego auta, pojawi się ekran z dwoma opcjami: **Dodaj pojazd** lub **Importuj historię (CSV)**.
-
-### Szybki start z danymi testowymi (CSV)
-
-1. Pobierz gotowy plik demonstracyjny: **[motolog_demo_flota.csv](README/motolog_demo_flota.csv)**.
-2. W aplikacji wybierz **Więcej → Import danych** (lub **Importuj historię (CSV)** na pustym ekranie startowym) i wskaż pobrany plik. Import scala dane: dopisuje nowe pojazdy i wpisy, aktualizuje istniejące o tym samym `entry_id` oraz pomija identyczne rekordy.
-
-> Moduł testowy OCR w Pythonie znajduje się w katalogu [README/ocr_testy/](README/ocr_testy/). Wygenerowane obrazy paragonów nie są trzymane w repozytorium — można je wygenerować lokalnie poleceniem `python generuj_zestaw_paragonow.py --count 600 --seed 123`.
 
 ---
 
@@ -1640,23 +1622,17 @@ Od szerokości `600 dp` dolny pasek zamienia się w boczny `NavigationRail`, a w
 
 Poniżej rozdzielono dwie niezależne ścieżki: szybką instalację gotowej aplikacji na telefonie oraz uruchomienie, kompilację i testy projektu ze źródeł na czystym komputerze.
 
-### 9.1. Zakres weryfikacji i testów
-
-- **Testy jednostkowe JVM i Compose + Robolectric 4.16:** weryfikacja obliczeń spalania (`ConsumptionCalculator`, `ConsumptionWindows`), dwufazowego silnika zasięgu (`VehicleRangeEngine`, `FuelLevelEstimator`, `RangeEstimator`), prognoz (`ForecastCalculator`), cykliczności (`RecurrenceSchedule`), kodowania i importu CSV (`CsvCodec`, `CsvRoundTrip`, `CsvSample`, `CsvImporter`), parsera OCR (`ReceiptParserTest`), matematyki kadrowania (`PhotoCropMathTest`), preferencji (`AppPreferencesTest`) oraz responsywności UI na **20 rozdzielczościach** ekranów od `320×568` do `1280×800 dp` i blokady `< 320 dp` (`ScreenResolutionsTest`, `UiSmokeAndResponsivenessTest`).
-- **Testy instrumentalne (`androidTest`):** przepływy bazy Room (`RepositoryFlowTest`) i ekranu dodawania (`AddScreenTest`).
-- **Testy parsera OCR w Pythonie (`README/ocr_testy/`):** weryfikacja na 600 syntetycznych paragonach z 6 polskich stacji oraz ewaluacja obrazkowa z EasyOCR (`test_receipt_parser.py`, `run_easyocr_eval.py`).
-
-### 9.2. Uruchomienie aplikacji (dla użytkownika)
+### 9.1. Uruchomienie aplikacji (dla użytkownika)
 
 Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **Androidem 12.0 (API 31)** lub nowszym:
 
-1. Pobierz podpisany pakiet instalacyjny Release z GitHub Releases: **[MotoLog.apk (v1.0.0-pre)](https://github.com/Deskalisko/PUM/releases/download/v1.0.0-pre/app-release.apk)** ([strona wydania](https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre)).
+1. Pobierz najnowszą podpisaną wersję Release (`app-release.apk`) ze strony **[GitHub Releases](https://github.com/Deskalisko/PUM/releases/)**.
 2. Otwórz pobrany plik `.apk` na urządzeniu i potwierdź zgodę na instalację z przeglądarki lub menedżera plików.
    - _Uwaga dla urządzeń Huawei:_ przy instalacji spoza AppGallery system może wyświetlić ostrzeżenie bezpieczeństwa o braku weryfikacji w sklepie. Możesz je pominąć przyciskiem instalacji.
-3. Po pierwszym uruchomieniu uruchomi się **12-krokowy instruktaż („Instruktor”)** pokazujący główne ekrany. Możesz go włączyć ponownie w zakładce **Więcej → Instruktor** lub w Ustawieniach.
-4. _(Opcjonalnie)_ Pobierz dane demonstracyjne **[README/motolog_demo_flota.csv](README/motolog_demo_flota.csv)** (pojazdy dwuźródłowe PHEV i LPG z historią tankowań, wydatków i przypomnień) i zaimportuj je przez **Importuj historię (CSV)** na pustym ekranie startowym albo **Więcej → Import danych**.
+3. Po pierwszym uruchomieniu pojawi się **12-krokowy instruktaż („Instruktor”)** pokazujący główne ekrany. Gdy dodasz już pojazd, możesz go włączyć ponownie w zakładce **Więcej → Instruktor**.
+4. Aplikacja służy do prowadzenia własnych pojazdów — na pustym ekranie startowym kliknij **Dodaj pojazd**, żeby zacząć od zera. Jeśli chcesz najpierw szybko przetestować wykresy i historię na gotowych danych, pobierz **[README/motolog_demo_flota.csv](README/motolog_demo_flota.csv)** i kliknij **Importuj historię (CSV)** na ekranie startowym (albo później **Więcej → Import z CSV** — import scala nowe pojazdy i wpisy).
 
-### 9.3. Uruchomienie i budowanie projektu (dla dewelopera)
+### 9.2. Uruchomienie i budowanie projektu (dla dewelopera)
 
 #### Wymagane narzędzia i wersje
 

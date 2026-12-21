@@ -10,7 +10,7 @@
 <p><strong>A mobile journal for refueling, fuel consumption, and vehicle maintenance costs on Android, with no account, no ads, and a core that works 100% offline.</strong></p>
 
 <p>
-  <a href="https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre"><img src="https://img.shields.io/badge/Download-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Download APK"></a>
+  <a href="https://github.com/Deskalisko/PUM/releases/"><img src="https://img.shields.io/badge/Download-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Download APK"></a>
   <a href="README/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Sample%20data-Download%20CSV-F3F4F6?style=for-the-badge" alt="Sample CSV data"></a>
   <a href="README/prompt.txt" target="_blank"><img src="https://img.shields.io/badge/Prompts-prompt.txt-F3F4F6?style=for-the-badge" alt="Project prompts"></a>
   <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank"><img src="https://img.shields.io/badge/MD3%20Sketches-PDF-F3F4F6?style=for-the-badge" alt="MD3 Sketches PDF"></a>
@@ -18,24 +18,6 @@
 </p>
 
 </div>
-
----
-
-## Download, installation, and sample data
-
-### Installing the prebuilt app (APK)
-
-1. Download the signed Release installation package from GitHub Releases: **[Download MotoLog.apk (v1.0.0-pre)](https://github.com/Deskalisko/PUM/releases/download/v1.0.0-pre/app-release.apk)** ([release page](https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre), requires **Android 12.0 / API 31** or newer).
-2. Open the downloaded `.apk` file on your phone and allow installation from unknown sources if prompted.
-   - _Note for Huawei devices:_ when installing a package outside AppGallery, the system may show a security warning that it has not been verified in the store; you can dismiss it with the install button.
-3. On first launch, you will see a **12-step guided walkthrough with spotlight highlights ("Guide")** that moves through each app tab and shows where to tap. You can replay it at any time from **More → Guide**. When there are no vehicles in the garage yet, a screen appears with two options: **Add vehicle** or **Import history (CSV)**.
-
-### Quick start with sample data (CSV)
-
-1. Download the ready-made demo file: **[motolog_demo_flota.csv](README/motolog_demo_flota.csv)**.
-2. In the app, go to **More → Import from CSV** (or **Import history (CSV)** on the empty start screen) and select the downloaded file. Import merges data: it adds new vehicles and entries, updates existing ones with the same `entry_id`, and skips identical records.
-
-> The Python OCR test module is located in [README/ocr_testy/](README/ocr_testy/). Generated receipt images are not stored in the repository; you can generate them locally with `python generuj_zestaw_paragonow.py --count 600 --seed 123`.
 
 ---
 
@@ -1119,16 +1101,16 @@ This chapter covers the technical side of the Android app: the tech stack, layer
 
 Because the app targets Android only, native Kotlin was chosen as the primary language. It makes working with system alarms and files straightforward and avoids cross-platform overhead. The UI is built with Material Design 3 (System, Light, and Dark modes plus Material Symbols `VectorDrawable` icons), and receipt scanning uses the _bundled_ variant of ML Kit v2, which does not depend on Google Play Services. Components are wired together with a lightweight manual dependency container (`AppContainer`).
 
-| Area                             | Technology                                               | Purpose                                                                                                                                                                |
-| -------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language and concurrency         | Kotlin, Coroutines, Flow                                 | App logic, data models, and background tasks executed off the UI thread.                                                                                               |
-| User interface                   | Jetpack Compose, Material Design 3, Navigation, Coil     | Screens in light/dark/system themes, adaptive tablet layout, charts, form sheets, navigation, and vehicle photo cropping and loading.                                 |
-| Database and preferences         | SQLite + Room 2.7.0 (schema v3), Jetpack DataStore       | Storage for vehicles, entries, and reminders (Room with query verification) and app settings (DataStore: language, theme, scale, accessibility, default reminder time). |
-| Text recognition                 | ML Kit Text Recognition v2 (bundled), FileProvider       | Reading fuel quantity, unit price, total cost, and fuel type from a receipt photo directly on the device.                                                             |
-| Background notifications         | AlarmManager (`setAndAllowWhileIdle`), BroadcastReceiver | Scheduling due-date alerts, restoring them after a phone restart, and showing mileage warnings.                                                                       |
-| Data exchange and security       | CSV module, Storage Access Framework, BiometricPrompt    | Exporting and atomically importing entry history in CSV format (41 columns), and confirming data deletion with biometrics.                                            |
-| Bug reporting (optional)         | Cloudflare Worker → GitHub Issues                        | Sending optional bug reports with up to 2 screenshots from the _More_ tab.                                                                                            |
-| Build and testing                | Android Studio, Gradle, JUnit, Robolectric 4.16          | Building the app package and running tests for calculation logic, database, OCR parser, and Compose views (across 20 resolutions).                                    |
+| Area                       | Technology                                               | Purpose                                                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language and concurrency   | Kotlin, Coroutines, Flow                                 | App logic, data models, and background tasks executed off the UI thread.                                                                                                |
+| User interface             | Jetpack Compose, Material Design 3, Navigation, Coil     | Screens in light/dark/system themes, adaptive tablet layout, charts, form sheets, navigation, and vehicle photo cropping and loading.                                   |
+| Database and preferences   | SQLite + Room 2.7.0 (schema v3), Jetpack DataStore       | Storage for vehicles, entries, and reminders (Room with query verification) and app settings (DataStore: language, theme, scale, accessibility, default reminder time). |
+| Text recognition           | ML Kit Text Recognition v2 (bundled), FileProvider       | Reading fuel quantity, unit price, total cost, and fuel type from a receipt photo directly on the device.                                                               |
+| Background notifications   | AlarmManager (`setAndAllowWhileIdle`), BroadcastReceiver | Scheduling due-date alerts, restoring them after a phone restart, and showing mileage warnings.                                                                         |
+| Data exchange and security | CSV module, Storage Access Framework, BiometricPrompt    | Exporting and atomically importing entry history in CSV format (41 columns), and confirming data deletion with biometrics.                                              |
+| Bug reporting (optional)   | Cloudflare Worker → GitHub Issues                        | Sending optional bug reports with up to 2 screenshots from the _More_ tab.                                                                                              |
+| Build and testing          | Android Studio, Gradle, JUnit, Robolectric 4.16          | Building the app package and running tests for calculation logic, database, OCR parser, and Compose views (across 20 resolutions).                                      |
 
 ### 4.2. System architecture
 
@@ -1158,12 +1140,12 @@ When the user performs an action, the screen passes an event to the `ViewModel`,
   - camera access via the system `TakePicture` intent and _FileProvider_ only while scanning a receipt (with `ActivityNotFoundException` handling),
   - system backup disabled (`android:allowBackup="false"` and exclusion rules in `backup_rules.xml` / `data_extraction_rules.xml`).
 
-| Permission                                  | Type / when requested                                                                                   | Why it is needed                                                                                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `android.permission.POST_NOTIFICATIONS`     | Runtime (Android 13+ / API 33+), requested only when enabling notifications or setting a reminder       | Showing local time-based reminders and mileage alerts (`<= 1000 km`).                                                                                |
-| `android.permission.RECEIVE_BOOT_COMPLETED` | Automatic (at install)                                                                                  | Restoring scheduled alarms via `BootReceiver` after a phone restart.                                                                                  |
-| `android.permission.INTERNET`               | Automatic (at install)                                                                                  | Used solely for the optional manual _More → Report issue_ form (with up to 2 screenshots) via Cloudflare Worker.                                     |
-| `android.permission.USE_BIOMETRIC`          | Automatic (bundled by `androidx.biometric:biometric:1.1.0`)                                             | Identity confirmation via `BiometricPrompt` (fingerprint / strong biometrics or device PIN/pattern/password) before _Settings → Delete all data_.    |
+| Permission                                  | Type / when requested                                                                             | Why it is needed                                                                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `android.permission.POST_NOTIFICATIONS`     | Runtime (Android 13+ / API 33+), requested only when enabling notifications or setting a reminder | Showing local time-based reminders and mileage alerts (`<= 1000 km`).                                                                             |
+| `android.permission.RECEIVE_BOOT_COMPLETED` | Automatic (at install)                                                                            | Restoring scheduled alarms via `BootReceiver` after a phone restart.                                                                              |
+| `android.permission.INTERNET`               | Automatic (at install)                                                                            | Used solely for the optional manual _More → Report issue_ form (with up to 2 screenshots) via Cloudflare Worker.                                  |
+| `android.permission.USE_BIOMETRIC`          | Automatic (bundled by `androidx.biometric:biometric:1.1.0`)                                       | Identity confirmation via `BiometricPrompt` (fingerprint / strong biometrics or device PIN/pattern/password) before _Settings → Delete all data_. |
 
 **Permissions the app intentionally does not request:** `CAMERA` (camera is opened via system `TakePicture`), `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` / `READ_MEDIA_IMAGES` (uses SAF and Photo Picker), `SCHEDULE_EXACT_ALARM` (uses `AlarmManager.setAndAllowWhileIdle()`), and location permissions (`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`).
 
@@ -1309,15 +1291,15 @@ The set covers seven connected screens used by the **User** actor across two mai
 >
 > <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank"><img src="https://img.shields.io/badge/Open-Dominik%20Kuraś.pdf%20(MD3%20Sketches)-BDF56F?style=for-the-badge&logo=adobeacrobatreader&logoColor=17270B" alt="Open Dominik Kuraś.pdf"></a>
 
-| View                     | Elements on the mockup                                                                                                                                                             | Behavior and transitions                                                                                                                                                                                               |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **W-01** Home screen     | Vehicle selector, green confirmation banner, range card, cost and mileage tiles, nearest reminder, 3 latest entries, "+ Add" button, and bottom navigation bar.                    | "+ Add" opens the entry menu (W-02); "All >" next to latest entries and the "History" tab on the bottom bar go to history (W-05). A confirmation banner appears after saving an entry.                                |
-| **W-02** Add menu        | Dimmed dashboard, sheet with "Refueling" and "Expense" cards, category shortcuts ("Service", "Inspection", "Policy", "Other"), "Cancel".                                           | "Refueling" opens W-03, "Expense" or a shortcut opens W-04, and "Cancel" returns to W-01.                                                                                                                             |
-| **W-03a** OCR scanner    | Receipt preview, extracted values (quantity, price, cost, date), missing-odometer warning, "Use in form", "Retake photo", "Cancel".                                                | Launched at the start of W-03 before field editing. "Retake photo" repeats the scan; "Use in form" fills the values into W-03.                                                                                        |
-| **W-03** Refueling       | Date, "Scan receipt (OCR)", backdated-entry warning, fuel source, odometer, quantity, cost, toggles, note, "Save", "Cancel".                                                       | A valid save returns to W-01 and updates W-05. An invalid odometer keeps the user on W-03 and preserves entered fields.                                                                                               |
-| **W-04** Expense         | Category, name, amount, date, next due date, mileage threshold, reminder, note, "Add expense", "Cancel".                                                                           | Saving adds the cost and reminder, then returns to W-01. An empty amount blocks saving and highlights the field.                                                                                                      |
-| **W-05** Entry history   | Vehicle selector, category filters, cost summary, entry list, bottom navigation bar.                                                                                               | Filters narrow the list; the new entry appears at the top. Tapping an item opens it for editing.                                                                                                                      |
-| **W-06** Reminders       | Due-date cards: overdue (red), upcoming soon (orange), and future (blue and gray) showing date or km threshold.                                                                    | Tapping a card opens the linked expense in W-04; the bottom bar lets the user return to W-01 or W-05.                                                                                                                 |
+| View                   | Elements on the mockup                                                                                                                                          | Behavior and transitions                                                                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **W-01** Home screen   | Vehicle selector, green confirmation banner, range card, cost and mileage tiles, nearest reminder, 3 latest entries, "+ Add" button, and bottom navigation bar. | "+ Add" opens the entry menu (W-02); "All >" next to latest entries and the "History" tab on the bottom bar go to history (W-05). A confirmation banner appears after saving an entry. |
+| **W-02** Add menu      | Dimmed dashboard, sheet with "Refueling" and "Expense" cards, category shortcuts ("Service", "Inspection", "Policy", "Other"), "Cancel".                        | "Refueling" opens W-03, "Expense" or a shortcut opens W-04, and "Cancel" returns to W-01.                                                                                              |
+| **W-03a** OCR scanner  | Receipt preview, extracted values (quantity, price, cost, date), missing-odometer warning, "Use in form", "Retake photo", "Cancel".                             | Launched at the start of W-03 before field editing. "Retake photo" repeats the scan; "Use in form" fills the values into W-03.                                                         |
+| **W-03** Refueling     | Date, "Scan receipt (OCR)", backdated-entry warning, fuel source, odometer, quantity, cost, toggles, note, "Save", "Cancel".                                    | A valid save returns to W-01 and updates W-05. An invalid odometer keeps the user on W-03 and preserves entered fields.                                                                |
+| **W-04** Expense       | Category, name, amount, date, next due date, mileage threshold, reminder, note, "Add expense", "Cancel".                                                        | Saving adds the cost and reminder, then returns to W-01. An empty amount blocks saving and highlights the field.                                                                       |
+| **W-05** Entry history | Vehicle selector, category filters, cost summary, entry list, bottom navigation bar.                                                                            | Filters narrow the list; the new entry appears at the top. Tapping an item opens it for editing.                                                                                       |
+| **W-06** Reminders     | Due-date cards: overdue (red), upcoming soon (orange), and future (blue and gray) showing date or km threshold.                                                 | Tapping a card opens the linked expense in W-04; the bottom bar lets the user return to W-01 or W-05.                                                                                  |
 
 <div align="center">
 <table>
@@ -1375,14 +1357,14 @@ Key tasks are performed through the interface as follows:
 - **Expense registration with reminder**: after selecting a category in W-02, form W-04 opens. Entering a future date automatically suggests a reminder 7 days earlier (optionally paired with a mileage threshold). Once saved, the cost appears in history W-05 and the due date shows up on list W-06.
 - **Browsing and filtering data**: on W-05, category buttons filter the entry list immediately, and on W-06, card colors distinguish urgent items from distant due dates.
 
-| Check                                                                                            | Expected result on the mockup                                                                                                                               |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The user goes from W-01 via "+ Add" to W-03, enters valid data, and saves the refueling.         | W-01 shows a confirmation banner and the new entry, which also appears at the top of history in W-05.                                                       |
-| At the start of W-03, the user scans a receipt (OCR), but the photo has no odometer reading.     | W-03a displays the extracted fields with a missing-odometer warning; "Use in form" moves data to W-03 so the user can enter the mileage manually.           |
-| In W-03, an odometer reading lower than the previous one is entered when saving.                 | The form stays on W-03, highlights the odometer field in red, and keeps the entered quantity, cost, and note.                                               |
-| In W-04, the amount field is left empty and the user taps save expense.                          | Saving is blocked on W-04 and an error message appears under the empty amount field.                                                                        |
-| In W-04, the user enters a future next-service date and mileage threshold.                       | W-04 defaults to suggesting a reminder 7 days before the due date; after saving, it appears on list W-06.                                                   |
-| In W-03 or W-04, the user taps "Cancel".                                                         | The app returns to W-01 without saving the entry and without changing summaries.                                                                            |
+| Check                                                                                        | Expected result on the mockup                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The user goes from W-01 via "+ Add" to W-03, enters valid data, and saves the refueling.     | W-01 shows a confirmation banner and the new entry, which also appears at the top of history in W-05.                                             |
+| At the start of W-03, the user scans a receipt (OCR), but the photo has no odometer reading. | W-03a displays the extracted fields with a missing-odometer warning; "Use in form" moves data to W-03 so the user can enter the mileage manually. |
+| In W-03, an odometer reading lower than the previous one is entered when saving.             | The form stays on W-03, highlights the odometer field in red, and keeps the entered quantity, cost, and note.                                     |
+| In W-04, the amount field is left empty and the user taps save expense.                      | Saving is blocked on W-04 and an error message appears under the empty amount field.                                                              |
+| In W-04, the user enters a future next-service date and mileage threshold.                   | W-04 defaults to suggesting a reminder 7 days before the due date; after saving, it appears on list W-06.                                         |
+| In W-03 or W-04, the user taps "Cancel".                                                     | The app returns to W-01 without saving the entry and without changing summaries.                                                                  |
 
 ---
 
@@ -1640,35 +1622,29 @@ Starting at `600 dp` width, the bottom bar turns into a side `NavigationRail`, a
 
 This section covers two paths: installing the ready-made app on a phone, and running, building, and testing the project from source on a clean computer.
 
-### 9.1. Verification and test scope
-
-- **JVM unit tests and Compose + Robolectric 4.16:** verifies consumption calculations (`ConsumptionCalculatorTest`, `ConsumptionWindowsTest`), the two-phase range engine (`VehicleRangeEngineTest`, `FuelLevelEstimatorTest`, `RangeEstimatorTest`), forecasts (`ForecastCalculatorTest`), recurrence (`RecurrenceScheduleTest`), CSV encoding and import (`CsvCodecTest`, `CsvRoundTripTest`, `CsvSampleTest`, `CsvImporterTest`), the OCR parser (`ReceiptParserTest`), crop math (`PhotoCropMathTest`), preferences (`AppPreferencesTest`), and UI responsiveness across **20 screen resolutions** from `320×568` to `1280×800 dp` plus the `< 320 dp` block (`ScreenResolutionsTest`, `UiSmokeAndResponsivenessTest`).
-- **Instrumented tests (`androidTest`):** Room database flows (`RepositoryFlowTest`) and the add entry screen (`AddScreenTest`).
-- **Python OCR parser tests (`README/ocr_testy/`):** verification on 600 synthetic receipts from 6 Polish stations plus image-based evaluation with EasyOCR (`test_receipt_parser.py`, `run_easyocr_eval.py`).
-
-### 9.2. Running the app (for users)
+### 9.1. Running the app (for users)
 
 If you only want to test or use the app on a phone running **Android 12.0 (API 31)** or newer:
 
-1. Download the signed Release APK from GitHub Releases: **[MotoLog.apk (v1.0.0-pre)](https://github.com/Deskalisko/PUM/releases/download/v1.0.0-pre/app-release.apk)** ([release page](https://github.com/Deskalisko/PUM/releases/tag/v1.0.0-pre)).
+1. Download the latest signed Release APK (`app-release.apk`) from **[GitHub Releases](https://github.com/Deskalisko/PUM/releases/)**.
 2. Open the downloaded `.apk` file on your device and allow installation from your browser or file manager.
    - _Note for Huawei devices:_ when installing outside AppGallery, the system may display a security warning about no store verification. You can bypass it using the install button.
-3. On first launch, the **12-step tutorial ("Instructor")** starts and walks through the main screens. You can relaunch it anytime under **More → Instructor** or in Settings.
-4. *(Optional)* Download the demo dataset **[README/motolog_demo_flota.csv](README/motolog_demo_flota.csv)** (dual-fuel PHEV and LPG vehicles with refill, expense, and reminder history) and import it via **Import history (CSV)** on the empty home screen or **More → Import from CSV**.
+3. On first launch, the **12-step tutorial ("Guide")** starts and walks through the main screens. Once you have added a vehicle, you can replay it anytime under **More → Guide**.
+4. MotoLog is built for tracking your own vehicles — on the empty start screen, tap **Add vehicle** to start fresh. If you want to quickly test charts and history with sample data first, download **[README/motolog_demo_flota.csv](README/motolog_demo_flota.csv)** and tap **Import history (CSV)** on the start screen (or later **More → Import from CSV** — import merges new vehicles and entries).
 
-### 9.3. Running and building the project (for developers)
+### 9.2. Running and building the project (for developers)
 
 #### Required tools and versions
 
-| Technology / Tool | Version | Description and link |
-| :--- | :--- | :--- |
-| **Android Studio** | Supporting AGP 9.5+ | Official IDE for builds, emulator, and Compose previews. [Download Android Studio](https://developer.android.com/studio) |
-| **JDK** | 17–24 | Required to run Gradle (bytecode target is Java 11). Android Studio includes a bundled JBR. |
-| **Android SDK** | `compileSdk` / `targetSdk` **37** (`minSdk` **31**) | Installed via _SDK Manager_ inside Android Studio. |
-| **Gradle (Wrapper)** | **9.9.1** | Included in the repository (`gradlew` / `gradlew.bat`); no separate installation needed. |
-| **AGP / Kotlin / KSP** | **9.5.1** / **2.2.10** / **2.2.10-2.0.2** | Downloaded automatically during project sync (`MotoLog/gradle/libs.versions.toml`). |
-| **Room / Compose BOM / ML Kit** | **2.7.0** / **2026.02.01** / **16.0.1** | Main dependencies fetched from Maven Central / Google Maven. |
-| **Python 3** *(optional)* | 3.10+ | Only needed to run the OCR receipt generator and tests in `README/ocr_testy/`. [Download Python](https://www.python.org/downloads/) |
+| Technology / Tool               | Version                                             | Description and link                                                                                                                |
+| :------------------------------ | :-------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Android Studio**              | Supporting AGP 9.5+                                 | Official IDE for builds, emulator, and Compose previews. [Download Android Studio](https://developer.android.com/studio)            |
+| **JDK**                         | 17–24                                               | Required to run Gradle (bytecode target is Java 11). Android Studio includes a bundled JBR.                                         |
+| **Android SDK**                 | `compileSdk` / `targetSdk` **37** (`minSdk` **31**) | Installed via _SDK Manager_ inside Android Studio.                                                                                  |
+| **Gradle (Wrapper)**            | **9.9.1**                                           | Included in the repository (`gradlew` / `gradlew.bat`); no separate installation needed.                                            |
+| **AGP / Kotlin / KSP**          | **9.5.1** / **2.2.10** / **2.2.10-2.0.2**           | Downloaded automatically during project sync (`MotoLog/gradle/libs.versions.toml`).                                                 |
+| **Room / Compose BOM / ML Kit** | **2.7.0** / **2026.02.01** / **16.0.1**             | Main dependencies fetched from Maven Central / Google Maven.                                                                        |
+| **Python 3** _(optional)_       | 3.10+                                               | Only needed to run the OCR receipt generator and tests in `README/ocr_testy/`. [Download Python](https://www.python.org/downloads/) |
 
 #### Step-by-step environment setup
 
@@ -1689,6 +1665,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
      .\gradlew.bat installDebug
      ```
 5. **Run the tests:**
+
    ```powershell
    # JVM unit tests and Compose views in Robolectric 4.16:
    .\gradlew.bat testDebugUnitTest
@@ -1701,6 +1678,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
    python generuj_zestaw_paragonow.py --count 600 --seed 123
    python test_receipt_parser.py
    ```
+
 6. **Build a signed Release (optional):** `MotoLog/keystore.properties` is not tracked in the repository. For your own production build, add a local `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or use the standard `assembleDebug` variant.
 
 #### Common issues on a fresh setup
