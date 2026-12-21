@@ -2,9 +2,16 @@
   <open-windows>
     <window type="FolderOverview" resource="p33131162570b4a9d91800ca9fc98eb03_855519005" active="false" />
     <window type="Diagram" resource="p64d3c75a8d6347b78a0ebe7c6913fa58_345828493" active="false" />
-    <window type="Diagram" resource="pe92ab70da1284b5dbb87cf18af6b0379_8" active="false" />
+    <window type="Diagram" resource="pe92ab70da1284b5dbb87cf18af6b0379_8" active="true" />
     <window type="Diagram" resource="p6e59ae05be584c9bbd69230590176bf4_9" active="false" />
     <window type="Diagram" resource="p890920879e534294ac11568228100492_10" active="false" />
-    <window type="Diagram" resource="p9190ffcffa1c47a291530153f07f88af_11" active="true" />
+    <window type="Diagram" resource="p9190ffcffa1c47a291530153f07f88af_11" active="false" />
+    <window type="Diagram" resource="p50f97ba9f0ee41b1a38c205dfdc9e25b_1" active="false" />
+    <window type="Diagram" resource="p3e80baa16687426fb26721a59fa37fdf_1" active="false" />
+    <window type="Diagram" resource="p7bb3592075774cdfb1e41c7921785088_1" active="false" />
+    <window type="Diagram" resource="p3e4a5a2151bd4a66950afaace13c29e2_1" active="false" />
+    <window type="Diagram" resource="p51441e476f1a41d985053d9c222b4b6d_1" active="false" />
+    <window type="Diagram" resource="p373dce4fde014791bf9a4f521b3e3c6f_1" active="false" />
+    <window type="Diagram" resource="p67996816bfd049108bcce4ab868bd7e3_1" active="false" />
   </open-windows>
 </user-preferences>
