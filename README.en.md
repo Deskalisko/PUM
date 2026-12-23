@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://github.com/Deskalisko/PUM/releases/latest/download/app-release.apk"><img src="https://img.shields.io/badge/Download-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Download APK"></a>
-  <a href="https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Sample%20data-Download%20CSV-F3F4F6?style=for-the-badge" alt="Sample CSV data"></a>
+  <a href="https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Sample%20data-Download%20CSV-F3F4F6?style=for-the-badge" alt="Sample CSV data"></a>
   <a href="README/prompt.txt" target="_blank"><img src="https://img.shields.io/badge/Prompts-prompt.txt-F3F4F6?style=for-the-badge" alt="Project prompts"></a>
   <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank"><img src="https://img.shields.io/badge/MD3%20Sketches-PDF-F3F4F6?style=for-the-badge" alt="MD3 Sketches PDF"></a>
   <a href="https://deskalisko.github.io/PUM/privacy-policy.html" target="_blank"><img src="https://img.shields.io/badge/Privacy-Policy-F3F4F6?style=for-the-badge" alt="Privacy policy"></a>
@@ -1630,7 +1630,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 1. Open the downloaded `.apk` file on your device and allow installation from your browser or file manager.
    - _Note for Huawei devices:_ when installing outside AppGallery, the system may display a security warning about no store verification. You can bypass it using the install button.
 1. On first launch, the **12-step tutorial ("Guide")** starts and walks through the main screens. Once you have added a vehicle, you can replay it anytime under **More → Guide**.
-1. MotoLog is built for tracking your own vehicles — on the empty start screen, tap **Add vehicle** to start fresh. If you want to quickly test charts and history with sample data first, download **[motolog_demo_flota.csv](https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv)** and tap **Import history (CSV)** on the start screen (or later **More → Import from CSV** — import merges new vehicles and entries).
+1. MotoLog is built for tracking your own vehicles — on the empty start screen, tap **Add vehicle** to start fresh. If you want to quickly test charts and history with sample data first, download **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** and tap **Import history (CSV)** on the start screen (or later **More → Import from CSV** — import merges new vehicles and entries).
 
 ### 9.2. Running and building the project (for developers)
 
@@ -1686,7 +1686,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 - **`SDK location not found` error:** open the project in Android Studio so it generates `MotoLog/local.properties`, or create it manually with `sdk.dir=C:\\Users\\<name>\\AppData\\Local\\Android\\Sdk` (on Linux/macOS, use the appropriate SDK directory path).
 - **Out of memory or Gradle hang on first import:** make sure you use the JDK (17–24) bundled with Android Studio and have internet access for the initial download of dependencies and the `mlkit:text-recognition` model.
 - **Screen too narrow message:** the minimum supported window width is `320 dp`. On an emulator with a smaller resolution, select a standard phone profile.
-- **No test data on a clean install:** sample CSV files are available at [motolog_demo_flota.csv](https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv) and `MotoLog/app/src/test/resources/motolog_sample.csv`.
+- **No test data on a clean install:** sample CSV files are available at [motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv) and `MotoLog/app/src/test/resources/motolog_sample.csv`.
 
 ---
 

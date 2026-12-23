@@ -11,7 +11,7 @@
 
 <p>
   <a href="https://github.com/Deskalisko/PUM/releases/latest/download/app-release.apk"><img src="https://img.shields.io/badge/Pobierz-APK%20(Android%2012%2B)-BDF56F?style=for-the-badge&logo=android&logoColor=17270B" alt="Pobierz APK"></a>
-  <a href="https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Dane%20testowe-Pobierz%20CSV-F3F4F6?style=for-the-badge" alt="Dane testowe CSV"></a>
+  <a href="https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv"><img src="https://img.shields.io/badge/Dane%20testowe-Pobierz%20CSV-F3F4F6?style=for-the-badge" alt="Dane testowe CSV"></a>
   <a href="README/prompt.txt" target="_blank"><img src="https://img.shields.io/badge/Prompty-prompt.txt-F3F4F6?style=for-the-badge" alt="Prompty projektu"></a>
   <a href="README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf" target="_blank"><img src="https://img.shields.io/badge/Szkice%20MD3-PDF-F3F4F6?style=for-the-badge" alt="Szkice MD3 PDF"></a>
   <a href="https://deskalisko.github.io/PUM/privacy-policy.html" target="_blank"><img src="https://img.shields.io/badge/Polityka-Prywatności-F3F4F6?style=for-the-badge" alt="Polityka prywatności"></a>
@@ -1630,7 +1630,7 @@ Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **
 2. Otwórz pobrany plik `.apk` na urządzeniu i potwierdź zgodę na instalację z przeglądarki lub menedżera plików.
    - _Uwaga dla urządzeń Huawei:_ przy instalacji spoza AppGallery system może wyświetlić ostrzeżenie bezpieczeństwa o braku weryfikacji w sklepie. Możesz je pominąć przyciskiem instalacji.
 3. Po pierwszym uruchomieniu pojawi się **12-krokowy instruktaż („Instruktor”)** pokazujący główne ekrany. Gdy dodasz już pojazd, możesz go włączyć ponownie w zakładce **Więcej → Instruktor**.
-4. Aplikacja służy do prowadzenia własnych pojazdów — na pustym ekranie startowym kliknij **Dodaj pojazd**, żeby zacząć od zera. Jeśli chcesz najpierw szybko przetestować wykresy i historię na gotowych danych, pobierz **[motolog_demo_flota.csv](https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv)** i kliknij **Importuj historię (CSV)** na ekranie startowym (albo później **Więcej → Import z CSV** — import scala nowe pojazdy i wpisy).
+4. Aplikacja służy do prowadzenia własnych pojazdów — na pustym ekranie startowym kliknij **Dodaj pojazd**, żeby zacząć od zera. Jeśli chcesz najpierw szybko przetestować wykresy i historię na gotowych danych, pobierz **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** i kliknij **Importuj historię (CSV)** na ekranie startowym (albo później **Więcej → Import z CSV** — import scala nowe pojazdy i wpisy).
 
 ### 9.2. Uruchomienie i budowanie projektu (dla dewelopera)
 
@@ -1686,7 +1686,7 @@ Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **
 - **Błąd `SDK location not found`:** otwórz projekt w Android Studio, aby wygenerował `MotoLog/local.properties`, albo utwórz go ręcznie z wpisem `sdk.dir=C:\\Users\\<nazwa>\\AppData\\Local\\Android\\Sdk` (na Linux/macOS odpowiednia ścieżka do katalogu SDK).
 - **Brak pamięci lub zawieszenie Gradle przy pierwszym imporcie:** upewnij się, że używasz wbudowanego w Android Studio JDK (17–24) oraz masz dostęp do internetu przy pierwszym pobraniu zależności i modelu `mlkit:text-recognition`.
 - **Komunikat o zbyt wąskim ekranie:** minimalna obsługiwana szerokość okna to `320 dp`. Na emulatorze o mniejszej rozdzielczości wybierz standardowy profil telefonu.
-- **Brak testów danych na czystej instalacji:** przykładowe pliki CSV znajdują się w [motolog_demo_flota.csv](https://raw.githubusercontent.com/Deskalisko/PUM/main/README/motolog_demo_flota.csv) oraz `MotoLog/app/src/test/resources/motolog_sample.csv`.
+- **Brak testów danych na czystej instalacji:** przykładowe pliki CSV znajdują się w [motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv) oraz `MotoLog/app/src/test/resources/motolog_sample.csv`.
 
 ---
 
