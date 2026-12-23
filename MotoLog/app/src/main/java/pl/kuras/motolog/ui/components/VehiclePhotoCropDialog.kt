@@ -88,9 +88,11 @@ fun VehiclePhotoCropDialog(
     var saving by remember { mutableStateOf(false) }
 
     var scale by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(1f) }
-    var offsetX by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
-    var offsetY by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
+    var offsetXNorm by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
+    var offsetYNorm by rememberSaveable(sourceUri.toString()) { mutableFloatStateOf(0f) }
     var viewportPx by remember { mutableIntStateOf(0) }
+    val offsetX = offsetXNorm * viewportPx.toFloat()
+    val offsetY = offsetYNorm * viewportPx.toFloat()
 
     LaunchedEffect(bitmap, viewportPx) {
         val bmp = bitmap ?: return@LaunchedEffect
@@ -100,11 +102,11 @@ fun VehiclePhotoCropDialog(
             bitmapHeight = bmp.height,
             viewportSizePx = viewportPx.toFloat(),
             scale = scale,
-            offsetX = offsetX,
-            offsetY = offsetY
+            offsetX = offsetXNorm * viewportPx.toFloat(),
+            offsetY = offsetYNorm * viewportPx.toFloat()
         )
-        offsetX = cx
-        offsetY = cy
+        offsetXNorm = cx / viewportPx.toFloat()
+        offsetYNorm = cy / viewportPx.toFloat()
     }
 
     val loadErrorText = tr("Nie udało się wczytać zdjęcia.", "Could not load photo.")
@@ -138,6 +140,7 @@ fun VehiclePhotoCropDialog(
 
     fun applyTransform(newScale: Float, newOffsetX: Float, newOffsetY: Float) {
         val bmp = bitmap ?: return
+        if (viewportPx <= 0) return
         val clampedScale = newScale.coerceIn(1f, 4f)
         val (cx, cy) = PhotoCropMath.clampOffset(
             bitmapWidth = bmp.width,
@@ -148,8 +151,8 @@ fun VehiclePhotoCropDialog(
             offsetY = newOffsetY
         )
         scale = clampedScale
-        offsetX = cx
-        offsetY = cy
+        offsetXNorm = cx / viewportPx.toFloat()
+        offsetYNorm = cy / viewportPx.toFloat()
     }
 
     Dialog(
@@ -230,7 +233,7 @@ fun VehiclePhotoCropDialog(
                         .onSizeChanged { size ->
                             val cropSide = (min(size.width, size.height) - marginPx * 2).coerceAtLeast(1)
                             viewportPx = cropSide
-                            applyTransform(scale, offsetX, offsetY)
+                            applyTransform(scale, offsetXNorm * cropSide.toFloat(), offsetYNorm * cropSide.toFloat())
                         }
                         .then(
                             if (bmp != null) {

@@ -85,7 +85,16 @@ fun HistoryScreen(
     var filterIndex by rememberSaveable { mutableIntStateOf(0) }
 
     var shown by rememberSaveable { mutableIntStateOf(PAGE_SIZE) }
-    LaunchedEffect(filterIndex, vehicle?.id) { shown = PAGE_SIZE }
+    var lastFilterIndex by rememberSaveable { mutableIntStateOf(filterIndex) }
+    var lastVehicleId by rememberSaveable { mutableStateOf(vehicle?.id) }
+    LaunchedEffect(filterIndex, vehicle?.id) {
+        val currentVehicleId = vehicle?.id
+        if (filterIndex != lastFilterIndex || (lastVehicleId != null && currentVehicleId != null && currentVehicleId != lastVehicleId)) {
+            shown = PAGE_SIZE
+        }
+        lastFilterIndex = filterIndex
+        if (currentVehicleId != null) lastVehicleId = currentVehicleId
+    }
 
     val visible = entries.filter { entry ->
         when (filterIndex) {

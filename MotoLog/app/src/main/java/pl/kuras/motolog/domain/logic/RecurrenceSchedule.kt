@@ -27,11 +27,15 @@ object RecurrenceSchedule {
      */
     fun activeForForecast(entries: List<Entry>): List<Entry> {
         val result = mutableListOf<Entry>()
-        val leasingGroups = linkedMapOf<Pair<Long, Int>, MutableList<Entry>>()
+        val leasingGroups = linkedMapOf<Triple<Long, Int, String>, MutableList<Entry>>()
         for (entry in entries) {
             val leasing = entry.expense?.leasing
             if (leasing != null) {
-                val key = entry.vehicleId to (leasing.installmentsTotal ?: -1)
+                val key = Triple(
+                    entry.vehicleId,
+                    leasing.installmentsTotal ?: -1,
+                    entry.expense?.name?.trim()?.lowercase().orEmpty()
+                )
                 leasingGroups.getOrPut(key) { mutableListOf() }.add(entry)
             } else {
                 result.add(entry)

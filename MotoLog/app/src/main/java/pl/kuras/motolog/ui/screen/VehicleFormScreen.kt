@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -90,7 +91,22 @@ fun VehicleFormScreen(vm: AppViewModel, vehicleId: Long?, onDone: () -> Unit, on
     var odometerText by rememberSaveable(existing?.id) { mutableStateOf(existing?.initialOdometer?.toString() ?: "") }
     var photoPath by rememberSaveable(existing?.id) { mutableStateOf(existing?.photoPath) }
     var pendingCropUriString by rememberSaveable { mutableStateOf<String?>(null) }
-    var sources by remember(existing) {
+    val sourcesSaver = remember {
+        listSaver<List<SourceDraft>, String>(
+            save = { list -> list.flatMap { listOf(it.id.toString(), it.kind.name, it.capacity) } },
+            restore = { flat ->
+                flat.chunked(3).mapNotNull { chunk ->
+                    if (chunk.size != 3) null
+                    else {
+                        val id = chunk[0].toLongOrNull() ?: 0L
+                        val kind = runCatching { FuelKind.valueOf(chunk[1]) }.getOrNull() ?: FuelKind.PETROL_95
+                        SourceDraft(id, kind, chunk[2])
+                    }
+                }
+            }
+        )
+    }
+    var sources by rememberSaveable(existing?.id, stateSaver = sourcesSaver) {
         mutableStateOf(
             existing?.sources?.map { SourceDraft(it.id, it.kind, it.capacity.toString()) }
                 ?: listOf(SourceDraft(0L, FuelKind.PETROL_95, ""))

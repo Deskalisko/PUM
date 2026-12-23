@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,7 +86,13 @@ fun MoreScreen(
     val scope = rememberCoroutineScope()
 
     var showExportDialog by rememberSaveable { mutableStateOf(false) }
-    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    val selectedIdsSaver = remember {
+        listSaver<Set<Long>, Long>(
+            save = { it.toList() },
+            restore = { it.toSet() }
+        )
+    }
+    var selectedIds by rememberSaveable(stateSaver = selectedIdsSaver) { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingImport by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
     var showBugReportDialog by rememberSaveable { mutableStateOf(false) }

@@ -1,108 +1,378 @@
-make;model;plate;year;initial_odometer;type;date;odometer;cost;note;source_kind;amount;unit_price;source_capacity;source_consumption;full;skipped_previous;category;name;insurer;policy_number;valid_until;annual;inspection_station;inspection_next;service_category;workshop;parts_cost;labor_cost;service_next;service_next_odometer;installment_no;installments_total;leasing_next;recurrence;other_next;reminders
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20605;18000;35145;Start okresu - pelny bak Pb95;PETROL_95;55.00;639;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20605;18000;1720;Pelne ladowanie w garazu;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20608;18082;1441;Ladowanie nocne w domu;ELECTRIC;15.17;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20611;18158;1358;Ladowanie domowe wallbox;ELECTRIC;14.29;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20614;18240;1434;Ladowanie po dojazdach;ELECTRIC;15.09;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20618;18690;15996;Trasa A4 Rzeszow-Krakow i powrot;PETROL_95;24.80;645;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20618;18690;1720;Ladowanie po powrocie z trasy;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20622;18770;1406;Dojazdy do pracy (EV);ELECTRIC;14.80;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20626;18845;2720;Slupek AC przy galerii;ELECTRIC;13.95;195;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20630;18928;1467;Ladowanie w domu;ELECTRIC;15.44;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20635;18970;1404;Krotkie doladowanie pod sklepem;ELECTRIC;7.20;195;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20638;19035;1150;Do pelna po doladowaniu;ELECTRIC;12.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20642;19115;1398;Miasto klima;ELECTRIC;14.72;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20646;19680;23537;Wyjazd w strone Mazur (z klima);PETROL_95;36.10;652;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20647;19735;2194;Ladowanie AC w hotelu;ELECTRIC;10.45;210;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20652;20310;22635;Powrot z Mazur S17/S19;PETROL_95;34.40;658;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20652;20310;1720;Ladowanie po urlopie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20667;20510;1444;Zapomnialem wpisac poprzedniego ladowania - nowy cykl;ELECTRIC;15.20;95;18.1;0.0;true;true;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20672;20592;1433;Dojazdy sierpnien;ELECTRIC;15.08;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20677;20670;1363;Dojazdy do pracy;ELECTRIC;14.35;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20684;20751;1416;Ladowanie garaz;ELECTRIC;14.90;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20692;20830;1389;Miasto EV;ELECTRIC;14.62;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20701;21390;22482;Trasa Wroclaw A4 (tryb HV);PETROL_95;35.80;628;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20701;21390;1720;Pelne ladowanie po trasie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20729;21465;1439;Jesien - ogrzewanie kabiny;ELECTRIC;15.15;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20737;21540;1461;Ladowanie nocne;ELECTRIC;15.38;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20745;21614;1463;Miasto chlodne poranki;ELECTRIC;15.40;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20752;22140;21170;Trasa rodzinna 526 km;PETROL_95;34.20;619;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20752;22140;1720;Ladowanie w garazu;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20762;22212;1436;Dojazdy listopad;ELECTRIC;15.12;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20771;22284;1457;Ladowanie domowe;ELECTRIC;15.34;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20779;22355;1450;Miasto - deszcz i ogrzewanie;ELECTRIC;15.26;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20793;22890;22402;Grudniowa trasa - zima i ogrzewanie;PETROL_95;35.90;624;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20793;22890;1720;Pelne ladowanie po trasie;ELECTRIC;18.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20797;22958;1427;Zima - miasto (22 kWh/100);ELECTRIC;15.02;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;REFUELING;20801;23026;1434;Zima - pelne ladowanie w domu;ELECTRIC;15.10;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20654;20340;345000;OC/AC/NNW z ochrona baterii;;;;18.1;0.0;;;INSURANCE;Polisa OC/AC;PZU;PZU/PHEV/2026/114;21018;false;;;;;;;;;;;;;;Polisa RAV4 7 dni~21012~09:00
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20775;22310;119000;Przeglad po 20 tys. km + wymiana oleju 0W16;;;;18.1;0.0;;;SERVICE;Przeglad okresowy ASO;;;;;;;OIL_FILTERS;Toyota Rzeszow;64000;55000;21140;37310;;;;;;Serwis RAV4 za rok~21133~09:00
-Toyota;RAV4 2.5 PHEV;RZ 205PH;2024;18000;EXPENSE;20802;23066;6900;Plyn zimowy -22C i wycieraczka tylna;;;;18.1;0.0;;;OTHER;Eksploatacja zimowa;;;;;;;;;;;;;;;;NONE;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20606;94000;11213;Pelna butla LPG na start;LPG;38.80;289;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20606;94000;31950;Pelny bak Pb95 na rozruch;PETROL_95;50.00;639;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20616;94420;10773;LPG trasa + miasto;LPG;37.80;285;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20627;94835;10772;LPG do odbicia zaworu;LPG;38.20;282;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20627;94835;3980;Dotankowanie Pb95 na rozruch;PETROL_95;6.20;642;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20639;95260;10769;LPG wakacje krajowka;LPG;38.60;279;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20651;95680;10814;LPG klima w trasie;LPG;38.90;278;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20651;95680;3953;Benzyna rozruchowa do pelna;PETROL_95;6.10;648;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20664;96105;10874;LPG - max wejscie 39.4 l;LPG;39.40;276;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20677;96520;10650;LPG do pelna;LPG;37.90;281;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20677;96520;4064;Pb95 do pelna (rozruch);PETROL_95;6.40;635;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20685;96710;4260;Dolewka LPG po drodze;LPG;15.00;284;48.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20693;96945;6820;LPG do pelna po dolewce;LPG;24.10;283;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20706;97360;10897;Wrzesien - dojazdy LPG;LPG;38.10;286;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20706;97360;4062;Pb95 do pelna;PETROL_95;6.50;625;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20721;97770;11098;LPG miasto + trasa;LPG;38.40;289;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20735;98175;11319;Pazdziernik LPG;LPG;38.50;294;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20735;98175;4388;Pb95 na chlodniejsze poranki;PETROL_95;7.10;618;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20750;98570;11324;LPG jesien;LPG;38.00;298;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20765;98965;11567;Listopad LPG;LPG;38.30;302;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20765;98965;4835;Pb95 do pelna (dluzsze dogrzewanie);PETROL_95;7.90;612;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20780;99355;11620;LPG zima - miasto;LPG;38.10;305;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20793;99740;11711;LPG do odbicia zaworu;LPG;37.90;309;48.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;REFUELING;20793;99740;4828;Pb95 do pelna przed zima;PETROL_95;7.80;619;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20683;96650;16200;Badanie techniczne z doplata LPG;;;;48.0;0.0;;;INSPECTION;Przeglad SKP (LPG);;;;;SKP Rzeszow-Zalesie;21048;;;;;;;;;;;;Przeglad Octavia LPG~21041~09:00
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20738;98230;34000;Wymiana filtrow fazy lotnej i cieklej + regulacja map;;;;48.0;0.0;;;SERVICE;Serwis instalacji LPG;;;;;;;OTHER;AutoGaz Expert;14000;20000;21103;113230;;;;;;Serwis LPG Octavia~21095~09:00
-Skoda;Octavia 1.4 TSI LPG;RZ 814LG;2021;94000;EXPENSE;20802;100080;168000;Odnowienie polisy OC+Assistance;;;;48.0;0.0;;;INSURANCE;Polisa OC/ASS;Warta;WRT/2026/99210;21167;true;;;;;;;;;;;;;;Polisa Octavia LPG~21160~09:00
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20442;41200;27686;Pelny bak na start zimy;DIESEL;44.80;618;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20462;41940;26770;Dojazdy zimowe, krotkie odcinki;DIESEL;42.90;624;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20468;;149500;Rata 1 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (1/24);;;;;;;;;;;;;1;24;20499;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20481;42650;26166;Mróz rano, wyzsze spalanie;DIESEL;41.60;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20499;;149500;Rata 2 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (2/24);;;;;;;;;;;;;2;24;20527;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20500;43420;27475;Wyjazd w Bieszczady i miasto;DIESEL;43.20;636;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20516;44150;289000;Pelny pakiet OC, AC, NNW i Assistance;;;;50.0;0.0;;;INSURANCE;Polisa OC/AC;Allianz;ALZ/2026/4821;20881;true;;;;;;;;;;;;;;Polisa Golf za 7 dni~20874~09:00
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20518;44230;26439;Orlen przy S19;DIESEL;42.10;628;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20527;;149500;Rata 3 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (3/24);;;;;;;;;;;;;3;24;20558;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20537;45040;25522;Cieplej, mieszana jazda;DIESEL;41.50;615;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20551;45610;18000;Przekladka kol z wywazeniem na lato;;;;50.0;0.0;;;SERVICE;Wymiana opon (lato);;;;;;;TIRES_WHEELS;Wulkanizacja Podkarpacie;0;18000;20753;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20557;45880;25779;Po zmianie opon na letnie;DIESEL;42.40;608;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20558;;149500;Rata 4 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (4/24);;;;;;;;;;;;;4;24;20588;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20576;46750;25817;Majowka trasa krajowa;DIESEL;43.10;599;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20588;;149500;Rata 5 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (5/24);;;;;;;;;;;;;5;24;20619;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20593;47510;26000;Ozonowanie i dobicie czynnika klimatyzacji;;;;50.0;0.0;;;SERVICE;Serwis klimatyzacji;;;;;;;AIR_CONDITIONING;AutoKlima Rzeszow;8000;18000;20958;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20595;47590;24871;Dojazdy do pracy;DIESEL;41.80;595;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20614;48440;25645;Klima w miescie;DIESEL;42.60;602;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20616;48520;84000;Olej 5W30 plus filtr oleju, powietrza i kabinowy;;;;50.0;0.0;;;SERVICE;Olej i filtry;;;;;;;OIL_FILTERS;AutoSerwis Rzeszow;52000;32000;20981;63520;;;;;;Serwis olejowy Golf~20974~09:00
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20619;;149500;Rata 6 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (6/24);;;;;;;;;;;;;6;24;20649;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20633;49310;26955;Wyjazd do Krakowa A4;DIESEL;43.90;614;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20649;;149500;Rata 7 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (7/24);;;;;;;;;;;;;7;24;20680;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20651;50160;26311;Urlop, bagaznik dachowy;DIESEL;42.30;622;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20659;50520;12700;Dolewka na trasie (nie do pelna);DIESEL;20.00;635;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20671;51060;16857;Dotankowanie do pelna po urlopie;DIESEL;26.80;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20680;;149500;Rata 8 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (8/24);;;;;;;;;;;;;8;24;20711;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20687;51790;9900;Coroczne badanie techniczne bez uwag;;;;50.0;0.0;;;INSPECTION;Przeglad SKP;;;;;SKP Rzeszow-Zalesie;21052;;;;;;;;;;;;Przeglad Golf za 7 dni~21045~09:00
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20691;51920;26431;Powrot do zwyklych dojazdow;DIESEL;42.70;619;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20711;52760;25601;Wrzesien miasto i trasa;DIESEL;41.90;611;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20711;;149500;Rata 9 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (9/24);;;;;;;;;;;;;9;24;20741;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20714;52890;76000;Klocki hamulcowe przod i plyn hamulcowy;;;;50.0;0.0;;;SERVICE;Hamulce przod;;;;;;;BRAKES;AutoSerwis Rzeszow;46000;30000;;85000;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20730;53590;26180;Spokojna jazda po S19;DIESEL;42.50;616;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20741;;149500;Rata 10 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (10/24);;;;;;;;;;;;;10;24;20772;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20750;54410;27050;Chlodniejsze poranki;DIESEL;42.80;632;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20753;54520;18000;Przekladka kol na zime;;;;50.0;0.0;;;SERVICE;Wymiana opon (zima);;;;;;;TIRES_WHEELS;Wulkanizacja Podkarpacie;0;18000;20916;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20770;55190;28123;Opony zimowe i mokra droga;DIESEL;43.40;648;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20772;;149500;Rata 11 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (11/24);;;;;;;;;;;;;11;24;20802;MONTHLY;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20786;55820;11500;Wycieraczki Bosch AeroTwin i plyn zimowy;;;;50.0;0.0;;;OTHER;Wycieraczki i plyn;;;;;;;;;;;;;;;;NONE;;
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20789;55940;28820;Zima w miescie;DIESEL;43.60;661;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
-Volkswagen;Golf;RZ 492GF;2023;41200;EXPENSE;20802;;149500;Rata 12 z 24 za VW Golf;;;;50.0;0.0;;;LEASING;Rata leasingu (12/24);;;;;;;;;;;;;12;24;20833;MONTHLY;;Rata Golf 13/24~20830~09:00
-Volkswagen;Golf;RZ 492GF;2023;41200;REFUELING;20803;56690;28858;Ostatnie tankowanie przed swietami;DIESEL;43.20;668;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;
+make;model;plate;year;initial_odometer;type;date;odometer;cost;note;source_kind;amount;unit_price;source_capacity;source_consumption;full;skipped_previous;category;name;insurer;policy_number;valid_until;annual;inspection_station;inspection_next;service_category;workshop;parts_cost;labor_cost;service_next;service_next_odometer;installment_no;installments_total;leasing_next;recurrence;other_next;reminders;entry_id;interval_months;end_date;interval_unit
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20179;11400;64000;;;;;;;;;INSURANCE;OC + NNW motocykla;Warta;WRT/MT07/2025/112;20543;true;;;;;;;;;;;;;;;370;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20183;11400;9660;Otwarcie sezonu 2025 - pelny bak Pb98;PETROL_98;14.00;690;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;348;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20184;11416;62000;Olej 10W-40, plyn hamulcowy DOT4;;;;;;;;SERVICE;Serwis wiosenny - olej Yamalube + filtr;;;;;;;OIL_FILTERS;MotoGarage Rzeszow;38000;24000;;;;;;;;;371;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20196;11611;6001;Jazda mieszana Pb98;PETROL_98;9.01;666;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;349;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20213;11866;7618;Wypad na Petle Bieszczadzka;PETROL_98;11.22;679;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;350;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20228;12116;7958;Wypad na Petle Bieszczadzka;PETROL_98;11.60;686;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;351;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20247;12344;6519;Jazda mieszana Pb98;PETROL_98;9.53;684;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;352;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20254;12468;11500;;;;;;;;;OTHER;Smar i cleaner do lancucha + myjnia;;;;;;;;;;;;;;;;;;;372;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20262;12609;8180;Wypad na Petle Bieszczadzka;PETROL_98;11.77;695;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;353;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20284;12833;7217;Jazda mieszana Pb98;PETROL_98;10.46;690;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;354;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20289;12890;6300;;;;;;;;;INSPECTION;Badanie techniczne motocykla;;;;;SKP Rzeszow;20654;;;;;;;;;;;;;373;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20303;13051;6106;Jazda mieszana Pb98;PETROL_98;8.94;683;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;355;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20321;13276;6222;Jazda mieszana Pb98;PETROL_98;9.11;683;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;356;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20345;13485;5812;Jazda mieszana Pb98;PETROL_98;8.46;687;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;357;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20369;13748;7682;Wypad na Petle Bieszczadzka;PETROL_98;11.28;681;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;358;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20542;13998;67000;;;;;;;;;INSURANCE;OC + NNW motocykla;Warta;WRT/MT07/2026/224;20908;true;;;;;;;;;;;;;;Koniec OC Yamaha MT-07~20901~10:00;374;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20547;14005;8299;Wypad na Petle Bieszczadzka;PETROL_98;11.51;721;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;359;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20554;14078;149000;Lancuch X-ring + zebatki JT, regulacja naciagu 51-56 mm;;;;;;;;SERVICE;Zestaw napedowy DID 525 + opony;;;;;;;GEARBOX_DRIVE;MotoGarage Rzeszow;112000;37000;;;;;;;;;375;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20570;14246;7957;Jazda mieszana Pb98;PETROL_98;11.16;713;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;360;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20589;14465;6620;Jazda mieszana Pb98;PETROL_98;9.35;708;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;361;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20610;14703;7924;Jazda mieszana Pb98;PETROL_98;10.90;727;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;362;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20624;14948;7618;Jazda mieszana Pb98;PETROL_98;10.61;718;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;363;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20645;15205;7272;Wypad na Petle Bieszczadzka;PETROL_98;10.10;720;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;364;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20652;15286;6300;;;;;;;;;INSPECTION;Badanie techniczne motocykla;;;;;SKP Rzeszow;21017;;;;;;;;;;;;;376;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20663;15414;6845;Jazda mieszana Pb98;PETROL_98;9.30;736;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;365;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20678;15678;8121;Wypad na Petle Bieszczadzka;PETROL_98;11.17;727;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;366;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20700;15883;6297;Jazda mieszana Pb98;PETROL_98;8.77;718;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;367;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20723;16107;6613;Jazda mieszana Pb98;PETROL_98;9.34;708;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;368;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;REFUELING;20745;16326;7289;Jazda mieszana Pb98;PETROL_98;10.31;707;14.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;369;;;
+Yamaha;MT-07;RZ 07MT;2022;11400;EXPENSE;20752;16326;14500;Akumulator na ladowarce podtrzymujacej;;;;;;;;OTHER;Zimowanie - stabilizator paliwa + prostownik;;;;;;;;;;;;;;;;;;;377;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20096;12400;34815;Start okresu - pelny bak Pb95;PETROL_95;55.00;633;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;1;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20096;12400;1683;Start okresu - ladowanie domowe wallbox;ELECTRIC;18.10;93;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;2;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20103;;189500;Rata 1/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;1;24;20134;MONTHLY;;;98;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20104;12766;1869;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;105;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;3;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20106;12894;498000;Pakiet dealerski Toyota;;;;;;;;INSURANCE;OC + AC + NNW;PZU;PZU/RAV/2025/4812;20470;true;;;;;;;;;;;;;;;134;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20112;13277;1833;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;103;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;4;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20124;13744;3115;Slup AC przy centrum handlowym;ELECTRIC;17.80;175;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;5;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20124;13744;30814;Orlen S19 - trasa mieszana;PETROL_95;49.78;619;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;6;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20132;14201;1513;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;85;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;7;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20134;;189500;Rata 2/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;2;24;20162;MONTHLY;;;99;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20140;14657;1691;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;95;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;8;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20148;15186;3044;Slup AC przy centrum handlowym;ELECTRIC;17.80;171;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;9;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20148;15186;30700;Orlen S19 - trasa mieszana;PETROL_95;50.00;614;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;10;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20158;15725;1798;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;101;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;11;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20162;;189500;Rata 3/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;3;24;20193;MONTHLY;;;100;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20169;16182;1869;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;105;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;12;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20169;16182;21651;Orlen S19 - trasa mieszana;PETROL_95;35.32;613;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;13;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20177;16596;1851;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;104;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;14;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20186;17023;1816;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;102;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;15;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20190;17189;32000;Przechowalnia opon w cenie;;;;;;;;SERVICE;Wymiana kol na letnie + wywazenie;;;;;;;TIRES_WHEELS;ASO Toyota Rzeszow;0;32000;;;;;;;;;135;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20193;;189500;Rata 4/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;4;24;20223;MONTHLY;;;101;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20196;17439;1513;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;85;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;16;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20196;17439;30800;Orlen S19 - trasa mieszana;PETROL_95;50.00;616;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;17;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20207;17896;2937;Slup AC przy centrum handlowym;ELECTRIC;17.80;165;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;18;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20219;18448;1584;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;89;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;19;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20223;;189500;Rata 5/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;5;24;20254;MONTHLY;;;102;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20231;19003;1851;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;104;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;20;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20231;19003;31000;Dolanie 20 l na miescie;PETROL_95;50.00;620;55.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;21;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20232;19033;4500;Po wyjezdzie w Bieszczady;;;;;;;;OTHER;Myjnia bezdotykowa + wosk;;;;;;;;;;;;;;;;;;;136;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20243;19363;3275;Slup AC przy centrum handlowym;ELECTRIC;17.80;184;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;22;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20254;;189500;Rata 6/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;6;24;20284;MONTHLY;;;103;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20255;19743;3079;Slup AC przy centrum handlowym;ELECTRIC;17.80;173;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;23;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20267;20145;3151;Slup AC przy centrum handlowym;ELECTRIC;17.80;177;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;24;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20277;20617;1673;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;94;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;25;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20277;20617;30653;Orlen S19 - trasa mieszana;PETROL_95;49.36;621;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;26;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20284;;189500;Rata 7/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;7;24;20315;MONTHLY;;;104;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20285;21035;1620;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;91;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;27;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20288;21201;185000;Olej 0W-16, filtr oleju, filtr kabinowy weglowy;;;;;;;;SERVICE;Przeglad okresowy 25 tys. km;;;;;;;OIL_FILTERS;ASO Toyota Rzeszow;112000;73000;20653;37100;;;;;;;137;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20294;21533;1620;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;91;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;28;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20303;21917;1905;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;107;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;29;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20303;21917;28233;Dolanie 20 l na miescie;PETROL_95;43.84;644;55.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;30;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20309;22190;14800;Wyjazd rodzinny Krakow - Katowice;;;;;;;;OTHER;Oplaty autostradowe A4 i parking;;;;;;;;;;;;;;;;;;;138;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20312;22326;1744;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;98;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;31;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20315;;189500;Rata 8/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;8;24;20346;MONTHLY;;;105;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20323;22826;3026;Slup AC przy centrum handlowym;ELECTRIC;17.80;170;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;32;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20332;23290;3115;Slup AC przy centrum handlowym;ELECTRIC;17.80;175;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;33;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20332;23290;30751;Orlen S19 - trasa mieszana;PETROL_95;49.84;617;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;34;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20344;23819;1513;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;85;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;35;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20346;;189500;Rata 9/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;9;24;20376;MONTHLY;;;106;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20352;24370;1780;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;100;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;36;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20360;24777;1549;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;87;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;37;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20360;24777;30250;Orlen S19 - trasa mieszana;PETROL_95;50.00;605;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;38;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20372;25281;1673;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;94;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;39;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20376;;189500;Rata 10/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;10;24;20407;MONTHLY;;;107;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20381;25812;3008;Slup AC przy centrum handlowym;ELECTRIC;17.80;169;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;40;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20381;25812;21464;Orlen S19 - trasa mieszana;PETROL_95;35.13;611;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;41;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20391;26189;1798;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;101;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;42;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20394;26388;34000;Kalibracja czujnikow TPMS;;;;;;;;SERVICE;Wymiana kol na zimowe;;;;;;;TIRES_WHEELS;Auto-Gum Rzeszow;0;34000;;;;;;;;;139;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20399;26719;1566;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;88;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;43;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20407;;189500;Rata 11/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;11;24;20437;MONTHLY;;;108;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20411;27118;1869;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;105;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;44;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20411;27118;30892;Orlen S19 - trasa mieszana;PETROL_95;48.88;632;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;45;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20419;27640;1566;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;88;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;46;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20428;28189;1531;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;86;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;47;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20428;28189;30125;Orlen S19 - trasa mieszana;PETROL_95;48.51;621;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;48;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20437;;189500;Rata 12/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;12;24;20468;MONTHLY;;;109;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20439;28581;2973;Slup AC przy centrum handlowym;ELECTRIC;17.80;167;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;49;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20440;28640;125000;Znany problem rozladowania 12V w hybrydach zimą - aktualizacja softu;;;;;;;;SERVICE;Akumulator pomocniczy 12V + test;;;;;;;ELECTRICS_BATTERY;ASO Toyota Rzeszow;95000;30000;;;;;;;;;140;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20448;29111;3097;Slup AC przy centrum handlowym;ELECTRIC;17.80;174;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;50;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20457;29516;3400;Slup AC przy centrum handlowym;ELECTRIC;17.80;191;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;51;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20457;29516;31400;Orlen S19 - trasa mieszana;PETROL_95;50.00;628;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;52;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20465;29996;1620;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;91;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;53;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20468;;189500;Rata 13/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;13;24;20499;MONTHLY;;;110;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20471;30238;512000;Wznowienie polisy z GAP;;;;;;;;INSURANCE;OC + AC + NNW;PZU;PZU/RAV/2026/1190;20835;true;;;;;;;;;;;;;;Koniec polisy OC/AC RAV4~20828~09:00;141;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20473;;42500;Rata ubezpieczenia 1/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;1;12;20504;MONTHLY;;;122;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20476;30440;1851;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;104;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;54;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20486;30807;1638;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;92;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;55;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20496;31353;1816;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;102;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;56;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20496;31353;32700;Orlen S19 - trasa mieszana;PETROL_95;50.00;654;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;57;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20499;;189500;Rata 14/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;14;24;20527;MONTHLY;;;111;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20504;;42500;Rata ubezpieczenia 2/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;2;12;20532;MONTHLY;;;123;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20505;31806;1673;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;94;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;58;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20515;32295;1798;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;101;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;59;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20526;32828;1798;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;101;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;60;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20526;32828;32550;Orlen S19 - trasa mieszana;PETROL_95;50.00;651;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;61;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20527;;189500;Rata 15/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;15;24;20558;MONTHLY;;;112;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20532;;42500;Rata ubezpieczenia 3/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;3;12;20563;MONTHLY;;;124;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20533;33163;260000;Redukcja szumu opon na autostradzie;;;;;;;;SERVICE;Wyciszenie nadkoli i drzwi;;;;;;;BODY_INTERIOR;CarAudio Pro Rzeszow;140000;120000;;;;;;;;;142;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20536;33307;1905;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;107;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;62;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20546;33798;3204;Slup AC przy centrum handlowym;ELECTRIC;17.80;180;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;63;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20555;34195;1922;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;108;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;64;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20555;34195;32750;Orlen S19 - trasa mieszana;PETROL_95;50.00;655;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;65;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20558;;189500;Rata 16/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;16;24;20588;MONTHLY;;;113;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20561;34447;32000;;;;;;;;;SERVICE;Wymiana kol na letnie;;;;;;;TIRES_WHEELS;Auto-Gum Rzeszow;0;32000;;;;;;;;;143;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20563;;42500;Rata ubezpieczenia 4/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;4;12;20593;MONTHLY;;;125;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20566;34657;3044;Slup AC przy centrum handlowym;ELECTRIC;17.80;171;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;66;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20575;35195;3062;Slup AC przy centrum handlowym;ELECTRIC;17.80;172;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;67;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20587;35698;1905;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;107;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;68;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20587;35698;33050;Orlen S19 - trasa mieszana;PETROL_95;50.00;661;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;69;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20588;;189500;Rata 17/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;17;24;20619;MONTHLY;;;114;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20593;;42500;Rata ubezpieczenia 5/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;5;12;20624;MONTHLY;;;126;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20598;36173;1922;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;108;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;70;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20608;36645;1798;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;101;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;71;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20617;37103;1673;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;94;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;72;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20617;37103;31239;Dolanie 20 l na miescie;PETROL_95;47.26;661;55.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;73;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20618;37148;69000;Naloty rdzy na tylnych tarczach od hamowania rekuperacyjnego;;;;;;;;SERVICE;Czyszczenie i smarowanie hamulcow;;;;;;;BRAKES;ASO Toyota Rzeszow;19000;50000;;;;;;;;;144;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20619;;189500;Rata 18/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;18;24;20649;MONTHLY;;;115;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20624;;42500;Rata ubezpieczenia 6/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;6;12;20654;MONTHLY;;;127;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20629;37641;1495;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;84;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;74;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20640;38108;1620;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;91;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;75;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20649;;189500;Rata 19/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;19;24;20680;MONTHLY;;;116;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20651;38592;3115;Slup AC przy centrum handlowym;ELECTRIC;17.80;175;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;76;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20651;38592;33900;Orlen S19 - trasa mieszana;PETROL_95;50.00;678;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;77;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20654;;42500;Rata ubezpieczenia 7/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;7;12;20685;MONTHLY;;;128;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20659;38945;198000;Olej 0W-16, filtry, ozonowanie + test szczelnosci AC;;;;;;;;SERVICE;Przeglad okresowy + serwis klimatyzacji;;;;;;;OIL_FILTERS;ASO Toyota Rzeszow;122000;76000;21024;46096;;;;;;Przeglad olejowy RAV4~21017~09:00;145;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20663;39121;3133;Slup AC przy centrum handlowym;ELECTRIC;17.80;176;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;78;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20673;39535;1922;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;108;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;79;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20680;;189500;Rata 20/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;20;24;20711;MONTHLY;;;117;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20683;39915;3329;Slup AC przy centrum handlowym;ELECTRIC;17.80;187;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;80;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20683;39915;33650;Orlen S19 - trasa mieszana;PETROL_95;50.00;673;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;81;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20685;;42500;Rata ubezpieczenia 8/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;8;12;20716;MONTHLY;;;129;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20692;40326;1869;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;105;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;82;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20703;40865;1905;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;107;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;83;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20708;41058;6200;Przygotowanie do jesieni;;;;;;;;OTHER;Plyn do spryskiwaczy i myjnia;;;;;;;;;;;;;;;;;;;146;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20711;;189500;Rata 21/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;21;24;20741;MONTHLY;;;118;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20713;41252;1709;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;96;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;84;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20713;41252;30195;Orlen S19 - trasa mieszana;PETROL_95;46.24;653;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;85;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20716;;42500;Rata ubezpieczenia 9/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;9;12;20746;MONTHLY;;;130;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20723;41787;3329;Slup AC przy centrum handlowym;ELECTRIC;17.80;187;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;86;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20731;42276;3044;Slup AC przy centrum handlowym;ELECTRIC;17.80;171;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;87;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20741;;189500;Rata 22/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;22;24;20772;MONTHLY;;;119;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20742;42817;3240;Slup AC przy centrum handlowym;ELECTRIC;17.80;182;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;88;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20742;42817;32950;Orlen S19 - trasa mieszana;PETROL_95;50.00;659;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;89;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20746;;42500;Rata ubezpieczenia 10/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;10;12;20777;MONTHLY;;;131;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20752;43259;1744;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;98;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;90;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20755;43388;36000;;;;;;;;;SERVICE;Wymiana kol na zimowe;;;;;;;TIRES_WHEELS;Auto-Gum Rzeszow;0;36000;;;;;;;;;147;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20764;43775;3133;Slup AC przy centrum handlowym;ELECTRIC;17.80;176;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;91;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20772;;189500;Rata 23/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;23;24;20802;MONTHLY;;;120;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20774;44222;1495;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;84;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;92;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20774;44222;32400;Orlen S19 - trasa mieszana;PETROL_95;50.00;648;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;93;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20777;;42500;Rata ubezpieczenia 11/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;11;12;20807;MONTHLY;;;132;1;20807;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20783;44758;3026;Slup AC przy centrum handlowym;ELECTRIC;17.80;170;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;94;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20792;45196;1727;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;97;18.1;0.0;false;false;;;;;;;;;;;;;;;;;;;;;95;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20802;45646;1905;Wallbox garaz (taryfa nocna);ELECTRIC;17.80;107;18.1;0.0;true;false;;;;;;;;;;;;;;;;;;;;;96;;;
+Toyota;RAV4;RZ 205PH;2024;12400;REFUELING;20802;45646;32750;Orlen S19 - trasa mieszana;PETROL_95;50.00;655;55.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;97;;;
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20802;;189500;Rata 24/24 - Toyota Leasing;;;;;;;;LEASING;Leasing operacyjny;;;;;;;;;;;;;24;24;20833;MONTHLY;;Rata leasingu RAV4~20830~09:00;121;1;20802;MONTHS
+Toyota;RAV4;RZ 205PH;2024;12400;EXPENSE;20807;;42500;Rata ubezpieczenia 12/12;;;;;;;;LEASING;Raty AC/OC;;;;;;;;;;;;;12;12;20838;MONTHLY;;;133;1;20807;MONTHS
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19907;64200;32250;Start historii - pelny bak ON;DIESEL;50.00;645;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;275;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19922;64930;23115;Orlen/Circle K - trasa A4/S19;DIESEL;34.97;661;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;276;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19937;65594;24021;Orlen/Circle K - trasa A4/S19;DIESEL;36.45;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;277;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;19947;66136;8500;Komunikat o uzupelnieniu plynu SCR;;;;;;;;OTHER;Dolanie AdBlue (10 l);;;;;;;;;;;;;;;;;;;336;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19949;66244;23185;Orlen/Circle K - trasa A4/S19;DIESEL;36.34;638;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;278;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19963;66962;22161;Orlen/Circle K - trasa A4/S19;DIESEL;34.68;639;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;279;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19976;67711;27861;Orlen/Circle K - trasa A4/S19;DIESEL;43.67;638;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;280;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;19988;68382;24646;Orlen/Circle K - trasa A4/S19;DIESEL;38.45;641;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;281;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;19991;68485;14900;Wyjazd urlopowy w Alpy;;;;;;;;OTHER;Winieta Czechy + Austria;;;;;;;;;;;;;;;;;;;337;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20005;68966;18580;Orlen/Circle K - trasa A4/S19;DIESEL;29.26;635;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;282;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20019;69735;26111;Orlen/Circle K - trasa A4/S19;DIESEL;40.99;637;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;283;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20032;70436;25794;Orlen/Circle K - trasa A4/S19;DIESEL;39.26;657;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;284;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20041;70917;158000;;;;;;;;;INSURANCE;OC + AC;Allianz;ALZ/GLF/2024/301;20405;true;;;;;;;;;;;;;;;338;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20045;71131;26688;Orlen/Circle K - trasa A4/S19;DIESEL;39.48;676;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;285;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20057;71897;18743;Czesciowe tankowanie ON;DIESEL;27.85;673;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;286;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20073;72594;27694;Orlen/Circle K - trasa A4/S19;DIESEL;42.87;646;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;287;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20085;73296;29793;Orlen/Circle K - trasa A4/S19;DIESEL;45.21;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;288;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20098;74001;28242;Orlen/Circle K - trasa A4/S19;DIESEL;43.99;642;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;289;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20108;74624;225000;Serwis DSG co 60 tys. km + 5W-30;;;;;;;;SERVICE;Olej w skrzyni DSG DQ381 + olej silnikowy;;;;;;;GEARBOX_DRIVE;ASO VW Autorud;135000;90000;;;;;;;;;339;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20111;74811;27931;Orlen/Circle K - trasa A4/S19;DIESEL;43.17;647;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;290;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20125;75407;20820;Orlen/Circle K - trasa A4/S19;DIESEL;32.18;647;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;291;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20142;76084;28993;Orlen/Circle K - trasa A4/S19;DIESEL;45.02;644;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;292;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20158;76780;24864;Orlen/Circle K - trasa A4/S19;DIESEL;39.53;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;293;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20171;77563;29957;Orlen/Circle K - trasa A4/S19;DIESEL;46.59;643;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;294;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20186;78253;23082;Orlen/Circle K - trasa A4/S19;DIESEL;37.05;623;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;295;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20186;78253;268000;;;;;;;;;SERVICE;Komplet opon letnich Michelin Primacy 4;;;;;;;TIRES_WHEELS;Oponeo Partner Rzeszow;240000;28000;;;;;;;;;340;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20204;78919;24549;Orlen/Circle K - trasa A4/S19;DIESEL;39.09;628;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;296;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20222;79685;13932;Czesciowe tankowanie ON;DIESEL;22.15;629;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;297;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20239;80435;24374;Orlen/Circle K - trasa A4/S19;DIESEL;37.73;646;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;298;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20253;81190;26457;Orlen/Circle K - trasa A4/S19;DIESEL;42.81;618;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;299;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20266;81982;23065;Orlen/Circle K - trasa A4/S19;DIESEL;36.67;629;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;300;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20279;82752;26851;Orlen/Circle K - trasa A4/S19;DIESEL;41.89;641;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;301;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20280;82804;9900;;;;;;;;;INSPECTION;Badanie techniczne SKP;;;;;SKP Stacja Rzeszow;20645;;;;;;;;;;;;;341;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20293;83474;21408;Orlen/Circle K - trasa A4/S19;DIESEL;33.14;646;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;302;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20310;84225;21989;Pominiete tankowanie na wyjezdzie sluzbowym;DIESEL;35.07;627;50.0;0.0;true;true;;;;;;;;;;;;;;;;;;;;;303;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20328;85027;28006;Orlen/Circle K - trasa A4/S19;DIESEL;45.39;617;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;304;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20344;85760;23188;Orlen/Circle K - trasa A4/S19;DIESEL;37.46;619;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;305;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20349;85966;165000;Odliczanie km do blokady rozruchu - wymiana sondy za katalizatorem;;;;;;;;SERVICE;Czujnik NOx (blad P229F / AdBlue);;;;;;;ELECTRICS_BATTERY;VAG Spec Rzeszow;132000;33000;;;;;;;;;342;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20359;86379;21400;Orlen/Circle K - trasa A4/S19;DIESEL;34.35;623;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;306;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20372;87048;24704;Orlen/Circle K - trasa A4/S19;DIESEL;39.40;627;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;307;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20385;87823;14921;Czesciowe tankowanie ON;DIESEL;23.95;623;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;308;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20403;88619;29894;Orlen/Circle K - trasa A4/S19;DIESEL;45.85;652;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;309;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20404;88680;162000;;;;;;;;;INSURANCE;OC + AC;Allianz;ALZ/GLF/2025/884;20768;true;;;;;;;;;;;;;;;343;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20415;89354;30136;Orlen/Circle K - trasa A4/S19;DIESEL;46.08;654;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;310;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20431;89941;20910;Orlen/Circle K - trasa A4/S19;DIESEL;32.17;650;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;311;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20447;90756;29227;Orlen/Circle K - trasa A4/S19;DIESEL;46.54;628;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;312;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20461;91558;29516;Orlen/Circle K - trasa A4/S19;DIESEL;43.47;679;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;313;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20479;92155;21940;Orlen/Circle K - trasa A4/S19;DIESEL;32.36;678;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;314;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20491;92758;25186;Orlen/Circle K - trasa A4/S19;DIESEL;37.93;664;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;315;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20494;92872;9200;;;;;;;;;OTHER;Dolanie AdBlue (10 l) + antyzel;;;;;;;;;;;;;;;;;;;344;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20509;93445;26739;Orlen/Circle K - trasa A4/S19;DIESEL;40.33;663;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;316;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20526;94104;26405;Orlen/Circle K - trasa A4/S19;DIESEL;39.41;670;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;317;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20539;94910;26548;Orlen/Circle K - trasa A4/S19;DIESEL;40.78;651;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;318;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20551;95662;14560;Czesciowe tankowanie ON;DIESEL;22.06;660;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;319;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20565;96210;118000;Wymuszona regeneracja DPF + olej 0W-20;;;;;;;;SERVICE;Czujnik roznicy cisnien DPF + wymiana oleju;;;;;;;OIL_FILTERS;VAG Spec Rzeszow;72000;46000;20930;112200;;;;;;;345;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20569;96366;25886;Orlen/Circle K - trasa A4/S19;DIESEL;39.28;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;320;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20585;97001;23409;Orlen/Circle K - trasa A4/S19;DIESEL;36.07;649;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;321;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20602;97691;22278;Orlen/Circle K - trasa A4/S19;DIESEL;33.40;667;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;322;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20621;98405;24715;Orlen/Circle K - trasa A4/S19;DIESEL;38.20;647;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;323;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20636;99086;25337;Orlen/Circle K - trasa A4/S19;DIESEL;39.16;647;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;324;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20643;99455;9900;;;;;;;;;INSPECTION;Badanie techniczne SKP;;;;;SKP Stacja Rzeszow;21008;;;;;;;;;;;;Przeglad SKP Golf~21001~09:00;346;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20648;99718;20192;Orlen/Circle K - trasa A4/S19;DIESEL;30.97;652;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;325;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20662;100493;24607;Orlen/Circle K - trasa A4/S19;DIESEL;37.51;656;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;326;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20675;101074;19678;Orlen/Circle K - trasa A4/S19;DIESEL;29.86;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;327;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20689;101687;20434;Orlen/Circle K - trasa A4/S19;DIESEL;30.59;668;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;328;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20704;102395;25639;Orlen/Circle K - trasa A4/S19;DIESEL;38.44;667;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;329;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20721;102993;13380;Czesciowe tankowanie ON;DIESEL;20.00;669;50.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;330;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20733;103684;22390;Orlen/Circle K - trasa A4/S19;DIESEL;33.17;675;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;331;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20746;104484;27362;Orlen/Circle K - trasa A4/S19;DIESEL;41.52;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;332;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20764;105245;29795;Orlen/Circle K - trasa A4/S19;DIESEL;44.67;667;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;333;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;EXPENSE;20767;105403;169000;;;;;;;;;INSURANCE;OC + AC;PZU;PZU/GLF/2026/6102;21131;true;;;;;;;;;;;;;;;347;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20777;105928;22859;Orlen/Circle K - trasa A4/S19;DIESEL;34.22;668;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;334;;;
+Volkswagen;Golf;RZ 492GF;2020;64200;REFUELING;20791;106713;32592;Orlen/Circle K - trasa A4/S19;DIESEL;48.50;672;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;335;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19728;92500;11508;Start historii - pelna butla LPG;LPG;38.10;302;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;148;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19728;92500;30240;Start historii - pelny bak Pb95 na rozruch;PETROL_95;48.00;630;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;149;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19742;92933;12516;Shell/BP - dojazdy do pracy;LPG;39.36;318;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;150;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19755;93315;12166;Shell/BP - dojazdy do pracy;LPG;39.50;308;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;151;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19766;93683;10280;Shell/BP - dojazdy do pracy;LPG;34.04;302;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;152;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19780;94025;9905;Shell/BP - dojazdy do pracy;LPG;31.05;319;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;153;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19791;94367;9271;Shell/BP - dojazdy do pracy;LPG;31.64;293;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;154;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19791;94367;12072;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;19.44;621;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;155;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;19796;94514;9900;Dodatkowy przeglad butli LPG - OK;;;;;;;;INSPECTION;Badanie techniczne SKP (z LPG);;;;;SKP Autotest Rzeszow;20161;;;;;;;;;;;;;259;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19804;94749;9835;Shell/BP - dojazdy do pracy;LPG;34.15;288;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;156;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19814;95072;7665;Shell/BP - dojazdy do pracy;LPG;26.16;293;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;157;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19823;95398;8057;Shell/BP - dojazdy do pracy;LPG;27.22;296;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;158;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;19835;95675;189000;;;;;;;;;INSURANCE;OC + AC;Warta;WRT/OCT/2024/991;20199;true;;;;;;;;;;;;;;;260;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19837;95721;7572;Shell/BP - dojazdy do pracy;LPG;25.58;296;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;159;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19848;96052;8974;Shell/BP - dojazdy do pracy;LPG;30.42;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;160;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19848;96052;18368;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;28.70;640;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;161;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19861;96419;9452;Shell/BP - dojazdy do pracy;LPG;32.37;292;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;162;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19873;96805;9927;Shell/BP - dojazdy do pracy;LPG;34.59;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;163;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;19882;97030;82000;Olej 5W-30, filtr fazy cieklej i lotnej LPG, regulacja mapy;;;;;;;;SERVICE;Serwis olejowy + filtry LPG;;;;;;;OIL_FILTERS;AutoGas Serwis;52000;30000;;;;;;;;;261;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19886;97130;5058;Czesciowe dotankowanie LPG;LPG;18.00;281;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;164;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19896;97494;7788;Shell/BP - dojazdy do pracy;LPG;27.52;283;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;165;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19906;97848;7892;Shell/BP - dojazdy do pracy;LPG;28.39;278;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;166;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19906;97848;15631;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;23.72;659;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;167;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19919;98278;9379;Shell/BP - dojazdy do pracy;LPG;32.68;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;168;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19933;98660;8845;Shell/BP - dojazdy do pracy;LPG;31.59;280;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;169;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19947;99029;9425;Shell/BP - dojazdy do pracy;LPG;31.84;296;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;170;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19961;99389;8023;Pominiete poprzednie tankowanie - zgubiony paragon;LPG;28.15;285;42.0;0.0;true;true;;;;;;;;;;;;;;;;;;;;;171;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19975;99737;8872;Shell/BP - dojazdy do pracy;LPG;31.46;282;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;172;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19975;99737;11894;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;19.00;626;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;173;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;19978;99841;145000;Wyciek plynu chlodniczego - typowa usterka EA211;;;;;;;;SERVICE;Pompa wody i obudowa termostatu;;;;;;;ENGINE;VAG Spec Rzeszow;89000;56000;;;;;;;;;262;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;19986;100120;9069;Shell/BP - dojazdy do pracy;LPG;31.60;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;174;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20000;100533;12240;Shell/BP - dojazdy do pracy;LPG;38.37;319;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;175;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20012;100955;10370;Shell/BP - dojazdy do pracy;LPG;32.92;315;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;176;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20026;101347;10379;Shell/BP - dojazdy do pracy;LPG;34.14;304;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;177;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20036;101662;9678;Shell/BP - dojazdy do pracy;LPG;31.22;310;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;178;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20036;101662;16815;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;26.07;645;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;179;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20046;102092;7824;Czesciowe dotankowanie LPG;LPG;25.24;310;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;180;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20046;102092;4900;;;;;;;;;OTHER;Plyn zimowy i wycieraczki Bosch;;;;;;;;;;;;;;;;;;;263;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20056;102513;11826;Shell/BP - dojazdy do pracy;LPG;38.90;304;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;181;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20068;102912;11367;Shell/BP - dojazdy do pracy;LPG;37.27;305;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;182;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20078;103306;11457;Shell/BP - dojazdy do pracy;LPG;36.84;311;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;183;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20092;103718;11968;Shell/BP - dojazdy do pracy;LPG;39.50;303;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;184;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20092;103718;14744;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;24.37;605;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;185;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20103;104110;10795;Shell/BP - dojazdy do pracy;LPG;34.38;314;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;186;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20116;104420;9619;Shell/BP - dojazdy do pracy;LPG;30.44;316;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;187;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20128;104743;9123;Shell/BP - dojazdy do pracy;LPG;28.78;317;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;188;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20142;105166;12245;Shell/BP - dojazdy do pracy;LPG;39.50;310;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;189;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20155;105509;9830;Shell/BP - dojazdy do pracy;LPG;33.55;293;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;190;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20155;105509;12273;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;19.70;623;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;191;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20159;105623;16200;;;;;;;;;INSPECTION;Badanie techniczne SKP (z LPG);;;;;SKP Autotest Rzeszow;20524;;;;;;;;;;;;;264;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20168;105880;10266;Shell/BP - dojazdy do pracy;LPG;34.80;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;192;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20177;106294;9599;Shell/BP - dojazdy do pracy;LPG;34.16;281;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;193;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20189;106634;8746;Shell/BP - dojazdy do pracy;LPG;29.85;293;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;194;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20198;106881;178000;;;;;;;;;INSURANCE;OC + AC;Warta;WRT/OCT/2025/442;20562;true;;;;;;;;;;;;;;;265;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20203;107018;6204;Czesciowe dotankowanie LPG;LPG;21.32;291;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;195;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20215;107448;9591;Shell/BP - dojazdy do pracy;LPG;34.01;282;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;196;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20215;107448;14770;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;23.37;632;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;197;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20228;107888;10805;Shell/BP - dojazdy do pracy;LPG;38.59;280;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;198;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20237;108228;128000;Zestaw TRW + wymiana plynu hamulcowego;;;;;;;;SERVICE;Tarcze i klocki tyl;;;;;;;BRAKES;MotoSerwis Krakowska;86000;42000;;;;;;;;;266;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20239;108304;9881;Shell/BP - dojazdy do pracy;LPG;33.61;294;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;199;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20250;108614;6965;Shell/BP - dojazdy do pracy;LPG;23.53;296;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;200;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20263;109049;10947;Shell/BP - dojazdy do pracy;LPG;37.11;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;201;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20275;109447;9006;Shell/BP - dojazdy do pracy;LPG;30.53;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;202;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20275;109447;15085;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;23.28;648;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;203;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20286;109805;9241;Shell/BP - dojazdy do pracy;LPG;31.22;296;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;204;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20298;110174;8772;Shell/BP - dojazdy do pracy;LPG;31.44;279;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;205;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20309;110605;10336;Shell/BP - dojazdy do pracy;LPG;35.64;290;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;206;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20314;110750;96000;Wypadanie zaplonow na LPG pod obciazeniem;;;;;;;;SERVICE;Swiece zaplonowe + cewka nr 3;;;;;;;ENGINE;AutoGas Serwis;61000;35000;;;;;;;;;267;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20321;110953;7783;Shell/BP - dojazdy do pracy;LPG;27.60;282;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;207;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20334;111347;10331;Shell/BP - dojazdy do pracy;LPG;35.38;292;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;208;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20334;111347;12261;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;19.40;632;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;209;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20346;111660;7704;Shell/BP - dojazdy do pracy;LPG;27.32;282;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;210;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20355;112090;7108;Czesciowe dotankowanie LPG;LPG;24.68;288;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;211;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20368;112501;11273;Shell/BP - dojazdy do pracy;LPG;36.13;312;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;212;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20372;112617;42000;;;;;;;;;SERVICE;Odgrzybianie i nabicie klimatyzacji;;;;;;;AIR_CONDITIONING;KlimaAuto Rzeszow;18000;24000;;;;;;;;;268;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20382;112908;12011;Shell/BP - dojazdy do pracy;LPG;37.89;317;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;213;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20395;113227;9137;Shell/BP - dojazdy do pracy;LPG;29.38;311;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;214;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20395;113227;20007;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;31.96;626;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;215;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20404;113648;12048;Shell/BP - dojazdy do pracy;LPG;39.50;305;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;216;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20416;114000;9939;Pominiete poprzednie tankowanie - zgubiony paragon;LPG;32.91;302;42.0;0.0;true;true;;;;;;;;;;;;;;;;;;;;;217;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20425;114393;12364;Shell/BP - dojazdy do pracy;LPG;39.50;313;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;218;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20436;114813;11683;Shell/BP - dojazdy do pracy;LPG;37.09;315;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;219;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20449;115169;9926;Shell/BP - dojazdy do pracy;LPG;31.61;314;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;220;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20449;115169;16275;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;26.68;610;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;221;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20461;115515;9653;Shell/BP - dojazdy do pracy;LPG;31.14;310;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;222;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20473;115890;11660;Shell/BP - dojazdy do pracy;LPG;36.90;316;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;223;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20484;116240;9518;Shell/BP - dojazdy do pracy;LPG;30.41;313;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;224;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20497;116626;11715;Shell/BP - dojazdy do pracy;LPG;37.79;310;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;225;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20500;116723;58000;Slaby rozruch przy -14 C;;;;;;;;SERVICE;Akumulator AGM 70Ah;;;;;;;ELECTRICS_BATTERY;Akumulatory Rzeszow;52000;6000;;;;;;;;;269;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20509;117013;7129;Czesciowe dotankowanie LPG;LPG;22.49;317;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;226;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20509;117013;12415;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;19.49;637;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;227;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20522;117414;10507;Shell/BP - dojazdy do pracy;LPG;36.61;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;228;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20522;117414;16200;;;;;;;;;INSPECTION;Badanie techniczne SKP (z LPG);;;;;SKP Autotest Rzeszow;20887;;;;;;;;;;;;Przeglad techniczny Octavii~20880~08:30;270;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20531;117825;9838;Shell/BP - dojazdy do pracy;LPG;35.26;279;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;229;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20544;118262;11336;Shell/BP - dojazdy do pracy;LPG;39.50;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;230;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20554;118662;9198;Shell/BP - dojazdy do pracy;LPG;32.16;286;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;231;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20561;118834;185000;;;;;;;;;INSURANCE;OC + AC + Assistance;Link4;L4/OCT/2026/7712;20925;true;;;;;;;;;;;;;;Koniec polisy Octavia~20918~09:00;271;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20568;119007;8423;Shell/BP - dojazdy do pracy;LPG;30.19;279;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;232;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20568;119007;14448;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;22.33;647;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;233;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20577;119410;10120;Shell/BP - dojazdy do pracy;LPG;35.26;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;234;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20588;119826;9573;Shell/BP - dojazdy do pracy;LPG;32.45;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;235;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20599;120264;11178;Shell/BP - dojazdy do pracy;LPG;39.50;283;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;236;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20610;120697;10849;Shell/BP - dojazdy do pracy;LPG;37.67;288;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;237;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20619;121126;10625;Shell/BP - dojazdy do pracy;LPG;37.28;285;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;238;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20619;121126;20187;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;30.04;672;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;239;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20626;121332;289000;Pasek rozrzadu, rolki, olej 5W-30, serwis LPG;;;;;;;;SERVICE;Kompletny rozrzad + olej + filtry LPG;;;;;;;OIL_FILTERS;VAG Spec Rzeszow;189000;100000;20991;144500;;;;;;;272;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20633;121537;10549;Shell/BP - dojazdy do pracy;LPG;35.76;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;240;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20644;121870;8011;Shell/BP - dojazdy do pracy;LPG;28.01;286;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;241;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20657;122211;5148;Czesciowe dotankowanie LPG;LPG;18.00;286;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;242;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20670;122618;9950;Shell/BP - dojazdy do pracy;LPG;34.43;289;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;243;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20670;122618;11500;;;;;;;;;OTHER;Myjnia + parking lotnisko Jasionka;;;;;;;;;;;;;;;;;;;273;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20679;122987;8587;Shell/BP - dojazdy do pracy;LPG;29.11;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;244;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20679;122987;15090;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;22.59;668;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;245;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20689;123313;7634;Shell/BP - dojazdy do pracy;LPG;26.60;287;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;246;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20703;123727;8895;Shell/BP - dojazdy do pracy;LPG;31.88;279;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;247;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20714;124163;9903;Shell/BP - dojazdy do pracy;LPG;33.57;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;248;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20724;124572;9977;Shell/BP - dojazdy do pracy;LPG;33.82;295;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;249;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20736;124921;9781;Shell/BP - dojazdy do pracy;LPG;32.07;305;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;250;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20736;124921;19345;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;29.67;652;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;251;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20748;125302;9049;Shell/BP - dojazdy do pracy;LPG;29.38;308;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;252;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20760;125725;12364;Shell/BP - dojazdy do pracy;LPG;39.50;313;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;253;;;
+Skoda;Octavia;RZ 814LG;2019;92500;EXPENSE;20764;125905;19500;;;;;;;;;OTHER;Dywaniki gumowe na zime;;;;;;;;;;;;;;;;;;;274;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20769;126129;11468;Shell/BP - dojazdy do pracy;LPG;36.64;313;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;254;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20778;126540;10754;Shell/BP - dojazdy do pracy;LPG;35.26;305;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;255;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20790;126873;9884;Shell/BP - dojazdy do pracy;LPG;32.73;302;42.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;256;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20790;126873;12031;Dotankowanie Pb95 (rozruch + dotrysk TSI);PETROL_95;18.71;643;50.0;0.0;true;false;;;;;;;;;;;;;;;;;;;;;257;;;
+Skoda;Octavia;RZ 814LG;2019;92500;REFUELING;20800;127215;6813;Czesciowe dotankowanie LPG;LPG;22.41;304;42.0;0.0;false;false;;;;;;;;;;;;;;;;;;;;;258;;;

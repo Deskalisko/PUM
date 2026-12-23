@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -112,7 +113,24 @@ fun CalculatorScreen(vm: AppViewModel, onBack: () -> Unit) {
                 VehicleRangeEngine.evaluate(activeVehicle, entries, maxOdometer, window)
             }
 
-            val manualOverrides = remember(activeVehicle.id, window) { mutableStateMapOf<Long, Double>() }
+            val manualOverrides = rememberSaveable(
+                activeVehicle.id,
+                window,
+                saver = listSaver(
+                    save = { map -> map.entries.flatMap { listOf(it.key.toString(), it.value.toString()) } },
+                    restore = { flat ->
+                        mutableStateMapOf<Long, Double>().apply {
+                            flat.chunked(2).forEach { chunk ->
+                                if (chunk.size == 2) {
+                                    val k = chunk[0].toLongOrNull()
+                                    val v = chunk[1].toDoubleOrNull()
+                                    if (k != null && v != null) put(k, v)
+                                }
+                            }
+                        }
+                    }
+                )
+            ) { mutableStateMapOf<Long, Double>() }
             var odometerText by rememberSaveable(activeVehicle.id, maxOdometer) { mutableStateOf(maxOdometer.toString()) }
             val consumptionTexts = remember(activeVehicle.id, window, baseSnapshot) {
                 mutableStateMapOf<Long, String>().apply {

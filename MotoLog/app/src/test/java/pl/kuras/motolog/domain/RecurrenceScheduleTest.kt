@@ -212,4 +212,42 @@ class RecurrenceScheduleTest {
         )
         assertEquals("co 2 lata", RecurrenceSchedule.describe(every2Years))
     }
+
+    @Test
+    fun activeForForecastKeepsSeparateSeriesWithSameTotal() {
+        val lease1 = leasingEntry(
+            start = LocalDate.of(2026, 1, 10),
+            recurrence = Recurrence.MONTHLY,
+            installmentNo = 1,
+            installmentsTotal = 24
+        ).copy(id = 10L)
+        val lease2 = leasingEntry(
+            start = LocalDate.of(2026, 2, 10),
+            recurrence = Recurrence.MONTHLY,
+            installmentNo = 2,
+            installmentsTotal = 24
+        ).copy(id = 11L)
+        val insurancePlan = leasingEntry(
+            start = LocalDate.of(2026, 1, 15),
+            recurrence = Recurrence.MONTHLY,
+            installmentNo = 1,
+            installmentsTotal = 24
+        ).copy(
+            id = 20L,
+            expense = ExpenseDetail(
+                category = ExpenseCategory.LEASING,
+                name = "Raty OC/AC",
+                leasing = LeasingInfo(
+                    installmentNo = 1,
+                    installmentsTotal = 24,
+                    nextDate = LocalDate.of(2026, 2, 15).toEpochDay(),
+                    recurrence = Recurrence.MONTHLY,
+                    intervalMonths = 1
+                )
+            )
+        )
+
+        val active = RecurrenceSchedule.activeForForecast(listOf(lease1, lease2, insurancePlan))
+        assertEquals(setOf(11L, 20L), active.map { it.id }.toSet())
+    }
 }
