@@ -1,8 +1,11 @@
 package pl.kuras.motolog.ui
 
+import android.content.ActivityNotFoundException
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,7 +18,11 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +30,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
@@ -38,6 +47,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -47,14 +57,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -68,6 +82,7 @@ import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
+import pl.kuras.motolog.ui.components.BackupReminderDialog
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.PermissionCheckDialog
 import pl.kuras.motolog.ui.components.ShortcutVehiclePickerDialog
@@ -90,10 +105,10 @@ import pl.kuras.motolog.ui.screen.ExpenseFormScreen
 import pl.kuras.motolog.ui.screen.FuelFormScreen
 import pl.kuras.motolog.ui.screen.HistoryScreen
 import pl.kuras.motolog.ui.screen.HomeScreen
+import pl.kuras.motolog.ui.screen.MoreCategory
+import pl.kuras.motolog.ui.screen.MoreDetailScreen
 import pl.kuras.motolog.ui.screen.MoreScreen
 import pl.kuras.motolog.ui.screen.OnboardingScreen
-import pl.kuras.motolog.ui.screen.RemindersScreen
-import pl.kuras.motolog.ui.screen.SettingsScreen
 import pl.kuras.motolog.ui.screen.EmptyGarageScreen
 import pl.kuras.motolog.ui.screen.VehicleFormScreen
 import pl.kuras.motolog.widget.LaunchRequest
@@ -110,12 +125,14 @@ object Routes {
     const val EXPENSE = "expense/{category}?entryId={entryId}"
     const val VEHICLE = "vehicle?vehicleId={vehicleId}"
     const val SETTINGS = "settings"
+    const val MORE_DETAIL = "more_detail/{category}"
     const val TUTORIAL = "tutorial"
 
     fun fuel(entryId: Long? = null, autoScan: Boolean = false): String =
         "fuel?entryId=" + (entryId ?: -1L) + "&autoScan=" + autoScan
     fun expense(category: ExpenseCategory, entryId: Long? = null): String = "expense/" + category.name + "?entryId=" + (entryId ?: -1L)
     fun vehicle(vehicleId: Long? = null): String = "vehicle?vehicleId=" + (vehicleId ?: -1L)
+    fun moreDetail(category: MoreCategory): String = "more_detail/${category.name}"
 }
 
 private val mainTabRoutes = setOf(Routes.HOME, Routes.HISTORY, Routes.ANALYTICS, Routes.REMINDERS, Routes.MORE)
@@ -216,8 +233,28 @@ private fun MainNavigation(
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val activeVehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val showPermissionCheck by vm.showPermissionCheck.collectAsStateWithLifecycle()
+    val showBackupReminder by vm.showBackupReminder.collectAsStateWithLifecycle()
+    val autoBackupInProgress by vm.autoBackupInProgress.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val backupExportOkMsg = tr("Wyeksportowano dane do CSV.", "Data exported to CSV.")
+    val backupExportErrMsg = tr("Nie udało się zapisać pliku CSV.", "Could not save CSV file.")
+    val noFileSaverMsg = tr("Brak aplikacji do zapisu pliku.", "No file saver app found.")
+    val backupExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val ok = runCatching {
+                    val csv = vm.buildCsv(null)
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
+                        ?: error("Output stream unavailable")
+                }.isSuccess
+                vm.showMessage(if (ok) backupExportOkMsg else backupExportErrMsg)
+            }
+        }
+    }
 
     fun openLaunchTarget(target: LaunchTarget) {
         when (target) {
@@ -292,7 +329,7 @@ private fun MainNavigation(
                     NavigationBarItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text(tr("Start", "Home")) }, colors = navColors)
                     NavigationBarItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text(tr("Historia", "History")) }, colors = navColors, modifier = Modifier.tutorialTarget("target_tab_history"))
                     NavigationBarItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = navColors, modifier = Modifier.tutorialTarget("target_tab_analytics"))
-                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = navColors, modifier = Modifier.tutorialTarget("target_tab_more"))
+                    NavigationBarItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Settings), contentDescription = null) }, label = { Text(tr("Ustawienia", "Settings")) }, colors = navColors, modifier = Modifier.tutorialTarget("target_tab_more"))
                 }
             }
         },
@@ -339,7 +376,7 @@ private fun MainNavigation(
                     NavigationRailItem(selected = currentRoute == Routes.HOME, onClick = { navController.navigate(Routes.HOME) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Home), contentDescription = null) }, label = { Text(tr("Start", "Home")) }, colors = railColors)
                     NavigationRailItem(selected = currentRoute == Routes.HISTORY, onClick = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.History), contentDescription = null) }, label = { Text(tr("Historia", "History")) }, colors = railColors, modifier = Modifier.tutorialTarget("target_tab_history"))
                     NavigationRailItem(selected = currentRoute == Routes.ANALYTICS, onClick = { navController.navigate(Routes.ANALYTICS) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.BarChart), contentDescription = null) }, label = { Text(tr("Analizy", "Analytics")) }, colors = railColors, modifier = Modifier.tutorialTarget("target_tab_analytics"))
-                    NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.MoreVert), contentDescription = null) }, label = { Text(tr("Więcej", "More")) }, colors = railColors, modifier = Modifier.tutorialTarget("target_tab_more"))
+                    NavigationRailItem(selected = currentRoute == Routes.MORE, onClick = { navController.navigate(Routes.MORE) { launchSingleTop = true } }, icon = { Icon(painterResource(MotoIcons.Settings), contentDescription = null) }, label = { Text(tr("Ustawienia", "Settings")) }, colors = railColors, modifier = Modifier.tutorialTarget("target_tab_more"))
                 }
                 VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             }
@@ -432,12 +469,17 @@ private fun MainNavigation(
                         onDrillDownToHistory = { preset ->
                             pendingHistoryPreset = preset
                             navController.navigate(Routes.HISTORY) { launchSingleTop = true }
-                        }
+                        },
+                        onEditEntry = { entry -> editEntry(entry) }
                     )
                 }
                 composable(Routes.REMINDERS) {
-                    RemindersScreen(
+                    MoreDetailScreen(
                         vm = vm,
+                        category = MoreCategory.NOTIFICATIONS,
+                        showBack = true,
+                        onBack = { navController.popBackStack() },
+                        onOpenTutorial = { showTutorialOverlay = true },
                         onOpenExpense = { entryId, category ->
                             navController.navigate(Routes.expense(category, entryId))
                         }
@@ -446,8 +488,25 @@ private fun MainNavigation(
                 composable(Routes.MORE) {
                     MoreScreen(
                         vm = vm,
-                        onOpenReminders = { navController.navigate(Routes.REMINDERS) },
-                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenCategory = { category ->
+                            navController.navigate(Routes.moreDetail(category))
+                        },
+                        onOpenTutorial = { showTutorialOverlay = true },
+                        onOpenExpense = { entryId, category ->
+                            navController.navigate(Routes.expense(category, entryId))
+                        }
+                    )
+                }
+                composable(
+                    Routes.MORE_DETAIL,
+                    arguments = listOf(navArgument("category") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val category = MoreCategory.fromName(backStackEntry.arguments?.getString("category"))
+                    MoreDetailScreen(
+                        vm = vm,
+                        category = category,
+                        showBack = true,
+                        onBack = { navController.popBackStack() },
                         onOpenTutorial = { showTutorialOverlay = true },
                         onOpenExpense = { entryId, category ->
                             navController.navigate(Routes.expense(category, entryId))
@@ -467,7 +526,16 @@ private fun MainNavigation(
                     )
                 }
                 composable(Routes.SETTINGS) {
-                    SettingsScreen(vm = vm, onOpenTutorial = { showTutorialOverlay = true })
+                    MoreDetailScreen(
+                        vm = vm,
+                        category = MoreCategory.DATA,
+                        showBack = true,
+                        onBack = { navController.popBackStack() },
+                        onOpenTutorial = { showTutorialOverlay = true },
+                        onOpenExpense = { entryId, category ->
+                            navController.navigate(Routes.expense(category, entryId))
+                        }
+                    )
                 }
                 composable(Routes.CALCULATOR) {
                     CalculatorScreen(vm = vm, onBack = { navController.popBackStack() })
@@ -540,6 +608,54 @@ private fun MainNavigation(
             onOpenNotifications = { Notifications.openNotificationSettings(context) },
             onDismiss = { neverShowAgain -> vm.dismissPermissionCheck(neverShowAgain) }
         )
+    }
+
+    if (showBackupReminder && !showPermissionCheck && !showTutorialOverlay && pendingShortcutTarget == null) {
+        BackupReminderDialog(
+            onExportCsv = {
+                try {
+                    backupExportLauncher.launch("motolog_backup_${java.time.LocalDate.now()}.csv")
+                } catch (_: ActivityNotFoundException) {
+                    vm.showMessage(noFileSaverMsg)
+                }
+            },
+            onOpenSettings = {
+                navController.navigate(Routes.moreDetail(MoreCategory.DATA)) { launchSingleTop = true }
+            },
+            onDismiss = { neverShowAgain -> vm.dismissBackupReminder(neverShowAgain) }
+        )
+    }
+
+    if (autoBackupInProgress) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { /* Block interactions while automatic backup writes the CSV snapshot */ },
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+                    Text(
+                        tr("Tworzenie kopii zapasowej…", "Creating backup…"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
     }
 
     pendingShortcutTarget?.let { target ->
