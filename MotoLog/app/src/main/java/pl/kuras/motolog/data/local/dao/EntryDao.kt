@@ -28,6 +28,14 @@ interface EntryDao {
     @Query("SELECT * FROM entry ORDER BY date ASC, id ASC")
     suspend fun getAll(): List<EntryWithDetails>
 
+    @Transaction
+    @Query("SELECT * FROM entry WHERE vehicleId = :vehicleId ORDER BY date ASC, id ASC")
+    suspend fun getByVehicle(vehicleId: Long): List<EntryWithDetails>
+
+    @Transaction
+    @Query("SELECT * FROM entry WHERE vehicleId IN (:vehicleIds) ORDER BY date ASC, id ASC")
+    suspend fun getByVehicles(vehicleIds: List<Long>): List<EntryWithDetails>
+
     @Insert
     suspend fun insert(entry: EntryEntity): Long
 

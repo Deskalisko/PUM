@@ -16,6 +16,9 @@ interface PowerSourceDao {
     @Query("SELECT * FROM power_source WHERE vehicleId = :vehicleId ORDER BY id")
     suspend fun getByVehicle(vehicleId: Long): List<PowerSourceEntity>
 
+    @Query("SELECT * FROM power_source ORDER BY id")
+    suspend fun getAll(): List<PowerSourceEntity>
+
     @Query("SELECT * FROM power_source WHERE id = :id")
     suspend fun getById(id: Long): PowerSourceEntity?
 

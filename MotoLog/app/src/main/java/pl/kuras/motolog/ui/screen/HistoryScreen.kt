@@ -554,8 +554,6 @@ fun HistoryScreen(
     }
 }
 
-private fun trText(pl: String, en: String, isEn: Boolean): String = if (isEn) en else pl
-
 @Composable
 private fun HistoryFiltersBar(
     filterState: HistoryFilterState,

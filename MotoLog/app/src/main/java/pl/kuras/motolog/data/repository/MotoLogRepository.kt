@@ -1,12 +1,8 @@
 package pl.kuras.motolog.data.repository
 
 import androidx.room.withTransaction
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import pl.kuras.motolog.data.local.MotoLogDatabase
 import pl.kuras.motolog.data.local.entity.EntryEntity
 import pl.kuras.motolog.data.local.entity.ExpenseEntity
@@ -47,10 +43,9 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
     private val otherDao = db.otherDao()
     private val reminderDao = db.reminderDao()
 
-    val vehicles: Flow<List<Vehicle>> = vehicleDao.observeAll().mapLatest { list ->
-        coroutineScope {
-            list.map { entity -> async { entity.toDomain(powerSourceDao.getByVehicle(entity.id)) } }.awaitAll()
-        }
+    val vehicles: Flow<List<Vehicle>> = vehicleDao.observeAll().map { list ->
+        val sourcesByVehicle = powerSourceDao.getAll().groupBy { it.vehicleId }
+        list.map { entity -> entity.toDomain(sourcesByVehicle[entity.id].orEmpty()) }
     }
 
     fun entries(vehicleId: Long): Flow<List<Entry>> =
@@ -65,14 +60,24 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
     suspend fun vehicle(id: Long): Vehicle? =
         vehicleDao.getById(id)?.let { it.toDomain(powerSourceDao.getByVehicle(id)) }
 
-    suspend fun vehiclesOnce(): List<Vehicle> =
-        vehicleDao.getAll().map { it.toDomain(powerSourceDao.getByVehicle(it.id)) }
+    suspend fun vehiclesOnce(): List<Vehicle> {
+        val sourcesByVehicle = powerSourceDao.getAll().groupBy { it.vehicleId }
+        return vehicleDao.getAll().map { entity -> entity.toDomain(sourcesByVehicle[entity.id].orEmpty()) }
+    }
 
     suspend fun powerSources(vehicleId: Long): List<PowerSource> =
         powerSourceDao.getByVehicle(vehicleId).map { it.toDomain() }
 
     suspend fun entriesOnce(): List<Entry> =
         entryDao.getAll().map { it.toDomain() }
+
+    suspend fun entriesForVehicleOnce(vehicleId: Long): List<Entry> =
+        entryDao.getByVehicle(vehicleId).map { it.toDomain() }
+
+    suspend fun entriesForVehiclesOnce(vehicleIds: Set<Long>): List<Entry> {
+        if (vehicleIds.isEmpty()) return emptyList()
+        return entryDao.getByVehicles(vehicleIds.toList()).map { it.toDomain() }
+    }
 
     suspend fun remindersOnce(): List<Reminder> =
         reminderDao.getAll().map { it.toDomain() }

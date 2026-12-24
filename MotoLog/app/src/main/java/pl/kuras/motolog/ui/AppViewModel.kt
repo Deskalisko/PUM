@@ -104,18 +104,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val accessibility: StateFlow<AccessibilitySettings> = settings.accessibility
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AccessibilitySettings())
 
-    init {
-        viewModelScope.launch {
-            combine(vehicles, activeId) { list, id -> list to id }.collect { pair ->
-                val list = pair.first
-                val id = pair.second
-                if (id == null && list.isNotEmpty()) {
-                    settings.setActiveVehicle(list.first().id)
-                }
-            }
-        }
-    }
-
     fun selectVehicle(id: Long) {
         viewModelScope.launch { settings.setActiveVehicle(id) }
     }
@@ -134,8 +122,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val app = getApplication<Application>()
             val existingPhoto = vehicles.value.firstOrNull { it.id == id }?.photoPath
-            repository.entriesOnce()
-                .filter { it.vehicleId == id }
+            repository.entriesForVehicleOnce(id)
                 .flatMap { it.reminders }
                 .forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteVehicle(id)
@@ -362,7 +349,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun buildCsv(vehicleIds: Set<Long>?): String {
         val vehicles = repository.vehiclesOnce().filter { vehicleIds == null || it.id in vehicleIds }
         val ids = vehicles.map { it.id }.toSet()
-        val entries = repository.entriesOnce().filter { it.vehicleId in ids }
+        val entries = if (vehicleIds == null) {
+            repository.entriesOnce()
+        } else {
+            repository.entriesForVehiclesOnce(ids)
+        }
         return CsvCodec.export(vehicles, entries)
     }
 

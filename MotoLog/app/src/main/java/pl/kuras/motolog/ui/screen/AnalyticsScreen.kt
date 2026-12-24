@@ -23,9 +23,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,12 +88,10 @@ import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -1036,12 +1031,6 @@ private fun CustomRangeSheet(
         )
     }
 }
-
-private fun epochDayToUtcMillis(epochDay: Long): Long =
-    LocalDate.ofEpochDay(epochDay).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-private fun utcMillisToEpochDay(millis: Long): Long =
-    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
 
 @Composable
 private fun ForecastTile(
