@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import pl.kuras.motolog.domain.logic.BackupPolicy
+import pl.kuras.motolog.domain.logic.BackupSettingsState
 import pl.kuras.motolog.domain.logic.PermissionCheckState
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
@@ -39,6 +41,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val permissionCheckDismissedKey = booleanPreferencesKey("permission_check_dismissed_forever")
     private val permissionCheckLastDayKey = longPreferencesKey("permission_check_last_day")
     private val permissionCheckLaunchesKey = intPreferencesKey("permission_check_launches")
+    private val backupReminderDismissedKey = booleanPreferencesKey("backup_reminder_dismissed_forever")
+    private val backupReminderLastDayKey = longPreferencesKey("backup_reminder_last_day")
+    private val autoBackupEnabledKey = booleanPreferencesKey("auto_backup_enabled")
+    private val autoBackupIntervalDaysKey = intPreferencesKey("auto_backup_interval_days")
+    private val autoBackupMaxCopiesKey = intPreferencesKey("auto_backup_max_copies")
+    private val autoBackupTreeUriKey = stringPreferencesKey("auto_backup_tree_uri")
+    private val autoBackupLastDayKey = longPreferencesKey("auto_backup_last_day")
+    private val autoBackupErrorKey = stringPreferencesKey("auto_backup_error")
 
     val activeVehicleId: Flow<Long?> = dataStore.data.map { it[activeVehicleKey] }
     val recentVehicleIds: Flow<List<Long>> = dataStore.data.map { prefs ->
@@ -56,6 +66,20 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             dismissedForever = prefs[permissionCheckDismissedKey] ?: false,
             lastPromptEpochDay = prefs[permissionCheckLastDayKey],
             launchesSincePrompt = prefs[permissionCheckLaunchesKey] ?: 0
+        )
+    }
+    val backupSettings: Flow<BackupSettingsState> = dataStore.data.map { prefs ->
+        BackupSettingsState(
+            reminderDismissedForever = prefs[backupReminderDismissedKey] ?: false,
+            reminderLastPromptEpochDay = prefs[backupReminderLastDayKey],
+            autoBackupEnabled = prefs[autoBackupEnabledKey] ?: false,
+            autoBackupIntervalDays = (prefs[autoBackupIntervalDaysKey] ?: BackupPolicy.DEFAULT_INTERVAL_DAYS)
+                .coerceAtLeast(1),
+            autoBackupMaxCopies = (prefs[autoBackupMaxCopiesKey] ?: BackupPolicy.DEFAULT_MAX_COPIES)
+                .coerceIn(BackupPolicy.MIN_MAX_COPIES, BackupPolicy.MAX_MAX_COPIES),
+            autoBackupTreeUri = prefs[autoBackupTreeUriKey],
+            autoBackupLastEpochDay = prefs[autoBackupLastDayKey],
+            autoBackupError = prefs[autoBackupErrorKey]
         )
     }
     val appLanguage: Flow<AppLanguage> = dataStore.data.map { prefs ->
@@ -185,6 +209,101 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             prefs[permissionCheckLaunchesKey] = 0
             if (neverShowAgain) {
                 prefs[permissionCheckDismissedKey] = true
+            }
+        }
+    }
+
+    suspend fun setPermissionPromptEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[permissionCheckDismissedKey] = !enabled
+            if (enabled) {
+                prefs[permissionCheckLaunchesKey] = 0
+            }
+        }
+    }
+
+    suspend fun recordBackupLaunch(todayEpochDay: Long): BackupSettingsState {
+        var result = BackupSettingsState()
+        dataStore.edit { prefs ->
+            val existingDay = prefs[backupReminderLastDayKey]
+            val effectiveDay = existingDay ?: todayEpochDay
+            if (existingDay == null) {
+                prefs[backupReminderLastDayKey] = effectiveDay
+            }
+            result = BackupSettingsState(
+                reminderDismissedForever = prefs[backupReminderDismissedKey] ?: false,
+                reminderLastPromptEpochDay = effectiveDay,
+                autoBackupEnabled = prefs[autoBackupEnabledKey] ?: false,
+                autoBackupIntervalDays = (prefs[autoBackupIntervalDaysKey] ?: BackupPolicy.DEFAULT_INTERVAL_DAYS)
+                    .coerceAtLeast(1),
+                autoBackupMaxCopies = (prefs[autoBackupMaxCopiesKey] ?: BackupPolicy.DEFAULT_MAX_COPIES)
+                    .coerceIn(BackupPolicy.MIN_MAX_COPIES, BackupPolicy.MAX_MAX_COPIES),
+                autoBackupTreeUri = prefs[autoBackupTreeUriKey],
+                autoBackupLastEpochDay = prefs[autoBackupLastDayKey],
+                autoBackupError = prefs[autoBackupErrorKey]
+            )
+        }
+        return result
+    }
+
+    suspend fun dismissBackupPrompt(todayEpochDay: Long, neverShowAgain: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[backupReminderLastDayKey] = todayEpochDay
+            if (neverShowAgain) {
+                prefs[backupReminderDismissedKey] = true
+            }
+        }
+    }
+
+    suspend fun setBackupReminderEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[backupReminderDismissedKey] = !enabled
+        }
+    }
+
+    suspend fun setAutoBackupEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[autoBackupEnabledKey] = enabled
+            if (!enabled) {
+                prefs.remove(autoBackupErrorKey)
+            }
+        }
+    }
+
+    suspend fun setAutoBackupIntervalDays(days: Int) {
+        dataStore.edit { prefs ->
+            prefs[autoBackupIntervalDaysKey] = days.coerceAtLeast(1)
+        }
+    }
+
+    suspend fun setAutoBackupMaxCopies(maxCopies: Int) {
+        dataStore.edit { prefs ->
+            prefs[autoBackupMaxCopiesKey] = maxCopies.coerceIn(
+                BackupPolicy.MIN_MAX_COPIES,
+                BackupPolicy.MAX_MAX_COPIES
+            )
+        }
+    }
+
+    suspend fun setAutoBackupTreeUri(uri: String?) {
+        dataStore.edit { prefs ->
+            if (uri.isNullOrBlank()) {
+                prefs.remove(autoBackupTreeUriKey)
+            } else {
+                prefs[autoBackupTreeUriKey] = uri
+                prefs.remove(autoBackupErrorKey)
+            }
+        }
+    }
+
+    suspend fun recordAutoBackupResult(todayEpochDay: Long?, error: String?) {
+        dataStore.edit { prefs ->
+            if (todayEpochDay != null && error == null) {
+                prefs[autoBackupLastDayKey] = todayEpochDay
+                prefs[backupReminderLastDayKey] = todayEpochDay
+                prefs.remove(autoBackupErrorKey)
+            } else if (error != null) {
+                prefs[autoBackupErrorKey] = error
             }
         }
     }

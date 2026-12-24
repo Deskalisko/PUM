@@ -3,6 +3,7 @@ package pl.kuras.motolog.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,12 +12,21 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.LocalTime
 import pl.kuras.motolog.MotoLogApp
 import pl.kuras.motolog.common.DateUtils
+import pl.kuras.motolog.data.repository.AutoBackupStorage
 import pl.kuras.motolog.data.repository.CsvImporter
 import pl.kuras.motolog.data.repository.SettingsRepository
+import pl.kuras.motolog.domain.logic.BackupPolicy
+import pl.kuras.motolog.domain.logic.BackupSettingsState
 import pl.kuras.motolog.domain.logic.CsvCodec
 import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
 import pl.kuras.motolog.domain.logic.OdometerStage
@@ -54,7 +64,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _showPermissionCheck = MutableStateFlow(false)
     val showPermissionCheck: StateFlow<Boolean> = _showPermissionCheck.asStateFlow()
+
+    private val _showBackupReminder = MutableStateFlow(false)
+    val showBackupReminder: StateFlow<Boolean> = _showBackupReminder.asStateFlow()
+
+    private val _autoBackupInProgress = MutableStateFlow(false)
+    val autoBackupInProgress: StateFlow<Boolean> = _autoBackupInProgress.asStateFlow()
+
+    private val backupMutex = Mutex()
     private var launchEvaluated = false
+
+    val permissionPromptEnabled: StateFlow<Boolean> = settings.permissionCheckState
+        .map { !it.dismissedForever }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backupSettings: StateFlow<BackupSettingsState> = settings.backupSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BackupSettingsState())
 
     val vehicles: StateFlow<List<Vehicle>> = combine(
         repository.vehicles,
@@ -365,13 +390,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     suspend fun buildCsv(vehicleIds: Set<Long>?): String {
-        val vehicles = repository.vehiclesOnce().filter { vehicleIds == null || it.id in vehicleIds }
-        val ids = vehicles.map { it.id }.toSet()
-        val entries = if (vehicleIds == null) {
-            repository.entriesOnce()
-        } else {
-            repository.entriesForVehiclesOnce(ids)
+        if (vehicleIds == null) {
+            val (vehicles, entries) = repository.exportSnapshot()
+            return CsvCodec.export(vehicles, entries)
         }
+        val vehicles = repository.vehiclesOnce().filter { it.id in vehicleIds }
+        val ids = vehicles.map { it.id }.toSet()
+        val entries = repository.entriesForVehiclesOnce(ids)
         return CsvCodec.export(vehicles, entries)
     }
 
@@ -417,6 +442,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (PermissionCheckPolicy.shouldShowPrompt(updated, hasMissingPermission, today)) {
                 _showPermissionCheck.value = true
             }
+            val backupState = settings.recordBackupLaunch(today)
+            val hasData = repository.vehiclesOnce().isNotEmpty()
+            if (BackupPolicy.shouldRunAutoBackup(backupState, hasData, today)) {
+                performAutoBackup(backupState, today, showSuccessMessage = true)
+            } else if (BackupPolicy.shouldShowReminderPrompt(backupState, hasData, today)) {
+                _showBackupReminder.value = true
+            }
         }
     }
 
@@ -424,6 +456,107 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _showPermissionCheck.value = false
         viewModelScope.launch {
             settings.dismissPermissionPrompt(DateUtils.todayEpochDay(), neverShowAgain)
+        }
+    }
+
+    fun setPermissionPromptEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setPermissionPromptEnabled(enabled)
+        }
+    }
+
+    fun dismissBackupReminder(neverShowAgain: Boolean) {
+        _showBackupReminder.value = false
+        viewModelScope.launch {
+            settings.dismissBackupPrompt(DateUtils.todayEpochDay(), neverShowAgain)
+        }
+    }
+
+    fun setBackupReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setBackupReminderEnabled(enabled)
+        }
+    }
+
+    fun setAutoBackupEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setAutoBackupEnabled(enabled)
+        }
+    }
+
+    fun setAutoBackupIntervalDays(days: Int) {
+        viewModelScope.launch {
+            settings.setAutoBackupIntervalDays(days)
+        }
+    }
+
+    fun setAutoBackupMaxCopies(maxCopies: Int) {
+        viewModelScope.launch {
+            settings.setAutoBackupMaxCopies(maxCopies)
+        }
+    }
+
+    fun setAutoBackupTreeUri(uri: String?) {
+        viewModelScope.launch {
+            settings.setAutoBackupTreeUri(uri)
+        }
+    }
+
+    fun runAutoBackupNow() {
+        viewModelScope.launch {
+            val state = settings.backupSettings.first()
+            val lang = appLanguage.value
+            if (state.autoBackupTreeUri.isNullOrBlank()) {
+                _message.value = tr(lang, "Najpierw wybierz folder zapisu.", "Choose a backup folder first.")
+                return@launch
+            }
+            if (repository.vehiclesOnce().isEmpty()) {
+                _message.value = tr(lang, "Brak danych do zapisania.", "No data to back up.")
+                return@launch
+            }
+            performAutoBackup(state, DateUtils.todayEpochDay(), showSuccessMessage = true)
+        }
+    }
+
+    private suspend fun performAutoBackup(
+        state: BackupSettingsState,
+        todayEpochDay: Long,
+        showSuccessMessage: Boolean
+    ) {
+        val treeUri = state.autoBackupTreeUri ?: return
+        if (!backupMutex.tryLock()) return
+        _autoBackupInProgress.value = true
+        val lang = appLanguage.value
+        try {
+            val (vehicles, entries) = repository.exportSnapshot()
+            val csv = CsvCodec.export(vehicles, entries)
+            val fileName = BackupPolicy.buildAutoBackupFileName(LocalDate.now(), LocalTime.now())
+            val result = withContext(Dispatchers.IO) {
+                AutoBackupStorage.writeAutoBackup(
+                    context = getApplication(),
+                    treeUriString = treeUri,
+                    fileName = fileName,
+                    csvContent = csv,
+                    maxCopies = state.autoBackupMaxCopies
+                )
+            }
+            if (result.isSuccess) {
+                settings.recordAutoBackupResult(todayEpochDay = todayEpochDay, error = null)
+                if (showSuccessMessage) {
+                    _message.value = tr(lang, "Zapisano automatyczną kopię CSV.", "Automatic CSV backup saved.")
+                }
+            } else {
+                val errText = result.exceptionOrNull()?.message ?: "unknown"
+                settings.recordAutoBackupResult(todayEpochDay = null, error = errText)
+                _message.value = tr(
+                    lang,
+                    "Nie udało się zapisać kopii CSV. Sprawdź folder w Ustawieniach.",
+                    "Could not save CSV backup. Check the folder in Settings."
+                )
+            }
+        } finally {
+            _autoBackupInProgress.value = false
+            backupMutex.unlock()
         }
     }
 }

@@ -71,6 +71,10 @@ class MotoLogRepository(private val db: MotoLogDatabase) {
     suspend fun entriesOnce(): List<Entry> =
         entryDao.getAll().map { it.toDomain() }
 
+    suspend fun exportSnapshot(): Pair<List<Vehicle>, List<Entry>> = db.withTransaction {
+        Pair(vehiclesOnce(), entriesOnce())
+    }
+
     suspend fun entriesForVehicleOnce(vehicleId: Long): List<Entry> =
         entryDao.getByVehicle(vehicleId).map { it.toDomain() }
 
