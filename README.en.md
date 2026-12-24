@@ -1825,13 +1825,28 @@ The final version submitted for the university course is release **`v1.0.2`** (A
       <td>Requirement change (personal release <code>v1.0.4+</code>)</td>
       <td>Minimum Android version bumped from Android 12 (API 31) to <strong>Android 13 (API 33)</strong> for native monochrome icons and consistent notification permissions. Added a new adaptive app icon (range gauge mark, monochrome layer, and splash logo) with <code>512×512</code> sources in <code>MotoLog/assets/icon/</code>.</td>
     </tr>
+    <tr>
+      <td><code>UC-P6</code> / <code>WF-P6</code></td>
+      <td>New (personal release <code>v1.0.5+</code>)</td>
+      <td>30-day manual CSV backup reminder (when data exists and auto-backup is off, with <em>Don't show again</em> and a toggle in Settings) plus optional automatic CSV backup via SAF (pick folder once, 7/14/30/60-day interval, keep 1–10 copies). On app launch it saves a consistent Room snapshot under a brief UI lock and removes oldest managed files only after the new file finishes writing. Backs up the full Room database (excluding photos on disk and <code>DataStore</code> preferences).</td>
+    </tr>
+    <tr>
+      <td><code>UC-P7</code> / <code>WF-P7</code></td>
+      <td>Modified (personal release <code>v1.0.5+</code>)</td>
+      <td>Renamed the <em>More</em> tab to <strong><em>Settings</em></strong> and reorganized it into 5 single-level categories (<em>Appearance &amp; language</em>, <em>Notifications</em>, <em>Data &amp; CSV backup</em>, <em>Accessibility</em>, <em>Help &amp; about</em>) modeled after Android Settings (two-pane master–detail on tablets). <em>Reminders</em> merged into <em>Notifications</em> as a collapsible list split by mileage and date.</td>
+    </tr>
+    <tr>
+      <td><code>UC-P8</code> / <code>WF-P8</code></td>
+      <td>New (personal release <code>v1.0.5+</code>)</td>
+      <td>Clickable consumption bars in Analytics. They open details for the full-to-full segment (distance, amount, cost, fuel-only cost/km, and clickable refueling entries for editing). On multi-fuel vehicles, other sources appear separately and only when refueled strictly inside the same odometer range.</td>
+    </tr>
   </tbody>
 </table>
 </div>
 
-Planned for later (not designed or built yet): **OCR for expenses** (such as workshop invoices and insurance receipts).
+Planned for later: **OCR for expenses** (workshop invoices, insurance receipts) and a separate **full-vehicle cost per km (TCO)** covering service, insurance, and fees.
 
-Tutorial steps (<em>Vehicle selector</em>, <em>History filters</em>, <em>Analytics</em>, and the new 13th step <em>Widget and app shortcuts</em>) were updated, the date range picker was unified across History and Analytics, dead code was cleaned up, and widget refreshes run on demand via DataStore revision state with no persistent background observers.
+The tutorial now has **14 steps** (step 10 previews both clickable charts, step 14 previews the widget and shortcuts, and the step 1→2 transition no longer jumps). UI labels were unified from <em>fuel burn</em> to universal <em>consumption</em> across fuels and electric, the History filter sheet now slides down smoothly when closed, and vertical photo panning in the crop dialog is fixed.
 
 ---
 

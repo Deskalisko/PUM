@@ -108,7 +108,8 @@ private data class SpotlightStep(
     val fallbackTopFraction: Float,
     val fallbackHeightDp: Float,
     val isSetupStep: Boolean = false,
-    val isWidgetPreviewStep: Boolean = false
+    val isWidgetPreviewStep: Boolean = false,
+    val isAnalyticsPreviewStep: Boolean = false
 )
 
 private val TUTORIAL_STEPS = listOf(
@@ -196,42 +197,53 @@ private val TUTORIAL_STEPS = listOf(
     SpotlightStep(
         titlePl = "Analizy",
         titleEn = "Analytics",
-        descriptionPl = "Wykresy kosztów, prognoza i porównanie aut. Dotknij słupek miesiąca, żeby zobaczyć szczegóły i przejść do Historii.",
-        descriptionEn = "Cost charts, forecast, and comparison. Tap a month bar for details and jump straight to History.",
+        descriptionPl = "Wykresy kosztów, prognoza i porównanie aut w jednym miejscu.",
+        descriptionEn = "Cost charts, forecast, and vehicle comparison in one place.",
         route = Routes.ANALYTICS,
         targetKey = "target_tab_analytics",
         fallbackTopFraction = 0.90f,
         fallbackHeightDp = 64f
     ),
     SpotlightStep(
-        titlePl = "Przypomnienia",
-        titleEn = "Reminders",
-        descriptionPl = "Powiadomienia przychodzą w wybranym dniu albo gdy do serwisu zostanie mniej niż 1 000 km.",
-        descriptionEn = "Notifications fire on the chosen date or when less than 1,000 km remain to service.",
-        route = Routes.REMINDERS,
-        targetKey = "target_reminders_content",
-        fallbackTopFraction = 0.12f,
-        fallbackHeightDp = 220f
+        titlePl = "Klikalne wykresy",
+        titleEn = "Interactive charts",
+        descriptionPl = "Dotknij słupek miesiąca albo zużycia, żeby otworzyć szczegóły i przejść do wpisów.",
+        descriptionEn = "Tap a month or consumption bar to open details and jump to entries.",
+        route = Routes.ANALYTICS,
+        targetKey = "target_analytics_preview",
+        fallbackTopFraction = 0.24f,
+        fallbackHeightDp = 150f,
+        isAnalyticsPreviewStep = true
     ),
     SpotlightStep(
-        titlePl = "Więcej",
-        titleEn = "More",
-        descriptionPl = "Skróty do przypomnień, eksportu i importu CSV oraz ustawień.",
-        descriptionEn = "Shortcuts to reminders, CSV export/import, and settings.",
+        titlePl = "Powiadomienia i terminy",
+        titleEn = "Notifications & due dates",
+        descriptionPl = "Tu ustawisz godzinę i wyprzedzenie alertów, a niżej rozwiniesz listę zaplanowanych przypomnień po dacie i przebiegu.",
+        descriptionEn = "Set alert lead time and hour here, and expand the list of scheduled date and mileage reminders below.",
+        route = Routes.REMINDERS,
+        targetKey = "target_settings_content",
+        fallbackTopFraction = 0.12f,
+        fallbackHeightDp = 240f
+    ),
+    SpotlightStep(
+        titlePl = "Ustawienia",
+        titleEn = "Settings",
+        descriptionPl = "Jedno miejsce na wygląd, powiadomienia, kopie CSV, dostępność i pomoc. Na tablecie lista i szczegóły otwierają się obok siebie.",
+        descriptionEn = "One place for appearance, notifications, CSV backups, accessibility, and help. On tablets, the list and details open side by side.",
         route = Routes.MORE,
         targetKey = "target_tab_more",
         fallbackTopFraction = 0.90f,
         fallbackHeightDp = 64f
     ),
     SpotlightStep(
-        titlePl = "Ustawienia",
-        titleEn = "Settings",
-        descriptionPl = "Język, motyw, skala interfejsu, dostępność, biometria i zgłaszanie błędów.",
-        descriptionEn = "Language, theme, UI scale, accessibility, biometrics, and bug reports.",
+        titlePl = "Dane i kopia CSV",
+        titleEn = "Data & CSV backup",
+        descriptionPl = "Ręczny eksport i import CSV, przypomnienie co 30 dni oraz opcjonalna automatyczna kopia zapasowa do wybranego folderu.",
+        descriptionEn = "Manual CSV export and import, a 30-day backup reminder, and optional automatic backups to a chosen folder.",
         route = Routes.SETTINGS,
         targetKey = "target_settings_content",
         fallbackTopFraction = 0.12f,
-        fallbackHeightDp = 300f
+        fallbackHeightDp = 280f
     ),
     SpotlightStep(
         titlePl = "Widżet i szybkie skróty",
@@ -282,7 +294,8 @@ fun TutorialOverlay(
         val screenWidthPx = constraints.maxWidth.toFloat()
         val screenHeightPx = constraints.maxHeight.toFloat()
 
-        val rawRect = registry?.get(currentStep.targetKey) ?: Rect(
+        val registeredRect = registry?.get(currentStep.targetKey)
+        val rawRect = registeredRect ?: Rect(
             left = with(density) { 12.dp.toPx() },
             top = screenHeightPx * currentStep.fallbackTopFraction,
             right = screenWidthPx - with(density) { 12.dp.toPx() },
@@ -297,10 +310,17 @@ fun TutorialOverlay(
             bottom = (rawRect.bottom + paddingPx).coerceAtMost(screenHeightPx - 4f)
         )
 
-        val animatedLeft by animateFloatAsState(inflatedRect.left, tween(300, easing = FastOutSlowInEasing), label = "spot_l")
-        val animatedTop by animateFloatAsState(inflatedRect.top, tween(300, easing = FastOutSlowInEasing), label = "spot_t")
-        val animatedRight by animateFloatAsState(inflatedRect.right, tween(300, easing = FastOutSlowInEasing), label = "spot_r")
-        val animatedBottom by animateFloatAsState(inflatedRect.bottom, tween(300, easing = FastOutSlowInEasing), label = "spot_b")
+        val isCenteredStep = currentStep.isSetupStep || currentStep.isWidgetPreviewStep || currentStep.isAnalyticsPreviewStep
+        val spotlightAlpha by animateFloatAsState(
+            targetValue = if (!isCenteredStep && registeredRect != null) 1f else 0f,
+            animationSpec = tween(220, easing = FastOutSlowInEasing),
+            label = "spot_alpha"
+        )
+        val spotAnimMs = if (isCenteredStep || registeredRect == null) 0 else 280
+        val animatedLeft by animateFloatAsState(inflatedRect.left, tween(spotAnimMs, easing = FastOutSlowInEasing), label = "spot_l")
+        val animatedTop by animateFloatAsState(inflatedRect.top, tween(spotAnimMs, easing = FastOutSlowInEasing), label = "spot_t")
+        val animatedRight by animateFloatAsState(inflatedRect.right, tween(spotAnimMs, easing = FastOutSlowInEasing), label = "spot_r")
+        val animatedBottom by animateFloatAsState(inflatedRect.bottom, tween(spotAnimMs, easing = FastOutSlowInEasing), label = "spot_b")
 
         val spotlightTopLeft = Offset(animatedLeft, animatedTop)
         val spotlightSize = Size(
@@ -308,7 +328,6 @@ fun TutorialOverlay(
             (animatedBottom - animatedTop).coerceAtLeast(10f)
         )
 
-        val isCenteredStep = currentStep.isSetupStep || currentStep.isWidgetPreviewStep
         val outlineColor = MaterialTheme.colorScheme.primary
         Canvas(
             modifier = Modifier
@@ -316,16 +335,16 @@ fun TutorialOverlay(
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         ) {
             drawRect(color = Color.Black.copy(alpha = 0.80f))
-            if (!isCenteredStep) {
+            if (spotlightAlpha > 0.01f) {
                 drawRoundRect(
-                    color = Color.Transparent,
+                    color = Color.Black.copy(alpha = spotlightAlpha),
                     topLeft = spotlightTopLeft,
                     size = spotlightSize,
                     cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
-                    blendMode = BlendMode.Clear
+                    blendMode = BlendMode.DstOut
                 )
                 drawRoundRect(
-                    color = outlineColor,
+                    color = outlineColor.copy(alpha = spotlightAlpha),
                     topLeft = spotlightTopLeft,
                     size = spotlightSize,
                     cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
@@ -404,7 +423,108 @@ fun TutorialOverlay(
                         transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(180)) },
                         label = "tutorial_step_content"
                     ) { step ->
-                        if (step.isWidgetPreviewStep) {
+                        if (step.isAnalyticsPreviewStep) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(
+                                    text = tr(step.titlePl, step.titleEn),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = tr(step.descriptionPl, step.descriptionEn),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Card(
+                                        shape = RoundedCornerShape(18.dp),
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = tr("Koszty", "Costs"),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalAlignment = Alignment.Bottom
+                                            ) {
+                                                listOf(0.45f, 0.72f, 1f, 0.6f).forEachIndexed { idx, frac ->
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .height((48 * frac).dp)
+                                                            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                                                            .background(
+                                                                if (idx == 2) MaterialTheme.colorScheme.primary
+                                                                else MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                                                            )
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = tr("Słupek → miesiąc", "Bar → month"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Card(
+                                        shape = RoundedCornerShape(18.dp),
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = tr("Zużycie", "Consumption"),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalAlignment = Alignment.Bottom
+                                            ) {
+                                                listOf(0.8f, 0.62f, 0.92f, 0.7f).forEachIndexed { idx, frac ->
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .height((48 * frac).dp)
+                                                            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                                                            .background(
+                                                                if (idx == 2) Color(0xFFBDF56F)
+                                                                else MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                                                            )
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = tr("Słupek → tankowanie", "Bar → refueling"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (step.isWidgetPreviewStep) {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text(
                                     text = tr(step.titlePl, step.titleEn),

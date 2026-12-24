@@ -1823,13 +1823,28 @@ Ostateczną wersją oddawaną na uczelnię jest wydanie **`v1.0.2`** (Android 12
       <td>Zmiana wymagań (wydanie prywatne <code>v1.0.4+</code>)</td>
       <td>Minimalna wersja systemu podniesiona z Androida 12 (API 31) na <strong>Androida 13 (API 33)</strong>, co daje natywne ikony monochromatyczne i spójny model powiadomień. Dodano też nową adaptacyjną ikonę aplikacji (wskaźnik zasięgu, wersja monochromatyczna i splash) oraz źródła <code>512×512</code> w <code>MotoLog/assets/icon/</code>.</td>
     </tr>
+    <tr>
+      <td><code>UC-P6</code> / <code>WF-P6</code></td>
+      <td>Nowy (wydanie prywatne <code>v1.0.5+</code>)</td>
+      <td>Przypomnienie o ręcznym eksporcie CSV co 30 dni (gdy w garażu są dane i automat jest wyłączony, z opcją <em>Nie pokazuj więcej</em> i ponownym włączeniem w Ustawieniach) oraz opcjonalna automatyczna kopia CSV przez SAF (wybór folderu raz, interwał 7/14/30/60 dni, limit 1–10 kopii). Przy starcie aplikacji zapisuje spójną migawkę z Room pod blokadą UI, a starsze pliki usuwa dopiero po poprawnym zapisie nowego. Kopia obejmuje całą bazę Room (bez zdjęć na dysku i ustawień <code>DataStore</code>).</td>
+    </tr>
+    <tr>
+      <td><code>UC-P7</code> / <code>WF-P7</code></td>
+      <td>Zmodyfikowany (wydanie prywatne <code>v1.0.5+</code>)</td>
+      <td>Zakładka <em>Więcej</em> przemianowana na <strong><em>Ustawienia</em></strong> i ułożona w 5 prostych kategorii (<em>Wygląd i język</em>, <em>Powiadomienia</em>, <em>Dane i kopia CSV</em>, <em>Dostępność</em>, <em>Pomoc i informacje</em>) w stylu ustawień Androida (jeden poziom głębokości na telefonie, układ dwóch paneli na tablecie). <em>Przypomnienia</em> połączone z <em>Powiadomieniami</em> jako rozwijana lista podzielona na przebiegowe i datowe.</td>
+    </tr>
+    <tr>
+      <td><code>UC-P8</code> / <code>WF-P8</code></td>
+      <td>Nowy (wydanie prywatne <code>v1.0.5+</code>)</td>
+      <td>Klikalne słupki zużycia w Analizach. Otwierają szczegóły odcinka między pełnymi tankowaniami (dystans, ilość, koszt, <code>zł/km</code> wyłącznie za paliwo i lista tankowań z przejściem do edycji). Przy autach wielopaliwowych inne źródła pokazują się osobno i tylko wtedy, gdy miały tankowanie wewnątrz tego samego zakresu przebiegu.</td>
+    </tr>
   </tbody>
 </table>
 </div>
 
-W kolejce pomysłów na przyszłość zostaje między innymi **OCR dla wydatków** (faktury i paragony z warsztatu lub ubezpieczeń), ale nie zostało to jeszcze rozplanowane ani wdrożone.
+W kolejce pomysłów na przyszłość zostają między innymi **OCR dla wydatków** (faktury i paragony z warsztatu lub ubezpieczeń) oraz osobny **koszt za km całego pojazdu (TCO)** uwzględniający też serwis, polisy i opłaty.
 
-Dodatkowo zaktualizowano kroki instruktażu (<em>Wybór pojazdu</em>, <em>Filtry w historii</em>, <em>Analizy</em> oraz nowy 13. krok <em>Widżet i skróty na pulpicie</em>), ujednolicono kalendarz zakresu dat w Historii i Analizach, wyczyszczono martwy kod i poprawiono odświeżanie widżetu przez rewizję DataStore bez stałych obserwatorów w tle.
+Dodatkowo instruktaż rozbudowano do **14 kroków** (nowy krok 10 pokazuje podgląd obu klikalnych wykresów, a krok 14 podgląd widżetu i skrótów; wygładzono też przejście z kroku 1 na 2), w całej aplikacji zamieniono etykiety <em>spalanie</em> na uniwersalne <em>zużycie</em>, poprawiono płynne zamykanie arkusza filtrów w Historii i naprawiono przesuwanie pionowych zdjęć w kadrowaniu.
 
 ---
 
