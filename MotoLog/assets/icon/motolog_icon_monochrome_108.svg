@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <path d="M35.81,69.5 A21,21 0 1,1 72.19,69.5" fill="none" stroke="#000000" stroke-width="6" stroke-linecap="round" />
+  <line x1="54" y1="59" x2="62.84" y2="50.16" stroke="#000000" stroke-width="4.6" stroke-linecap="round" />
+  <path fill="#000000" fill-rule="evenodd" d="M54,59 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M54,59 m-2.1,0 a2.1,2.1 0 1,0 4.2,0 a2.1,2.1 0 1,0 -4.2,0" />
+</svg>

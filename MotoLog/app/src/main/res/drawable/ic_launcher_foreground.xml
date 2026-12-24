@@ -1,25 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Full gauge track (150° -> 30°, R=21, center 54,59, safely inside 66dp circle) -->
     <path
-        android:pathData="M31.5,64.2 A24,24 0 0 1 76.5,64.2"
-        android:strokeColor="#B9F46D"
-        android:strokeWidth="8"
+        android:pathData="M35.81,69.5 A21,21 0 1,1 72.19,69.5"
+        android:strokeColor="#2B471A"
         android:strokeLineCap="round"
-        android:fillColor="#00000000" />
+        android:strokeWidth="6" />
+
+    <!-- Active lime arc (150° -> 315°, synchronized with needle angle) -->
     <path
-        android:pathData="M54,57 L67,43"
-        android:strokeColor="#B9F46D"
-        android:strokeWidth="7"
+        android:pathData="M35.81,69.5 A21,21 0 0,1 68.85,44.15"
         android:strokeLineCap="round"
-        android:fillColor="#00000000" />
+        android:strokeWidth="6">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="68.85"
+                android:endY="44.15"
+                android:startX="35.81"
+                android:startY="69.5"
+                android:type="linear">
+                <item
+                    android:color="#BDF56F"
+                    android:offset="0.0" />
+                <item
+                    android:color="#D9FF9D"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Needle (pivot 54,59, angle 315°, length 12.5, 3.2dp clear gap to arc) -->
     <path
-        android:pathData="M54,57 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
-        android:fillColor="#B9F46D" />
+        android:pathData="M54,59 L62.84,50.16"
+        android:strokeColor="#D9FF9D"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.6" />
+
+    <!-- Pivot hub with dark inner dot -->
     <path
-        android:pathData="M76.5,64.2 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0"
-        android:fillColor="#1B3108" />
+        android:fillColor="#D9FF9D"
+        android:pathData="M54,59 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#17270B"
+        android:pathData="M54,59 m-2.1,0 a2.1,2.1 0 1,0 4.2,0 a2.1,2.1 0 1,0 -4.2,0" />
 </vector>

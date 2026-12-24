@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <defs>
+    <linearGradient id="ml-bg-ps" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#161C15" />
+      <stop offset="55%" stop-color="#0C110B" />
+      <stop offset="100%" stop-color="#070907" />
+    </linearGradient>
+    <radialGradient id="ml-glow-ps" cx="54" cy="54" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E3F21" />
+      <stop offset="100%" stop-color="#161C15" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ml-lime-ps" x1="35.81" y1="69.5" x2="68.85" y2="44.15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BDF56F" />
+      <stop offset="100%" stop-color="#D9FF9D" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="108" height="108" fill="url(#ml-bg-ps)" />
+  <rect x="0" y="0" width="108" height="108" fill="url(#ml-glow-ps)" />
+  <path d="M35.81,69.5 A21,21 0 1,1 72.19,69.5" fill="none" stroke="#2B471A" stroke-width="6" stroke-linecap="round" />
+  <path d="M35.81,69.5 A21,21 0 0,1 68.85,44.15" fill="none" stroke="url(#ml-lime-ps)" stroke-width="6" stroke-linecap="round" />
+  <line x1="54" y1="59" x2="62.84" y2="50.16" stroke="#D9FF9D" stroke-width="4.6" stroke-linecap="round" />
+  <circle cx="54" cy="59" r="5" fill="#D9FF9D" />
+  <circle cx="54" cy="59" r="2.1" fill="#17270B" />
+</svg>
