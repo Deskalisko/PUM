@@ -1,6 +1,10 @@
 package pl.kuras.motolog.ui.screen
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,15 +58,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.data.local.RefuelingPoint
+import pl.kuras.motolog.domain.logic.AnalyticsMonthBreakdown
 import pl.kuras.motolog.domain.logic.AnalyticsPeriod
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.domain.logic.ConsumptionCalculator
 import pl.kuras.motolog.domain.logic.ForecastCalculator
+import pl.kuras.motolog.domain.logic.HistoryCategoryFilter
+import pl.kuras.motolog.domain.logic.HistoryFilterPreset
+import pl.kuras.motolog.domain.logic.HistorySortOrder
 import pl.kuras.motolog.domain.logic.RecurrenceSchedule
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.FuelKind
@@ -70,12 +80,14 @@ import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.Vehicle
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.GlowSurface
+import pl.kuras.motolog.ui.components.MotoLogDateRangeDialog
 import pl.kuras.motolog.ui.components.OutlineActionButton
 import pl.kuras.motolog.ui.components.PrimaryButton
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
@@ -90,7 +102,14 @@ import java.util.Locale
 
 private val PL = Locale("pl", "PL")
 
-private data class ChartBar(val label: String, val display: String, val value: Double)
+private data class ChartBar(
+    val label: String,
+    val display: String,
+    val value: Double,
+    val startEpoch: Long? = null,
+    val endEpoch: Long? = null,
+    val isSingleMonth: Boolean = true
+)
 
 private data class PlannedItem(val name: String, val vehicleName: String, val date: LocalDate, val cost: Long)
 
@@ -108,7 +127,8 @@ private fun fuelKindOrder(kind: FuelKind): Int = when (kind) {
 fun AnalyticsScreen(
     vm: AppViewModel,
     onAddVehicle: () -> Unit = {},
-    onEditVehicle: (Long) -> Unit = {}
+    onEditVehicle: (Long) -> Unit = {},
+    onDrillDownToHistory: (HistoryFilterPreset) -> Unit = {}
 ) {
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val allEntries by vm.allEntries.collectAsStateWithLifecycle()
@@ -121,6 +141,17 @@ fun AnalyticsScreen(
     var customTo by rememberSaveable { mutableStateOf<Long?>(null) }
     var showCustom by rememberSaveable { mutableStateOf(false) }
     var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedBarStart by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedBarEnd by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedBarIsMonth by rememberSaveable { mutableStateOf(true) }
+
+    val handleBarClick: (ChartBar) -> Unit = { bar ->
+        if (bar.startEpoch != null && bar.endEpoch != null) {
+            selectedBarStart = bar.startEpoch
+            selectedBarEnd = bar.endEpoch
+            selectedBarIsMonth = bar.isSingleMonth
+        }
+    }
 
     val isEn = LocalAppLanguage.current == AppLanguage.EN
     val locale = appLocale()
@@ -343,7 +374,8 @@ fun AnalyticsScreen(
                                 customTo = customTo,
                                 bars = bars,
                                 periodTotal = periodTotal,
-                                monthCount = monthCount
+                                monthCount = monthCount,
+                                onBarClick = handleBarClick
                             )
                         }
                         if (!scopeAll) {
@@ -420,7 +452,8 @@ fun AnalyticsScreen(
                     customTo = customTo,
                     bars = bars,
                     periodTotal = periodTotal,
-                    monthCount = monthCount
+                    monthCount = monthCount,
+                    onBarClick = handleBarClick
                 )
             }
             item {
@@ -466,6 +499,84 @@ fun AnalyticsScreen(
                 }
             )
         }
+    }
+
+    val barStart = selectedBarStart
+    val barEnd = selectedBarEnd
+    if (barStart != null && barEnd != null) {
+        val breakdown = remember(scoped, vehicles, barStart, barEnd, selectedBarIsMonth) {
+            AnalyticsMonthBreakdown.compute(
+                scopedEntries = scoped,
+                vehicles = vehicles,
+                startEpoch = barStart,
+                endEpoch = barEnd,
+                isSingleMonth = selectedBarIsMonth
+            )
+        }
+        val title = remember(barStart, barEnd, selectedBarIsMonth, locale) {
+            if (selectedBarIsMonth) {
+                val monthDate = LocalDate.ofEpochDay(barStart)
+                val monthName = monthDate.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+                    .replaceFirstChar { it.titlecase(locale) }
+                "$monthName ${monthDate.year}"
+            } else {
+                DateUtils.formatDate(barStart)
+            }
+        }
+        val closeSheet = {
+            selectedBarStart = null
+            selectedBarEnd = null
+        }
+        AnalyticsMonthDetailOverlay(
+            period = AnalyticsBarPeriod(
+                startEpoch = barStart,
+                endEpoch = barEnd,
+                isSingleMonth = selectedBarIsMonth,
+                title = title
+            ),
+            breakdown = breakdown,
+            scopeAll = scopeAll,
+            onDismiss = closeSheet,
+            onSelectCategory = { category ->
+                closeSheet()
+                onDrillDownToHistory(
+                    HistoryFilterPreset(
+                        category = category,
+                        scopeAll = scopeAll,
+                        vehicleId = active?.id,
+                        sort = HistorySortOrder.COST_DESC,
+                        fromEpochDay = barStart,
+                        toEpochDay = barEnd
+                    )
+                )
+            },
+            onSelectVehicle = { vehicleId ->
+                closeSheet()
+                onDrillDownToHistory(
+                    HistoryFilterPreset(
+                        category = HistoryCategoryFilter.ALL,
+                        scopeAll = false,
+                        vehicleId = vehicleId,
+                        sort = HistorySortOrder.COST_DESC,
+                        fromEpochDay = barStart,
+                        toEpochDay = barEnd
+                    )
+                )
+            },
+            onViewAll = {
+                closeSheet()
+                onDrillDownToHistory(
+                    HistoryFilterPreset(
+                        category = HistoryCategoryFilter.ALL,
+                        scopeAll = scopeAll,
+                        vehicleId = active?.id,
+                        sort = HistorySortOrder.COST_DESC,
+                        fromEpochDay = barStart,
+                        toEpochDay = barEnd
+                    )
+                )
+            }
+        )
     }
 }
 
@@ -652,7 +763,8 @@ private fun AnalyticsCostOverTimeCard(
     customTo: Long?,
     bars: List<ChartBar>,
     periodTotal: Long,
-    monthCount: Int
+    monthCount: Int,
+    onBarClick: (ChartBar) -> Unit
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(16.dp)) {
@@ -698,7 +810,18 @@ private fun AnalyticsCostOverTimeCard(
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
             } else {
-                ScrollableBars(bars = bars, highlightLast = true, highlightColor = MaterialTheme.colorScheme.primary)
+                ScrollableBars(
+                    bars = bars,
+                    highlightLast = true,
+                    highlightColor = MaterialTheme.colorScheme.primary,
+                    onBarClick = onBarClick
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    tr("Dotknij słupek, aby zobaczyć szczegóły miesiąca", "Tap a bar to see month details"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -901,29 +1024,16 @@ private fun CustomRangeSheet(
     }
 
     if (showPicker) {
-        val pickerState = rememberDateRangePickerState(
-            initialSelectedStartDateMillis = draftFrom?.let { epochDayToUtcMillis(it) },
-            initialSelectedEndDateMillis = draftTo?.let { epochDayToUtcMillis(it) }
-        )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    draftFrom = pickerState.selectedStartDateMillis?.let { utcMillisToEpochDay(it) }
-                    draftTo = pickerState.selectedEndDateMillis?.let { utcMillisToEpochDay(it) }
-                    showPicker = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text(tr("Anuluj", "Cancel")) }
+        MotoLogDateRangeDialog(
+            initialFromEpochDay = draftFrom,
+            initialToEpochDay = draftTo,
+            onDismiss = { showPicker = false },
+            onConfirm = { from, to ->
+                draftFrom = from
+                draftTo = to
+                showPicker = false
             }
-        ) {
-            DateRangePicker(
-                state = pickerState,
-                showModeToggle = false,
-                modifier = Modifier.fillMaxWidth().height(460.dp)
-            )
-        }
+        )
     }
 }
 
@@ -978,7 +1088,8 @@ private fun ScrollableBars(
     highlightLast: Boolean,
     highlightColor: Color,
     modifier: Modifier = Modifier,
-    barUseGradient: Boolean = false
+    barUseGradient: Boolean = false,
+    onBarClick: ((ChartBar) -> Unit)? = null
 ) {
     val maxValue = bars.maxOf { it.value }.coerceAtLeast(1.0)
     if (bars.size <= 8) {
@@ -996,6 +1107,7 @@ private fun ScrollableBars(
                     highlightLast = highlightLast,
                     highlightColor = highlightColor,
                     barUseGradient = barUseGradient,
+                    onClick = onBarClick?.let { cb -> { cb(bar) } },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1011,15 +1123,17 @@ private fun ScrollableBars(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             items(bars.size) { index ->
+                val bar = bars[index]
                 BarColumn(
-                    bar = bars[index],
+                    bar = bar,
                     index = index,
                     lastIndex = bars.lastIndex,
                     maxValue = maxValue,
                     highlightLast = highlightLast,
                     highlightColor = highlightColor,
                     barUseGradient = barUseGradient,
-                    modifier = Modifier.width(44.dp)
+                    onClick = onBarClick?.let { cb -> { cb(bar) } },
+                    modifier = Modifier.width(if (onBarClick != null) 48.dp else 44.dp)
                 )
             }
         }
@@ -1037,12 +1151,27 @@ private fun BarColumn(
     highlightLast: Boolean,
     highlightColor: Color,
     barUseGradient: Boolean,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val fraction = (bar.value / maxValue).toFloat().coerceIn(0f, 1f)
+    val reduceMotion = LocalAccessibilitySettings.current.reduceMotion
+    val targetFraction = (bar.value / maxValue).toFloat().coerceIn(0f, 1f)
+    val fraction by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = tween(if (reduceMotion) 0 else 380, easing = FastOutSlowInEasing),
+        label = "bar_height"
+    )
     val isHighlight = highlightLast && index == lastIndex
+    val clickModifier = if (onClick != null) {
+        Modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "${bar.label}: ${bar.display}" }
+    } else {
+        Modifier
+    }
     Column(
-        modifier = modifier.height(BAR_AREA_HEIGHT),
+        modifier = modifier.height(BAR_AREA_HEIGHT).then(clickModifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom
     ) {
@@ -1165,7 +1294,10 @@ private fun buildBars(entries: List<Entry>, start: LocalDate, end: LocalDate, ra
                 ChartBar(
                     label = day.format(DateTimeFormatter.ofPattern("dd.MM", PL)),
                     display = (value / 100).toString(),
-                    value = value.toDouble()
+                    value = value.toDouble(),
+                    startEpoch = epoch,
+                    endEpoch = epoch,
+                    isSingleMonth = false
                 )
             )
             day = day.plusDays(1)
@@ -1183,7 +1315,10 @@ private fun buildBars(entries: List<Entry>, start: LocalDate, end: LocalDate, ra
                 ChartBar(
                     label = DateUtils.formatShortMonth(month.atDay(1).toEpochDay()).uppercase(PL),
                     display = (value / 100).toString(),
-                    value = value.toDouble()
+                    value = value.toDouble(),
+                    startEpoch = month.atDay(1).toEpochDay(),
+                    endEpoch = month.atEndOfMonth().toEpochDay(),
+                    isSingleMonth = true
                 )
             )
             month = month.plusMonths(1)

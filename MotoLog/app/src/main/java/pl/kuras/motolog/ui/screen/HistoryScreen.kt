@@ -1,18 +1,29 @@
 package pl.kuras.motolog.ui.screen
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -24,21 +35,31 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,72 +67,181 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.domain.logic.ConsumptionCalculator
+import pl.kuras.motolog.domain.logic.HistoryCategoryFilter
+import pl.kuras.motolog.domain.logic.HistoryDatePreset
+import pl.kuras.motolog.domain.logic.HistoryFilterEngine
+import pl.kuras.motolog.domain.logic.HistoryFilterPreset
+import pl.kuras.motolog.domain.logic.HistoryFilterState
+import pl.kuras.motolog.domain.logic.HistorySortOrder
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import pl.kuras.motolog.ui.AppViewModel
 import pl.kuras.motolog.ui.components.EntryRow
 import pl.kuras.motolog.ui.components.GlowSurface
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
+import pl.kuras.motolog.ui.components.MotoLogDateRangeDialog
 import pl.kuras.motolog.ui.components.VehicleSelector
 import pl.kuras.motolog.ui.components.WindowWidthClass
 import pl.kuras.motolog.ui.components.tutorialTarget
 import pl.kuras.motolog.ui.i18n.AppLanguage
+import pl.kuras.motolog.ui.i18n.LocalAccessibilitySettings
 import pl.kuras.motolog.ui.i18n.LocalAppLanguage
 import pl.kuras.motolog.ui.i18n.appLocale
 import pl.kuras.motolog.ui.i18n.tr
 import pl.kuras.motolog.ui.icons.MotoIcons
 
-private val filtersPl = listOf("Wszystkie", "Tankowania", "Serwisy", "Polisy", "Przeglądy")
-private val filtersEn = listOf("All", "Refuelings", "Services", "Policies", "Inspections")
 private const val PAGE_SIZE = 30
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
     vm: AppViewModel,
     onEditEntry: (Entry) -> Unit,
     onDeleteEntry: (Long) -> Unit = {},
     onAddVehicle: () -> Unit = {},
-    onEditVehicle: (Long) -> Unit = {}
+    onEditVehicle: (Long) -> Unit = {},
+    pendingPreset: HistoryFilterPreset? = null,
+    onConsumePreset: () -> Unit = {}
 ) {
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
-    val entries by vm.entries.collectAsStateWithLifecycle()
-    val consumptionMap = remember(entries) { ConsumptionCalculator.consumptionByEntry(entries) }
-    var filterIndex by rememberSaveable { mutableIntStateOf(0) }
+    val allEntries by vm.allEntries.collectAsStateWithLifecycle()
 
-    var shown by rememberSaveable { mutableIntStateOf(PAGE_SIZE) }
-    var lastFilterIndex by rememberSaveable { mutableIntStateOf(filterIndex) }
-    var lastVehicleId by rememberSaveable { mutableStateOf(vehicle?.id) }
-    LaunchedEffect(filterIndex, vehicle?.id) {
-        val currentVehicleId = vehicle?.id
-        if (filterIndex != lastFilterIndex || (lastVehicleId != null && currentVehicleId != null && currentVehicleId != lastVehicleId)) {
-            shown = PAGE_SIZE
-        }
-        lastFilterIndex = filterIndex
-        if (currentVehicleId != null) lastVehicleId = currentVehicleId
+    val vehicleById = remember(vehicles) { vehicles.associateBy { it.id } }
+    val consumptionMap = remember(allEntries) {
+        allEntries.groupBy { it.vehicleId }.values
+            .flatMap { list -> ConsumptionCalculator.consumptionByEntry(list).entries }
+            .associate { it.key to it.value }
     }
 
-    val visible = entries.filter { entry ->
-        when (filterIndex) {
-            0 -> true
-            1 -> entry.refueling != null
-            2 -> entry.expense?.category == ExpenseCategory.SERVICE
-            3 -> entry.expense?.category == ExpenseCategory.INSURANCE
-            4 -> entry.expense?.category == ExpenseCategory.INSPECTION
-            else -> true
+    var categoryFilterName by rememberSaveable { mutableStateOf(HistoryCategoryFilter.ALL.name) }
+    var scopeAll by rememberSaveable { mutableStateOf(false) }
+    var sortOrderName by rememberSaveable { mutableStateOf(HistorySortOrder.NEWEST.name) }
+    var datePresetName by rememberSaveable { mutableStateOf(HistoryDatePreset.ALL.name) }
+    var customFrom by rememberSaveable { mutableStateOf<Long?>(null) }
+    var customTo by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showFiltersSheet by rememberSaveable { mutableStateOf(false) }
+    var selectorExpanded by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val reduceMotion = LocalAccessibilitySettings.current.reduceMotion
+
+    val openFiltersSheet: () -> Unit = {
+        if (selectorExpanded) {
+            selectorExpanded = false
+            if (reduceMotion) {
+                showFiltersSheet = true
+            } else {
+                scope.launch {
+                    delay(200)
+                    showFiltersSheet = true
+                }
+            }
+        } else {
+            showFiltersSheet = true
         }
+    }
+
+    val categoryFilter = remember(categoryFilterName) {
+        runCatching { HistoryCategoryFilter.valueOf(categoryFilterName) }.getOrDefault(HistoryCategoryFilter.ALL)
+    }
+    val sortOrder = remember(sortOrderName) {
+        runCatching { HistorySortOrder.valueOf(sortOrderName) }.getOrDefault(HistorySortOrder.NEWEST)
+    }
+    val datePreset = remember(datePresetName) {
+        runCatching { HistoryDatePreset.valueOf(datePresetName) }.getOrDefault(HistoryDatePreset.ALL)
+    }
+
+    val filterState = remember(categoryFilter, scopeAll, sortOrder, datePreset, customFrom, customTo) {
+        HistoryFilterState(
+            category = categoryFilter,
+            scopeAll = scopeAll,
+            sort = sortOrder,
+            datePreset = datePreset,
+            customFrom = customFrom,
+            customTo = customTo
+        )
+    }
+
+    var shown by rememberSaveable { mutableIntStateOf(PAGE_SIZE) }
+    var lastFilterKey by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(pendingPreset) {
+        val preset = pendingPreset ?: return@LaunchedEffect
+        categoryFilterName = preset.category.name
+        scopeAll = preset.scopeAll
+        sortOrderName = preset.sort.name
+        datePresetName = HistoryDatePreset.CUSTOM.name
+        customFrom = preset.fromEpochDay
+        customTo = preset.toEpochDay
+        shown = PAGE_SIZE
+        if (!preset.scopeAll && preset.vehicleId != null) {
+            vm.selectVehicle(preset.vehicleId)
+        }
+        onConsumePreset()
+    }
+
+    val filterKey = "${filterState.category.name}|${filterState.scopeAll}|${filterState.sort.name}|${filterState.datePreset.name}|${filterState.customFrom}|${filterState.customTo}|${vehicle?.id}"
+    LaunchedEffect(filterKey) {
+        if (lastFilterKey.isNotEmpty() && lastFilterKey != filterKey) {
+            shown = PAGE_SIZE
+        }
+        lastFilterKey = filterKey
+    }
+
+    val today = remember { LocalDate.now() }
+    val visible = remember(allEntries, vehicle?.id, filterState, today) {
+        HistoryFilterEngine.apply(
+            allEntries = allEntries,
+            activeVehicleId = vehicle?.id,
+            state = filterState,
+            today = today
+        )
     }
     val isExpanded = LocalWindowWidthClass.current == WindowWidthClass.Expanded
     val isEn = LocalAppLanguage.current == AppLanguage.EN
-    val filters = if (isEn) filtersEn else filtersPl
     var selectedEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     val selectedEntry = remember(visible, selectedEntryId) {
         visible.firstOrNull { it.id == selectedEntryId } ?: visible.firstOrNull()
+    }
+
+    val resetAllFilters: () -> Unit = {
+        categoryFilterName = HistoryCategoryFilter.ALL.name
+        scopeAll = false
+        sortOrderName = HistorySortOrder.NEWEST.name
+        datePresetName = HistoryDatePreset.ALL.name
+        customFrom = null
+        customTo = null
+        shown = PAGE_SIZE
+    }
+
+    val activeFilterSummary = remember(filterState, isEn) {
+        buildList {
+            if (filterState.datePreset != HistoryDatePreset.ALL) {
+                val dateLabel = if (filterState.datePreset == HistoryDatePreset.CUSTOM &&
+                    filterState.customFrom != null && filterState.customTo != null
+                ) {
+                    "${DateUtils.formatDate(filterState.customFrom)} – ${DateUtils.formatDate(filterState.customTo)}"
+                } else {
+                    filterState.datePreset.label(isEn)
+                }
+                add(dateLabel)
+            }
+            if (filterState.sort != HistorySortOrder.NEWEST) add(filterState.sort.label(isEn))
+        }
+    }
+
+    val odometerForVehicle: (Long) -> Long? = { vId ->
+        allEntries.asSequence().filter { it.vehicleId == vId }.mapNotNull { it.odometer }.maxOrNull()
     }
 
     GlowSurface {
@@ -132,38 +262,24 @@ fun HistoryScreen(
                             VehicleSelector(
                                 vehicles = vehicles,
                                 active = v,
-                                odometerFor = { veh ->
-                                    if (veh.id == v.id) entries.mapNotNull { it.odometer }.maxOrNull() else null
-                                },
-                                onSelect = { vm.selectVehicle(it) },
+                                odometerFor = { veh -> odometerForVehicle(veh.id) },
+                                onSelect = { scopeAll = false; vm.selectVehicle(it) },
                                 onAddVehicle = onAddVehicle,
-                                onEditVehicle = onEditVehicle
+                                onEditVehicle = onEditVehicle,
+                                allVehiclesSelected = scopeAll,
+                                onSelectAllVehicles = { scopeAll = true },
+                                expanded = selectorExpanded,
+                                onExpandedChange = { selectorExpanded = it }
                             )
                         }
                     }
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).tutorialTarget("target_history_filters"),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            filters.forEachIndexed { index, label ->
-                                val selected = filterIndex == index
-                                FilterChip(
-                                    selected = selected,
-                                    onClick = { filterIndex = index },
-                                    label = { Text(label) },
-                                    leadingIcon = if (selected) ({ Icon(painterResource(MotoIcons.Check), contentDescription = null, modifier = Modifier.size(16.dp)) }) else null,
-                                    shape = CircleShape,
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        labelColor = MaterialTheme.colorScheme.onSurface,
-                                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                )
-                            }
-                        }
+                        HistoryFiltersBar(
+                            filterState = filterState,
+                            isEn = isEn,
+                            onOpenFilters = openFiltersSheet,
+                            onSelectCategory = { categoryFilterName = it.name }
+                        )
                     }
                     item {
                         val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
@@ -173,14 +289,25 @@ fun HistoryScreen(
                             shape = MaterialTheme.shapes.extraLarge,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Column {
-                                    Text(tr("WSZYSTKIE WPISY", "ALL ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                                    Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column {
+                                        Text(tr("WIDOCZNE WPISY", "VISIBLE ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                        Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                        Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                                    }
                                 }
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                                    Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                                if (activeFilterSummary.isNotEmpty()) {
+                                    Text(
+                                        text = activeFilterSummary.joinToString(" · "),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = heroMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
                         }
@@ -197,7 +324,8 @@ fun HistoryScreen(
                     } else {
                         val paged = visible.take(shown)
                         items(paged, key = { it.id }, contentType = { "entry" }) { entry ->
-                            val source = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
+                            val entryVehicle = vehicleById[entry.vehicleId] ?: vehicle
+                            val source = entryVehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
                             val isSelected = entry.id == selectedEntry?.id
                             EntryRow(
                                 entry = entry,
@@ -205,6 +333,7 @@ fun HistoryScreen(
                                 onClick = { selectedEntryId = entry.id },
                                 consumption = consumptionMap[entry.id]?.consumption,
                                 unit = source?.kind?.unit ?: "l",
+                                vehicleBadge = if (scopeAll) entryVehicle?.let { "${it.displayName} · ${it.plate}" } else null,
                                 modifier = Modifier
                                     .animateItem()
                                     .clip(MaterialTheme.shapes.large)
@@ -249,7 +378,8 @@ fun HistoryScreen(
 
                 Box(modifier = Modifier.weight(0.54f).fillMaxSize()) {
                     if (selectedEntry != null) {
-                        val source = vehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }
+                        val entryVehicle = vehicleById[selectedEntry.vehicleId] ?: vehicle
+                        val source = entryVehicle?.sources?.firstOrNull { it.id == selectedEntry.refueling?.sourceId }
                         val label = source?.kind?.label(isEn)
                         EntryDetailPane(
                             entry = selectedEntry,
@@ -286,38 +416,24 @@ fun HistoryScreen(
                     VehicleSelector(
                         vehicles = vehicles,
                         active = v,
-                        odometerFor = { veh ->
-                            if (veh.id == v.id) entries.mapNotNull { it.odometer }.maxOrNull() else null
-                        },
-                        onSelect = { vm.selectVehicle(it) },
+                        odometerFor = { veh -> odometerForVehicle(veh.id) },
+                        onSelect = { scopeAll = false; vm.selectVehicle(it) },
                         onAddVehicle = onAddVehicle,
-                        onEditVehicle = onEditVehicle
+                        onEditVehicle = onEditVehicle,
+                        allVehiclesSelected = scopeAll,
+                        onSelectAllVehicles = { scopeAll = true },
+                        expanded = selectorExpanded,
+                        onExpandedChange = { selectorExpanded = it }
                     )
                 }
             }
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).tutorialTarget("target_history_filters"),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    filters.forEachIndexed { index, label ->
-                        val selected = filterIndex == index
-                        FilterChip(
-                            selected = selected,
-                            onClick = { filterIndex = index },
-                            label = { Text(label) },
-                            leadingIcon = if (selected) ({ Icon(painterResource(MotoIcons.Check), contentDescription = null, modifier = Modifier.size(16.dp)) }) else null,
-                            shape = CircleShape,
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        )
-                    }
-                }
+                HistoryFiltersBar(
+                    filterState = filterState,
+                    isEn = isEn,
+                    onOpenFilters = openFiltersSheet,
+                    onSelectCategory = { categoryFilterName = it.name }
+                )
             }
             item {
                 val heroInk = MaterialTheme.colorScheme.onPrimaryContainer
@@ -327,14 +443,25 @@ fun HistoryScreen(
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Text(tr("WSZYSTKIE WPISY", "ALL ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                            Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column {
+                                Text(tr("WIDOCZNE WPISY", "VISIBLE ENTRIES"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                Text(visible.size.toString(), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
+                                Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                            }
                         }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(tr("ŁĄCZNE KOSZTY", "TOTAL COST"), style = MaterialTheme.typography.labelSmall, color = heroMuted)
-                            Text(DateUtils.formatMoney(visible.sumOf { it.cost }), style = MaterialTheme.typography.titleLarge, color = heroInk)
+                        if (activeFilterSummary.isNotEmpty()) {
+                            Text(
+                                text = activeFilterSummary.joinToString(" · "),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = heroMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -342,7 +469,7 @@ fun HistoryScreen(
             if (visible.isEmpty()) {
                 item {
                     Text(
-                        "Brak wpisów w tym filtrze.",
+                        tr("Brak wpisów w tym filtrze.", "No entries for this filter."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 24.dp)
@@ -351,13 +478,15 @@ fun HistoryScreen(
             } else {
                 val paged = visible.take(shown)
                 items(paged, key = { it.id }, contentType = { "entry" }) { entry ->
-                    val source = vehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
+                    val entryVehicle = vehicleById[entry.vehicleId] ?: vehicle
+                    val source = entryVehicle?.sources?.firstOrNull { it.id == entry.refueling?.sourceId }
                     EntryRow(
                         entry = entry,
                         sourceLabel = source?.kind?.shortLabel,
                         onClick = { onEditEntry(entry) },
                         consumption = consumptionMap[entry.id]?.consumption,
                         unit = source?.kind?.unit ?: "l",
+                        vehicleBadge = if (scopeAll) entryVehicle?.let { "${it.displayName} · ${it.plate}" } else null,
                         modifier = Modifier.animateItem()
                     )
                 }
@@ -380,7 +509,7 @@ fun HistoryScreen(
                 } else if (visible.isNotEmpty()) {
                     item {
                         Text(
-                            "Pokazano wszystkie " + visible.size + " wpisów",
+                            tr("Pokazano wszystkie ${visible.size} wpisów", "Showing all ${visible.size} entries"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
@@ -391,6 +520,267 @@ fun HistoryScreen(
             }
         }
         }
+    }
+
+    if (showFiltersSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showFiltersSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            HistoryFilterSheetContent(
+                initialSort = sortOrder,
+                initialDatePreset = datePreset,
+                initialCustomFrom = customFrom,
+                initialCustomTo = customTo,
+                isEn = isEn,
+                onDismiss = { showFiltersSheet = false },
+                onReset = {
+                    sortOrderName = HistorySortOrder.NEWEST.name
+                    datePresetName = HistoryDatePreset.ALL.name
+                    customFrom = null
+                    customTo = null
+                    showFiltersSheet = false
+                },
+                onApply = { newSort, newPreset, newFrom, newTo ->
+                    sortOrderName = newSort.name
+                    datePresetName = newPreset.name
+                    customFrom = newFrom
+                    customTo = newTo
+                    showFiltersSheet = false
+                }
+            )
+        }
+    }
+}
+
+private fun trText(pl: String, en: String, isEn: Boolean): String = if (isEn) en else pl
+
+@Composable
+private fun HistoryFiltersBar(
+    filterState: HistoryFilterState,
+    isEn: Boolean,
+    onOpenFilters: () -> Unit,
+    onSelectCategory: (HistoryCategoryFilter) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .tutorialTarget("target_history_filters"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val advCount = filterState.activeAdvancedCount
+        FilterChip(
+            selected = advCount > 0,
+            onClick = onOpenFilters,
+            leadingIcon = {
+                Icon(
+                    painterResource(MotoIcons.DateRange),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+            },
+            label = {
+                Text(
+                    if (advCount > 0) tr("Filtry ($advCount)", "Filters ($advCount)")
+                    else tr("Filtry", "Filters")
+                )
+            },
+            shape = CircleShape,
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                labelColor = MaterialTheme.colorScheme.onSurface,
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        )
+        HistoryCategoryFilter.entries.forEach { category ->
+            val selected = filterState.category == category
+            FilterChip(
+                selected = selected,
+                onClick = { onSelectCategory(category) },
+                label = { Text(category.label(isEn)) },
+                leadingIcon = if (selected) ({
+                    Icon(
+                        painterResource(MotoIcons.Check),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }) else null,
+                shape = CircleShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun HistoryFilterSheetContent(
+    initialSort: HistorySortOrder,
+    initialDatePreset: HistoryDatePreset,
+    initialCustomFrom: Long?,
+    initialCustomTo: Long?,
+    isEn: Boolean,
+    onDismiss: () -> Unit,
+    onReset: () -> Unit,
+    onApply: (HistorySortOrder, HistoryDatePreset, Long?, Long?) -> Unit
+) {
+    var draftSortName by rememberSaveable { mutableStateOf(initialSort.name) }
+    var draftDatePresetName by rememberSaveable { mutableStateOf(initialDatePreset.name) }
+    var draftFrom by rememberSaveable { mutableStateOf(initialCustomFrom) }
+    var draftTo by rememberSaveable { mutableStateOf(initialCustomTo) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val draftSort = remember(draftSortName) {
+        runCatching { HistorySortOrder.valueOf(draftSortName) }.getOrDefault(HistorySortOrder.NEWEST)
+    }
+    val draftDatePreset = remember(draftDatePresetName) {
+        runCatching { HistoryDatePreset.valueOf(draftDatePresetName) }.getOrDefault(HistoryDatePreset.ALL)
+    }
+
+    val reduceMotion = LocalAccessibilitySettings.current.reduceMotion
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .imePadding()
+            .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                tr("Filtry historii", "History filters"),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onDismiss) { Text(tr("Zamknij", "Close")) }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Sortowanie", "Sort by"), style = MaterialTheme.typography.titleSmall)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                HistorySortOrder.entries.forEach { order ->
+                    val selected = draftSort == order
+                    FilterChip(
+                        selected = selected,
+                        onClick = { draftSortName = order.name },
+                        label = { Text(order.label(isEn)) },
+                        leadingIcon = if (selected) ({
+                            Icon(painterResource(MotoIcons.Check), contentDescription = null, modifier = Modifier.size(16.dp))
+                        }) else null,
+                        shape = CircleShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    )
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Zakres dat", "Date range"), style = MaterialTheme.typography.titleSmall)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                HistoryDatePreset.entries.forEach { preset ->
+                    val selected = draftDatePreset == preset
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            draftDatePresetName = preset.name
+                            if (preset == HistoryDatePreset.CUSTOM && draftFrom == null && draftTo == null) {
+                                showDatePicker = true
+                            }
+                        },
+                        label = { Text(preset.label(isEn)) },
+                        leadingIcon = if (selected) ({
+                            Icon(painterResource(MotoIcons.Check), contentDescription = null, modifier = Modifier.size(16.dp))
+                        }) else null,
+                        shape = CircleShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    )
+                }
+            }
+            if (draftDatePreset == HistoryDatePreset.CUSTOM) {
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(painterResource(MotoIcons.DateRange), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    val text = if (draftFrom != null && draftTo != null) {
+                        "${DateUtils.formatDate(draftFrom!!)} – ${DateUtils.formatDate(draftTo!!)}"
+                    } else {
+                        tr("Wybierz daty od – do", "Pick start – end dates")
+                    }
+                    Text(text)
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedButton(
+                onClick = onReset,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(tr("Resetuj", "Reset"))
+            }
+            Button(
+                onClick = {
+                    val effectivePreset = if (draftDatePreset == HistoryDatePreset.CUSTOM && (draftFrom == null || draftTo == null)) {
+                        HistoryDatePreset.ALL
+                    } else {
+                        draftDatePreset
+                    }
+                    onApply(draftSort, effectivePreset, draftFrom, draftTo)
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(tr("Zastosuj", "Apply"))
+            }
+        }
+    }
+
+    if (showDatePicker) {
+        MotoLogDateRangeDialog(
+            initialFromEpochDay = draftFrom,
+            initialToEpochDay = draftTo,
+            onDismiss = { showDatePicker = false },
+            onConfirm = { from, to ->
+                draftFrom = from
+                draftTo = to
+                showDatePicker = false
+            }
+        )
     }
 }
 

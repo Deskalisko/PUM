@@ -125,8 +125,8 @@ private val TUTORIAL_STEPS = listOf(
     SpotlightStep(
         titlePl = "Wybór pojazdu",
         titleEn = "Vehicle selector",
-        descriptionPl = "Tu przełączasz pojazdy, dodajesz nowy albo edytujesz obecny.",
-        descriptionEn = "Switch between vehicles, add a new one, or edit the current one.",
+        descriptionPl = "Tu przełączasz pojazdy (a w Historii także na cały garaż), dodajesz nowy albo edytujesz obecny.",
+        descriptionEn = "Switch vehicles (or whole garage in History), add a new one, or edit the current one.",
         route = Routes.HOME,
         targetKey = "target_vehicle_selector",
         fallbackTopFraction = 0.08f,
@@ -175,8 +175,8 @@ private val TUTORIAL_STEPS = listOf(
     SpotlightStep(
         titlePl = "Filtry w historii",
         titleEn = "History filters",
-        descriptionPl = "Szybko zawężasz listę do tankowań, wydatków albo wybranego okresu.",
-        descriptionEn = "Filter the list to refuelings, expenses, or a chosen period.",
+        descriptionPl = "Filtrujesz po kategoriach, a pod przyciskiem Filtry ustawiasz sortowanie i zakres dat.",
+        descriptionEn = "Filter by category, and open Filters for sort order and custom date range.",
         route = Routes.HISTORY,
         targetKey = "target_history_filters",
         fallbackTopFraction = 0.18f,
@@ -195,8 +195,8 @@ private val TUTORIAL_STEPS = listOf(
     SpotlightStep(
         titlePl = "Analizy",
         titleEn = "Analytics",
-        descriptionPl = "Podsumowanie miesiąca, wykresy kosztów, porównanie pojazdów i prognoza budżetu.",
-        descriptionEn = "Monthly summary, cost charts, vehicle comparison, and budget forecast.",
+        descriptionPl = "Wykresy kosztów, prognoza i porównanie aut. Dotknij słupek miesiąca, żeby zobaczyć szczegóły i przejść do Historii.",
+        descriptionEn = "Cost charts, forecast, and comparison. Tap a month bar for details and jump straight to History.",
         route = Routes.ANALYTICS,
         targetKey = "target_tab_analytics",
         fallbackTopFraction = 0.90f,

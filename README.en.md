@@ -612,7 +612,9 @@ _Cross-cutting requirements `WF-13`, `WF-14`, `WF-16`, and `WF-17` support user 
 
 ## 3. System and environment modeling
 
-This chapter presents the application design in UML notation based on the requirements from section [2. Business description of the designed system](#2-business-description-of-the-system). It includes a use case diagram with scenarios for the main operations, activity diagrams for registering refuelings and expenses, sequence diagrams showing message exchange, and state machine diagrams for selected objects.
+> The UML diagrams in this chapter and the schemas in Chapter 5 reflect the application at the end of the university project. Later changes made during personal development (new History filters, all-vehicles mode in the selector, clickable month details in Analytics, and periodic permission checks) are documented separately in section [10.3. Post-project evolution](#103-post-project-evolution) without redrawing the original diagrams.
+
+This chapter presents the application design in UML notation based on the requirements from section [2. Business description of the system](#2-business-description-of-the-system). It includes a use case diagram with scenarios for the main operations, activity diagrams for registering refuelings and expenses, sequence diagrams showing message exchange, and state machine diagrams for selected objects.
 
 ### 3.1. Use case diagram
 
@@ -1408,10 +1410,10 @@ Main views and user flows:
 - **Add/edit vehicle and 1:1 photo cropper (`VehicleFormScreen`, `VehiclePhotoCropDialog`):** preview of the selected photo, full-screen 1:1 MD3 cropper with pan and pinch-to-zoom gestures when picking a new photo (with a dimmed _scrim_ outside the frame and a rule-of-thirds grid), unique registration plate validation, and 1 or 2 fuel sources.
 - **Add refill and OCR (`FuelFormScreen`):** receipt scanner at the top of the form, fuel source selector, live calculation of the third value from any two inputs, and a locked _Average consumption_ field computed on the fly.
 - **Add expense and reminders (`ExpenseFormScreen`):** 5 categories, custom recurrence, quick reminder chips, auto-scroll when adding a custom date, and an MD3 time picker.
-- **History (`HistoryScreen`):** category filters, local pagination of 30 entries per batch, editing and deletion (from the edit screen with confirmation), and a Master-Detail layout on tablet.
-- **Analytics (`AnalyticsScreen`):** single vehicle / all vehicles toggle, current month card, next month forecast, cost charts (3/6/12/Custom) and consumption charts per source, categories, and vehicle comparison.
+- **History (`HistoryScreen`):** 7 category filters (including `Leasing` and `Other`), a `Filters` button opening a minimalist sheet with 4 sorting modes and date range selection (`MotoLogDateRangeDialog` with a single-line `From - To` header), the `All vehicles` toggle inside the redesigned top selector with vehicle badges on entries, active filter summary inside the `VISIBLE ENTRIES` card, pagination of 30 entries per batch, and a Master-Detail layout on tablet. Tapping `Filters` collapses the expanded selector first.
+- **Analytics (`AnalyticsScreen`, `AnalyticsMonthDetailSheet`):** single vehicle / all vehicles toggle, current month card, next month forecast, cost charts (3/6/12/Custom) and consumption charts per source, categories, and vehicle comparison. Tapping a month or day bar opens an adaptive detail view (an ~88% height bottom sheet on phone, a centered dialog on tablet) with fuel, vehicle, and category breakdowns plus a direct jump to History sorted by highest cost (`COST_DESC`).
 - **Range calculator (`CalculatorScreen`):** two-phase cockpit, consumption windows, `±10/50/100 km` buttons locked from going below the last odometer reading, manual consumption override, and a trip planner.
-- **More and Settings (`MoreScreen`, `SettingsScreen`, `RemindersScreen`):** list of all reminders and odometer alerts, CSV export/import, _Report an issue_, _Privacy policy_, language/theme/scale/accessibility settings, and clearing all data with biometric confirmation.
+- **More, Settings, and permissions (`MoreScreen`, `SettingsScreen`, `RemindersScreen`, `PermissionCheckDialog`):** list of all reminders and odometer alerts, CSV export/import, _Report an issue_, _Privacy policy_, language/theme/scale/accessibility settings, and clearing all data with biometric confirmation. The app also checks every 30 days or 300 launches whether notification permission (`POST_NOTIFICATIONS`) is missing, offering a direct jump to system settings or a permanent *Don't show again* option.
 
 ### 8.1. Step-by-step tutorial (12 screens)
 
@@ -1420,20 +1422,20 @@ The tutorial runs directly on top of the real app screens. It dims the rest of t
 <div align="center">
 <table>
   <tr>
-    <th align="center">1. Initial setup</th>
-    <th align="center">2. Vehicle selector</th>
-    <th align="center">3. Range on Home</th>
-    <th align="center">4. Expenses and odometer</th>
+    <th align="center" width="25%">1. Initial setup</th>
+    <th align="center" width="25%">2. Vehicle selector</th>
+    <th align="center" width="25%">3. Range on Home</th>
+    <th align="center" width="25%">4. Expenses and odometer</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/1.jpg" alt="Step 1: Initial setup" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/2.jpg" alt="Step 2: Vehicle selector" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/3.jpg" alt="Step 3: Range on Home" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/4.jpg" alt="Step 4: Expenses and odometer" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/1.jpg" alt="Step 1: Initial setup" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/2.jpg" alt="Step 2: Vehicle selector" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/3.jpg" alt="Step 3: Range on Home" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/4.jpg" alt="Step 4: Expenses and odometer" width="180"></td>
   </tr>
   <tr>
     <td align="center">At the very start, choose the app language and theme (system, light, or dark).</td>
-    <td align="center">The top bar lets you switch cars, add new profiles, and edit the current vehicle.</td>
+    <td align="center">The top bar switches vehicles (and in History, the whole garage), adds new profiles, and edits the current one.</td>
     <td align="center">The range card shows estimated kilometers and fuel level. It also accounts for days since the last entry.</td>
     <td align="center">Below the range card, you see current month costs, the latest odometer reading, and the nearest reminder.</td>
   </tr>
@@ -1443,21 +1445,21 @@ The tutorial runs directly on top of the real app screens. It dims the rest of t
 <div align="center">
 <table>
   <tr>
-    <th align="center">5. Add entry</th>
-    <th align="center">6. History</th>
-    <th align="center">7. History filters</th>
-    <th align="center">8. Range calculator</th>
+    <th align="center" width="25%">5. Add entry</th>
+    <th align="center" width="25%">6. History</th>
+    <th align="center" width="25%">7. History filters</th>
+    <th align="center" width="25%">8. Range calculator</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/5.jpg" alt="Step 5: Add entry" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/6.jpg" alt="Step 6: History" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/7.jpg" alt="Step 7: History filters" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/8.jpg" alt="Step 8: Range calculator" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/5.jpg" alt="Step 5: Add entry" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/6.jpg" alt="Step 6: History" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/7.jpg" alt="Step 7: History filters" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/8.jpg" alt="Step 8: Range calculator" width="180"></td>
   </tr>
   <tr>
     <td align="center">The plus button opens quick entry for a refill (including OCR receipt scanning) or an expense.</td>
     <td align="center">All refills and expenses appear here. Tapping an item opens edit or delete options.</td>
-    <td align="center">The filter bar lets you quickly narrow the list to refills, a specific expense type, or a time period.</td>
+    <td align="center">Filter by category, and use the Filters button to set sorting and the date range.</td>
     <td align="center">The calculator computes the exact range for the entered odometer reading.</td>
   </tr>
 </table>
@@ -1466,19 +1468,19 @@ The tutorial runs directly on top of the real app screens. It dims the rest of t
 <div align="center">
 <table>
   <tr>
-    <th align="center">9. Analytics</th>
-    <th align="center">10. Reminders</th>
-    <th align="center">11. More</th>
-    <th align="center">12. Settings</th>
+    <th align="center" width="25%">9. Analytics</th>
+    <th align="center" width="25%">10. Reminders</th>
+    <th align="center" width="25%">11. More</th>
+    <th align="center" width="25%">12. Settings</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/9.jpg" alt="Step 9: Analytics" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/10.jpg" alt="Step 10: Reminders" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/11.jpg" alt="Step 11: More" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/12.jpg" alt="Step 12: Settings" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/9.jpg" alt="Step 9: Analytics" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/10.jpg" alt="Step 10: Reminders" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/11.jpg" alt="Step 11: More" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/12.jpg" alt="Step 12: Settings" width="180"></td>
   </tr>
   <tr>
-    <td align="center">Monthly summary, cost and consumption charts, vehicle comparison, and next month forecast.</td>
+    <td align="center">Monthly summary, cost charts (clickable bars with details) and consumption charts, vehicle comparison, and forecast.</td>
     <td align="center">Alerts trigger on the chosen date or when less than 1,000 km remain until the next service.</td>
     <td align="center">Quick access to reminders, CSV export and import, the tutorial, and settings.</td>
     <td align="center">Configuration for language, theme, UI scale, accessibility, biometrics, and bug reporting.</td>
@@ -1493,16 +1495,16 @@ The full set of screenshots is stored in [Zdjecia_telefon/](README/Zdjecia_diagr
 <div align="center">
 <table>
   <tr>
-    <th align="center">Empty garage</th>
-    <th align="center">Home (Skoda LPG)</th>
-    <th align="center">Vehicle selector</th>
-    <th align="center">1:1 photo cropper</th>
+    <th align="center" width="25%">Empty garage</th>
+    <th align="center" width="25%">Home (Skoda LPG)</th>
+    <th align="center" width="25%">Vehicle selector</th>
+    <th align="center" width="25%">1:1 photo cropper</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/02_pusty_garaz.jpg" alt="Empty garage" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/05_start_glowny_skoda_lpg.jpg" alt="Home Skoda LPG" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/06_selektor_pojazdu_rozwiniety.jpg" alt="Vehicle selector" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/08_pojazd_kadrowanie_zdjecia_1x1.jpg" alt="1:1 cropper" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/02_pusty_garaz.jpg" alt="Empty garage" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/05_start_glowny_skoda_lpg.jpg" alt="Home Skoda LPG" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/06_selektor_pojazdu_rozwiniety.jpg" alt="Vehicle selector" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/08_pojazd_kadrowanie_zdjecia_1x1.jpg" alt="1:1 cropper" width="180"></td>
   </tr>
   <tr>
     <td align="center">Initial screen when no car is saved yet: add manually or import CSV.</td>
@@ -1516,16 +1518,16 @@ The full set of screenshots is stored in [Zdjecia_telefon/](README/Zdjecia_diagr
 <div align="center">
 <table>
   <tr>
-    <th align="center">What do you want to add?</th>
-    <th align="center">Receipt scan (Shell)</th>
-    <th align="center">Refill after OCR</th>
-    <th align="center">Expense (Insurance)</th>
+    <th align="center" width="25%">What do you want to add?</th>
+    <th align="center" width="25%">Receipt scan (Shell)</th>
+    <th align="center" width="25%">Refill after OCR</th>
+    <th align="center" width="25%">Expense (Insurance)</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/13_dodaj_arkusz_wyboru.jpg" alt="Add bottom sheet" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/16_tankowanie_skanowanie_paragonu_ocr.jpg" alt="Shell receipt scan" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/18_tankowanie_po_ocr_z_spalaniem.jpg" alt="Refill after OCR" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/21_wydatek_polisa.jpg" alt="Expense Insurance" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/13_dodaj_arkusz_wyboru.jpg" alt="Add bottom sheet" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/16_tankowanie_skanowanie_paragonu_ocr.jpg" alt="Shell receipt scan" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/18_tankowanie_po_ocr_z_spalaniem.jpg" alt="Refill after OCR" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/21_wydatek_polisa.jpg" alt="Expense Insurance" width="180"></td>
   </tr>
   <tr>
     <td align="center">Two options after tapping the plus button: Refill or Expense.</td>
@@ -1539,16 +1541,16 @@ The full set of screenshots is stored in [Zdjecia_telefon/](README/Zdjecia_diagr
 <div align="center">
 <table>
   <tr>
-    <th align="center">History</th>
-    <th align="center">Calculator (Phase 1)</th>
-    <th align="center">Calculator (+100 km)</th>
-    <th align="center">Trip planner</th>
+    <th align="center" width="25%">History</th>
+    <th align="center" width="25%">Calculator (Phase 1)</th>
+    <th align="center" width="25%">Calculator (+100 km)</th>
+    <th align="center" width="25%">Trip planner</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/23_historia_wszystkie.jpg" alt="History" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/26_kalkulator_okno_ostatnie.jpg" alt="Calculator Phase 1" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/30_kalkulator_symulacja_plus_100km.jpg" alt="Calculator plus 100 km" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/33_kalkulator_planer_wynik.jpg" alt="Trip planner" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/23_historia_wszystkie.jpg" alt="History" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/26_kalkulator_okno_ostatnie.jpg" alt="Calculator Phase 1" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/30_kalkulator_symulacja_plus_100km.jpg" alt="Calculator plus 100 km" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/33_kalkulator_planer_wynik.jpg" alt="Trip planner" width="180"></td>
   </tr>
   <tr>
     <td align="center">Category filters, cost summary, and loading in batches of 30 entries.</td>
@@ -1562,22 +1564,67 @@ The full set of screenshots is stored in [Zdjecia_telefon/](README/Zdjecia_diagr
 <div align="center">
 <table>
   <tr>
-    <th align="center">Analytics (LPG)</th>
-    <th align="center">Reminders</th>
-    <th align="center">More (PL)</th>
-    <th align="center">Settings and Accessibility</th>
+    <th align="center" width="25%">Analytics (LPG)</th>
+    <th align="center" width="25%">Reminders</th>
+    <th align="center" width="25%">More (PL)</th>
+    <th align="center" width="25%">Settings and Accessibility</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/35_analizy_koszty_i_spalanie_lpg.jpg" alt="Analytics LPG" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Reminders" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/43_wiecej_pl.jpg" alt="More PL" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/57_ustawienia_dostepnosc_wlaczona.jpg" alt="Settings and Accessibility" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/35_analizy_koszty_i_spalanie_lpg.jpg" alt="Analytics LPG" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Reminders" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/43_wiecej_pl.jpg" alt="More PL" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/57_ustawienia_dostepnosc_wlaczona.jpg" alt="Settings and Accessibility" width="180"></td>
   </tr>
   <tr>
     <td align="center">Costs over time and average consumption calculated separately for the selected fuel.</td>
     <td align="center">Separate section for odometer alerts (<= 1,000 km) and date-with-time reminders.</td>
     <td align="center">CSV export/import, tutorial, bug report, and privacy policy.</td>
     <td align="center">6 accessibility options, including high contrast, bold text, and 56 dp touch fields.</td>
+  </tr>
+</table>
+</div>
+
+Below are newer screenshots showing the updated History tab, the shared MD3 date picker, clickable month details in Analytics, and Android notification settings.
+
+<div align="center">
+<table>
+  <tr>
+    <th align="center" width="25%">Redesigned vehicle selector</th>
+    <th align="center" width="25%">History filters</th>
+    <th align="center" width="25%">Custom date range</th>
+    <th align="center" width="25%">All vehicles with filters</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/59_historia_selektor_pojazdu_wszystkie.jpg" alt="Redesigned MD3 vehicle selector" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/60_historia_filtry_arkusz.jpg" alt="History filters bottom sheet" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/62_historia_filtry_wlasny_zakres.jpg" alt="History filters with custom date range" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/63_historia_wszystkie_pojazdy_filtry_aktywne.jpg" alt="History for all vehicles with active filters" width="180"></td>
+  </tr>
+  <tr>
+    <td align="center">Highlighted All vehicles row (4 in garage) inside a detached rounded panel.</td>
+    <td align="center">Sorting and date range without duplicating vehicle selection from the top bar.</td>
+    <td align="center">After picking a custom range, the selected dates stay visible before applying.</td>
+    <td align="center">Active filters and dates inside the summary card, with vehicle badges on entries.</td>
+  </tr>
+</table>
+</div>
+
+<div align="center">
+<table>
+  <tr>
+    <th align="center" width="33%">MD3 date range picker</th>
+    <th align="center" width="33%">Month details (Analytics)</th>
+    <th align="center" width="33%">Notification permissions</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/61_kalendarz_zakres_dat_md3.jpg" alt="MD3 date range picker" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/64_analizy_szczegoly_miesiaca_arkusz.jpg" alt="Analytics month details sheet" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/65_android_powiadomienia_systemowe_wlaczone.jpg" alt="Android system notification settings" width="180"></td>
+  </tr>
+  <tr>
+    <td align="center">Shared dialog with a single-line `From - To` header used in History and Analytics.</td>
+    <td align="center">Bottom sheet opened from a month bar: consumption, categories, and jump to History by highest cost.</td>
+    <td align="center">Android system screen opened by the periodic permission reminder.</td>
   </tr>
 </table>
 </div>
@@ -1609,6 +1656,11 @@ Starting at `600 dp` width, the bottom bar turns into a side `NavigationRail`, a
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/05_tablet_poziom_analizy_pojazd.jpg" alt="Analytics tablet landscape" width="460"></td>
   </tr>
   <tr>
+    <td align="center"><strong>Month details</strong></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/64_analizy_szczegoly_miesiaca_arkusz.jpg" alt="Month details phone" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/13_tablet_poziom_analizy_szczegoly_miesiaca.jpg" alt="Month details tablet dialog" width="460"></td>
+  </tr>
+  <tr>
     <td align="center"><strong>More and Reminders</strong></td>
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Reminders phone" width="200"></td>
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/09_tablet_poziom_wiecej_przypomnienia.jpg" alt="More and Reminders tablet" width="460"></td>
@@ -1630,7 +1682,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 1. Open the downloaded `.apk` file on your device and allow installation from your browser or file manager.
    - _Note for Huawei devices:_ when installing outside AppGallery, the system may display a security warning about no store verification. You can bypass it using the install button.
 1. On first launch, the **12-step tutorial ("Guide")** starts and walks through the main screens. Once you have added a vehicle, you can replay it anytime under **More → Guide**.
-1. MotoLog is built for tracking your own vehicles — on the empty start screen, tap **Add vehicle** to start fresh. If you want to quickly test charts and history with sample data first, download **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** and tap **Import history (CSV)** on the start screen (or later **More → Import from CSV** — import merges new vehicles and entries).
+1. MotoLog is built for tracking your own vehicles. On the empty start screen, tap **Add vehicle** to start fresh. If you want to test charts and history with sample data first, download **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** (377 entries from 2024 to 2026 across 4 vehicles: Toyota RAV4 PHEV, Skoda Octavia LPG+PB95, Volkswagen Golf TDI, and Yamaha MT-07) and tap **Import history (CSV)** on the start screen or later **More → Import from CSV**. Import merges new vehicles and entries without erasing existing ones.
 
 ### 9.2. Running and building the project (for developers)
 
@@ -1679,6 +1731,8 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
    python test_receipt_parser.py
    ```
 
+   The JVM test suite includes `RecurrenceScheduleTest` (including `activeForForecastKeepsSeparateSeriesWithSameTotal`), `HistoryFilterTest`, `AnalyticsMonthBreakdownTest`, `PermissionCheckPolicyTest`, and Compose + Robolectric tests in `HistoryAndAnalyticsDrillDownTest`.
+
 6. **Build a signed Release (optional):** `MotoLog/keystore.properties` is not tracked in the repository. For your own production build, add a local `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or use the standard `assembleDebug` variant.
 
 #### Common issues on a fresh setup
@@ -1692,7 +1746,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 
 ## 10. Summary
 
-MotoLog was built as a complete Android application along with its documentation: from problem analysis and a review of existing tools, through requirements (`WF-01`–`WF-17`, `WNF-01`–`WNF-06`) and business rules (`RB-01`–`RB-07`), UML models, and a 3NF Room database, all the way to a Material Design 3 interface.
+This project delivered a working MotoLog Android app along with documentation covering its actual architecture, Room (v3) database, core mechanisms (two-phase range, offline receipt OCR, CSV exchange, and reminders), and Material Design 3 interface. The analytical sections (requirements `WF-01`–`WF-17`, `WNF-01`–`WNF-06`, rules `RB-01`–`RB-07`, and UML diagrams) were carried over from the design phase and adjusted to match how the app actually works.
 
 ### 10.1. Key design decisions
 
@@ -1712,9 +1766,50 @@ The local-first model means data saved on one phone does not sync automatically 
 - atomic CSV import inside a single Room transaction,
 - reducing APK size by migrating icons to Material Symbols.
 
-**Next steps:**
+### 10.3. Post-project evolution
 
-- full translation of the English documentation ([README.en.md](README.en.md)).
+The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog.simp`) stay frozen as a snapshot of the app at the end of the university project. Later changes were added during personal use without redrawing those diagrams or changing the Room v3 database schema.
+
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th align="left">Code</th>
+      <th align="left">Type of change</th>
+      <th align="left">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>UC-P1</code> / <code>WF-P1</code></td>
+      <td>Modified (<code>UC07</code>, <code>WF-06</code>)</td>
+      <td>History with 7 category filters (added <em>Leasing</em> and <em>Other</em>), a minimalist sheet for sorting (4 modes) and date ranges (<code>MotoLogDateRangeDialog</code>), a redesigned MD3 vehicle selector with <em>All vehicles</em>, vehicle badges on entries, and an active filter summary inside the <em>VISIBLE ENTRIES</em> card. The expanded selector collapses before the filter sheet opens.</td>
+    </tr>
+    <tr>
+      <td><code>UC-P2</code> / <code>WF-P2</code></td>
+      <td>New (extends <code>UC09</code>, <code>WF-09</code>)</td>
+      <td>Clickable month and day bars in the Analytics <em>Costs over time</em> chart. They open an adaptive detail view (~88% bottom sheet on phone, centered dialog on tablet) with total cost, fuel consumption per source, and vehicle/category breakdowns. Tapping a category or vehicle jumps to History sorted by highest cost (<code>COST_DESC</code>).</td>
+    </tr>
+    <tr>
+      <td><code>UC-P3</code> / <code>WF-P3</code></td>
+      <td>New (extends <code>UC18</code>, <code>WF-17</code>)</td>
+      <td>Periodic check for missing permissions (<code>PermissionCheckDialog</code>) every 30 days or 300 launches explaining what the permission does, linking to system settings, and offering a <em>Don't show again</em> option.</td>
+    </tr>
+    <tr>
+      <td><code>RB-P1</code></td>
+      <td>New rule</td>
+      <td>The permission reminder never shows on first launch, during the guided tutorial, or when all required permissions are already granted.</td>
+    </tr>
+    <tr>
+      <td><code>RB-P2</code></td>
+      <td>Forecast fix</td>
+      <td>In <code>RecurrenceSchedule.activeForForecast</code>, leasing installment series are grouped by vehicle, installment count, and normalized expense name so two separate contracts with the same number of installments stay in the forecast.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Tutorial steps (<em>Vehicle selector</em>, <em>History filters</em>, and <em>Analytics</em>) were also updated, the date range picker was unified across History and Analytics, and animations respect the <code>reduceMotion</code> setting.
 
 ---
 
@@ -1722,13 +1817,53 @@ The local-first model means data saved on one phone does not sync automatically 
 
 ### 11.1. Additional materials and prompts
 
-- **Project prompts:** the full sequence of prompts covering building the app from scratch, database design, OCR testing, adaptive layout, and documentation is available in **[README/prompt.txt](README/prompt.txt)** (<a href="README/prompt.txt" target="_blank">open prompt.txt in a new tab</a>).
+- **Project prompts:** selected key prompts used while building the app, database schema, OCR tests, adaptive layout, and post-project updates are available in **[README/prompt.txt](README/prompt.txt)** (<a href="README/prompt.txt" target="_blank">open prompt.txt in a new tab</a>). The full history of every conversation is missing because I started logging them partway through development, so this file only contains what could be reconstructed and recorded along the way.
 - **Database schema (DBML):** the full definition of all 11 Room v3 tables with keys and indexes is available in **[README/dbdiagram.txt](README/dbdiagram.txt)**.
 - **UML and mockup project (Software Ideas Modeler):** all diagrams and mockups in both Polish and English (`*_en`) versions are included in **[README/Projekt_PUM_MotoLog.simp](README/Projekt_PUM_MotoLog.simp)**.
 - **OCR test dataset (Python):** scripts generating 600 receipts and accuracy tests are in **[README/ocr_testy/](README/ocr_testy/)**.
 - **Initial MD3 sketches:** hand-drawn screens for phones and tablets are available in **[README/Zdjecia_diagramy/Dominik Kuraś.pdf](README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf)**.
 
-### 11.2. Privacy and your data
+### 11.2. AI models used
+
+Both the app and documentation were built with help from several language models. Once the orchestrator became available, Gemini Neon led coordination while smaller models handled specific implementation or audit work.
+
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th align="left">Model</th>
+      <th align="left">Approximate share</th>
+      <th align="left">Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Gemini Neon (Orchestrator)</strong></td>
+      <td>Main coordinator</td>
+      <td>Planning, delegating tasks, and managing smaller models (briefly including DeepSeek 4.1 Flash).</td>
+    </tr>
+    <tr>
+      <td><strong>Gemini Hydrogen</strong></td>
+      <td>~30%</td>
+      <td>A large portion of app implementation.</td>
+    </tr>
+    <tr>
+      <td><strong>Gemini Helium</strong></td>
+      <td>Latest fixes</td>
+      <td>Most of the recent and quick fixes.</td>
+    </tr>
+    <tr>
+      <td><strong>DeepSeek 4.1 Flash / Pro</strong></td>
+      <td>~10-20%</td>
+      <td>Planning, testing, and audits (4.1 Flash was also briefly coordinated by Neon).</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Gemini Carbon, Gemini Argon, Anthropic models, and OpenAI models were not used.
+
+### 11.3. Privacy and your data
 
 - Your entire history of vehicles, refills, expenses, reminders, and photos stays locally on the device (`android:allowBackup="false"`, exclusions in `backup_rules.xml` and `data_extraction_rules.xml`).
 - The app requires no account, contains no ads or analytics trackers, and the OCR model (ML Kit v2) runs offline.

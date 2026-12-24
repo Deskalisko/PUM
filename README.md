@@ -612,6 +612,8 @@ _Wymagania przekrojowe `WF-13`, `WF-14`, `WF-16` i `WF-17` wspierają wdrożenie
 
 ## 3. Modelowanie systemu i jego otoczenia
 
+> Diagramy UML w tym rozdziale oraz w sekcji 5 odzwierciedlają stan aplikacji na moment zakończenia projektu uczelnianego. Późniejsze zmiany wprowadzane podczas rozwoju pod własny użytek (nowe filtry Historii, tryb całego garażu, klikalne szczegóły miesiąca w Analizach i okresowe sprawdzanie uprawnień) zostały opisane osobno w sekcji [10.3. Rozwój po zakończeniu projektu uczelnianego](#103-rozwój-po-zakończeniu-projektu-uczelnianego) bez przerysowywania gotowych diagramów.
+
 W tym rozdziale przedstawiono projekt działania aplikacji w notacji UML na podstawie wymagań z sekcji [2. Opis biznesowy projektowanego systemu](#2-opis-biznesowy-projektowanego-systemu). Obejmuje on diagram przypadków użycia ze scenariuszami głównych operacji, diagramy aktywności dla rejestracji tankowania i wydatku, diagramy sekwencji pokazujące wymianę komunikatów oraz diagramy stanów wybranych obiektów.
 
 ### 3.1. Diagram przypadków użycia
@@ -1408,10 +1410,10 @@ Główne widoki i scenariusze użytkownika:
 - **Dodawanie/edycja pojazdu i kadrowanie zdjęcia 1:1 (`VehicleFormScreen`, `VehiclePhotoCropDialog`):** podgląd wybranego zdjęcia, pełnoekranowy kadrownik 1:1 w MD3 obsługiwany gestami przesuwania i przybliżania przy wyborze nowego zdjęcia (z przyciemnionym _scrimem_ poza kadrem i siatką trójpodziału), walidacja unikalnego numeru rejestracyjnego oraz 1 lub 2 źródeł zasilania.
 - **Dodawanie tankowania i OCR (`FuelFormScreen`):** skaner paragonu na starcie formularza, wybór źródła, live-przeliczanie trzeciej wartości z dowolnych dwóch, zablokowane pole _Średnie spalanie_ liczone na żywo.
 - **Dodawanie wydatku i przypomnień (`ExpenseFormScreen`):** 5 kategorii, własna cykliczność, chipy szybkich przypomnień, auto-scroll przy dodawaniu własnego terminu i wybór godziny w MD3.
-- **Historia (`HistoryScreen`):** filtry kategorii, lokalne doczytywanie po 30 wpisów, edycja i usuwanie (dopiero z ekranu edycji po potwierdzeniu), układ Master–Detail na tablecie.
-- **Analizy (`AnalyticsScreen`):** przełącznik pojazd / wszystkie pojazdy, karta bieżącego miesiąca, prognoza kolejnego miesiąca, wykresy kosztów (3/6/12/Własny) i spalania per źródło, kategorie i porównanie aut.
+- **Historia (`HistoryScreen`):** 7 kategorii filtrów (w tym `Leasing` i `Inne`), przycisk `Filtry` otwierający minimalistyczny arkusz z 4 trybami sortowania i wyborem zakresu dat (`MotoLogDateRangeDialog` z jednowierszowym nagłówkiem `Od - Do`), przełącznik `Wszystkie pojazdy` przeniesiony do odświeżonego selektora u góry z etykietami aut na wpisach, podsumowanie aktywnych filtrów w karcie `WIDOCZNE WPISY`, doczytywanie po 30 pozycji oraz układ Master-Detail na tablecie. Po kliknięciu `Filtry` rozwinięty selektor najpierw się zwija.
+- **Analizy (`AnalyticsScreen`, `AnalyticsMonthDetailSheet`):** przełącznik pojazd / wszystkie pojazdy, karta bieżącego miesiąca, prognoza kolejnego miesiąca, wykresy kosztów (3/6/12/Własny) i spalania per źródło, kategorie i porównanie aut. Kliknięcie słupka miesiąca lub dnia otwiera adaptacyjne okno szczegółów (arkusz ~88% wysokości na telefonie, wyśrodkowany dialog na tablecie) z podziałem na paliwo, pojazdy i kategorie oraz bezpośrednim przejściem do Historii posortowanej od najdroższych (`COST_DESC`).
 - **Kalkulator zasięgu (`CalculatorScreen`):** dwufazowy kokpit, okna spalania, przyciski `±10/50/100 km` z blokadą zejścia poniżej ostatniego przebiegu, ręczne nadpisanie spalania i planer trasy.
-- **Więcej i Ustawienia (`MoreScreen`, `SettingsScreen`, `RemindersScreen`):** lista wszystkich przypomnień i alertów przebiegowych, eksport/import CSV, _Zgłoś problem_, _Polityka prywatności_, wybór języka/motywu/skali/dostępności oraz czyszczenie wszystkich danych za potwierdzeniem biometrycznym.
+- **Więcej, Ustawienia i uprawnienia (`MoreScreen`, `SettingsScreen`, `RemindersScreen`, `PermissionCheckDialog`):** lista wszystkich przypomnień i alertów przebiegowych, eksport/import CSV, _Zgłoś problem_, _Polityka prywatności_, wybór języka/motywu/skali/dostępności oraz czyszczenie wszystkich danych za potwierdzeniem biometrycznym. Dodatkowo aplikacja raz na 30 dni lub 300 uruchomień sprawdza, czy brakuje zgody na powiadomienia (`POST_NOTIFICATIONS`), i pozwala przejść prosto do ustawień systemowych albo wyłączyć ten komunikat na stałe (*Nie pokazuj więcej*).
 
 ### 8.1. Instruktaż krok po kroku (12 ekranów)
 
@@ -1420,20 +1422,20 @@ Instruktaż działa bezpośrednio na prawdziwych ekranach aplikacji. Przyciemnia
 <div align="center">
 <table>
   <tr>
-    <th align="center">1. Ustawienia na start</th>
-    <th align="center">2. Wybór pojazdu</th>
-    <th align="center">3. Zasięg na głównej</th>
-    <th align="center">4. Wydatki i przebieg</th>
+    <th align="center" width="25%">1. Ustawienia na start</th>
+    <th align="center" width="25%">2. Wybór pojazdu</th>
+    <th align="center" width="25%">3. Zasięg na głównej</th>
+    <th align="center" width="25%">4. Wydatki i przebieg</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/1.jpg" alt="Krok 1: Ustawienia na start" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/2.jpg" alt="Krok 2: Wybór pojazdu" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/3.jpg" alt="Krok 3: Zasięg na głównej" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/4.jpg" alt="Krok 4: Wydatki i przebieg" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/1.jpg" alt="Krok 1: Ustawienia na start" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/2.jpg" alt="Krok 2: Wybór pojazdu" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/3.jpg" alt="Krok 3: Zasięg na głównej" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/4.jpg" alt="Krok 4: Wydatki i przebieg" width="180"></td>
   </tr>
   <tr>
     <td align="center">Na samym początku wybierasz język aplikacji i motyw (systemowy, jasny albo ciemny).</td>
-    <td align="center">Górny pasek służy do przełączania aut, dodawania nowych profili i edycji obecnego pojazdu.</td>
+    <td align="center">Górny pasek przełącza pojazdy (a w Historii także na cały garaż), dodaje nowe profile i edytuje obecny.</td>
     <td align="center">Karta zasięgu pokazuje szacowane kilometry i poziom paliwa. Dolicza też dni, które minęły od ostatniego wpisu.</td>
     <td align="center">Pod zasięgiem masz koszty z bieżącego miesiąca, ostatni stan licznika i najbliższe przypomnienie.</td>
   </tr>
@@ -1443,21 +1445,21 @@ Instruktaż działa bezpośrednio na prawdziwych ekranach aplikacji. Przyciemnia
 <div align="center">
 <table>
   <tr>
-    <th align="center">5. Dodaj wpis</th>
-    <th align="center">6. Historia</th>
-    <th align="center">7. Filtry w historii</th>
-    <th align="center">8. Kalkulator zasięgu</th>
+    <th align="center" width="25%">5. Dodaj wpis</th>
+    <th align="center" width="25%">6. Historia</th>
+    <th align="center" width="25%">7. Filtry w historii</th>
+    <th align="center" width="25%">8. Kalkulator zasięgu</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/5.jpg" alt="Krok 5: Dodaj wpis" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/6.jpg" alt="Krok 6: Historia" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/7.jpg" alt="Krok 7: Filtry w historii" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/8.jpg" alt="Krok 8: Kalkulator zasięgu" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/5.jpg" alt="Krok 5: Dodaj wpis" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/6.jpg" alt="Krok 6: Historia" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/7.jpg" alt="Krok 7: Filtry w historii" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/8.jpg" alt="Krok 8: Kalkulator zasięgu" width="180"></td>
   </tr>
   <tr>
     <td align="center">Przycisk plusa otwiera szybkie dodawanie tankowania (także ze skanu paragonu OCR) lub wydatku.</td>
     <td align="center">Tu trafiają wszystkie tankowania i wydatki. Kliknięcie pozycji otwiera jej edycję albo usuwanie.</td>
-    <td align="center">Pasek filtrów pozwala szybko ograniczyć listę do tankowań, konkretnego typu wydatku lub okresu.</td>
+    <td align="center">Filtrujesz po kategoriach, a pod przyciskiem Filtry ustawiasz sortowanie i zakres dat.</td>
     <td align="center">Kalkulator liczy zasięg dokładnie dla wpisanego przebiegu.</td>
   </tr>
 </table>
@@ -1466,19 +1468,19 @@ Instruktaż działa bezpośrednio na prawdziwych ekranach aplikacji. Przyciemnia
 <div align="center">
 <table>
   <tr>
-    <th align="center">9. Analizy</th>
-    <th align="center">10. Przypomnienia</th>
-    <th align="center">11. Więcej</th>
-    <th align="center">12. Ustawienia</th>
+    <th align="center" width="25%">9. Analizy</th>
+    <th align="center" width="25%">10. Przypomnienia</th>
+    <th align="center" width="25%">11. Więcej</th>
+    <th align="center" width="25%">12. Ustawienia</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/9.jpg" alt="Krok 9: Analizy" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/10.jpg" alt="Krok 10: Przypomnienia" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/11.jpg" alt="Krok 11: Więcej" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/12.jpg" alt="Krok 12: Ustawienia" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/9.jpg" alt="Krok 9: Analizy" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/10.jpg" alt="Krok 10: Przypomnienia" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/11.jpg" alt="Krok 11: Więcej" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Instruktaz/12.jpg" alt="Krok 12: Ustawienia" width="180"></td>
   </tr>
   <tr>
-    <td align="center">Podsumowanie miesiąca, wykresy kosztów i spalania, porównanie pojazdów oraz prognoza na kolejny miesiąc.</td>
+    <td align="center">Podsumowanie miesiąca, wykresy kosztów (klikalne słupki ze szczegółami) i spalania, porównanie aut oraz prognoza.</td>
     <td align="center">Alerty pojawiają się w wybranym dniu albo wtedy, gdy do kolejnego serwisu zostanie mniej niż 1 000 km.</td>
     <td align="center">Szybkie przejście do przypomnień, eksportu i importu CSV, instruktażu oraz ustawień.</td>
     <td align="center">Konfiguracja języka, motywu, skali interfejsu, dostępności, biometrii i zgłaszania błędów.</td>
@@ -1493,16 +1495,16 @@ Pełny zestaw zrzutów leży w katalogach [Zdjecia_telefon/](README/Zdjecia_diag
 <div align="center">
 <table>
   <tr>
-    <th align="center">Pusty garaż</th>
-    <th align="center">Start (Skoda LPG)</th>
-    <th align="center">Selektor pojazdu</th>
-    <th align="center">Kadrowanie zdjęcia 1:1</th>
+    <th align="center" width="25%">Pusty garaż</th>
+    <th align="center" width="25%">Start (Skoda LPG)</th>
+    <th align="center" width="25%">Selektor pojazdu</th>
+    <th align="center" width="25%">Kadrowanie zdjęcia 1:1</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/02_pusty_garaz.jpg" alt="Pusty garaż" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/05_start_glowny_skoda_lpg.jpg" alt="Start Skoda LPG" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/06_selektor_pojazdu_rozwiniety.jpg" alt="Selektor pojazdu" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/08_pojazd_kadrowanie_zdjecia_1x1.jpg" alt="Kadrownik 1:1" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/02_pusty_garaz.jpg" alt="Pusty garaż" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/05_start_glowny_skoda_lpg.jpg" alt="Start Skoda LPG" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/06_selektor_pojazdu_rozwiniety.jpg" alt="Selektor pojazdu" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/08_pojazd_kadrowanie_zdjecia_1x1.jpg" alt="Kadrownik 1:1" width="180"></td>
   </tr>
   <tr>
     <td align="center">Ekran startowy, gdy nie ma jeszcze żadnego auta: dodanie ręczne albo import CSV.</td>
@@ -1516,16 +1518,16 @@ Pełny zestaw zrzutów leży w katalogach [Zdjecia_telefon/](README/Zdjecia_diag
 <div align="center">
 <table>
   <tr>
-    <th align="center">Co chcesz dodać?</th>
-    <th align="center">Skan paragonu (Shell)</th>
-    <th align="center">Tankowanie po OCR</th>
-    <th align="center">Wydatek (Polisa)</th>
+    <th align="center" width="25%">Co chcesz dodać?</th>
+    <th align="center" width="25%">Skan paragonu (Shell)</th>
+    <th align="center" width="25%">Tankowanie po OCR</th>
+    <th align="center" width="25%">Wydatek (Polisa)</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/13_dodaj_arkusz_wyboru.jpg" alt="Arkusz dodawania" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/16_tankowanie_skanowanie_paragonu_ocr.jpg" alt="Skanowanie paragonu Shell" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/18_tankowanie_po_ocr_z_spalaniem.jpg" alt="Tankowanie po OCR" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/21_wydatek_polisa.jpg" alt="Wydatek Polisa" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/13_dodaj_arkusz_wyboru.jpg" alt="Arkusz dodawania" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/16_tankowanie_skanowanie_paragonu_ocr.jpg" alt="Skanowanie paragonu Shell" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/18_tankowanie_po_ocr_z_spalaniem.jpg" alt="Tankowanie po OCR" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/21_wydatek_polisa.jpg" alt="Wydatek Polisa" width="180"></td>
   </tr>
   <tr>
     <td align="center">Dwie opcje po kliknięciu plusa: Tankowanie albo Wydatek.</td>
@@ -1539,16 +1541,16 @@ Pełny zestaw zrzutów leży w katalogach [Zdjecia_telefon/](README/Zdjecia_diag
 <div align="center">
 <table>
   <tr>
-    <th align="center">Historia</th>
-    <th align="center">Kalkulator (Faza 1)</th>
-    <th align="center">Kalkulator (+100 km)</th>
-    <th align="center">Planer trasy</th>
+    <th align="center" width="25%">Historia</th>
+    <th align="center" width="25%">Kalkulator (Faza 1)</th>
+    <th align="center" width="25%">Kalkulator (+100 km)</th>
+    <th align="center" width="25%">Planer trasy</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/23_historia_wszystkie.jpg" alt="Historia" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/26_kalkulator_okno_ostatnie.jpg" alt="Kalkulator Faza 1" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/30_kalkulator_symulacja_plus_100km.jpg" alt="Kalkulator plus 100 km" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/33_kalkulator_planer_wynik.jpg" alt="Planer trasy" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/23_historia_wszystkie.jpg" alt="Historia" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/26_kalkulator_okno_ostatnie.jpg" alt="Kalkulator Faza 1" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/30_kalkulator_symulacja_plus_100km.jpg" alt="Kalkulator plus 100 km" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/33_kalkulator_planer_wynik.jpg" alt="Planer trasy" width="180"></td>
   </tr>
   <tr>
     <td align="center">Filtry kategorii, podsumowanie kosztów i doczytywanie co 30 wpisów.</td>
@@ -1562,22 +1564,67 @@ Pełny zestaw zrzutów leży w katalogach [Zdjecia_telefon/](README/Zdjecia_diag
 <div align="center">
 <table>
   <tr>
-    <th align="center">Analizy (LPG)</th>
-    <th align="center">Przypomnienia</th>
-    <th align="center">Więcej (PL)</th>
-    <th align="center">Ustawienia i Dostępność</th>
+    <th align="center" width="25%">Analizy (LPG)</th>
+    <th align="center" width="25%">Przypomnienia</th>
+    <th align="center" width="25%">Więcej (PL)</th>
+    <th align="center" width="25%">Ustawienia i Dostępność</th>
   </tr>
   <tr>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/35_analizy_koszty_i_spalanie_lpg.jpg" alt="Analizy LPG" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Przypomnienia" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/43_wiecej_pl.jpg" alt="Więcej PL" width="200"></td>
-    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/57_ustawienia_dostepnosc_wlaczona.jpg" alt="Ustawienia i Dostępność" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/35_analizy_koszty_i_spalanie_lpg.jpg" alt="Analizy LPG" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Przypomnienia" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/43_wiecej_pl.jpg" alt="Więcej PL" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/57_ustawienia_dostepnosc_wlaczona.jpg" alt="Ustawienia i Dostępność" width="180"></td>
   </tr>
   <tr>
     <td align="center">Koszty w czasie i średnie spalanie liczone osobno dla wybranego paliwa.</td>
     <td align="center">Osobna sekcja na alerty po przebiegu (<= 1 000 km) i po dacie z godziną.</td>
     <td align="center">Eksport/import CSV, instruktaż, zgłoszenie błędu i polityka prywatności.</td>
     <td align="center">6 opcji dostępności, w tym wysoki kontrast, pogrubienie i pola 56 dp.</td>
+  </tr>
+</table>
+</div>
+
+Poniżej nowsze ujęcia pokazujące przebudowaną zakładkę Historia, wspólny kalendarz MD3, klikalne szczegóły miesiąca w Analizach oraz systemowe ustawienia powiadomień.
+
+<div align="center">
+<table>
+  <tr>
+    <th align="center" width="25%">Nowy selektor pojazdu</th>
+    <th align="center" width="25%">Filtry historii</th>
+    <th align="center" width="25%">Własny zakres dat</th>
+    <th align="center" width="25%">Cały garaż z filtrami</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/59_historia_selektor_pojazdu_wszystkie.jpg" alt="Nowy selektor pojazdu MD3" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/60_historia_filtry_arkusz.jpg" alt="Arkusz filtrów historii" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/62_historia_filtry_wlasny_zakres.jpg" alt="Filtry historii z własnym zakresem dat" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/63_historia_wszystkie_pojazdy_filtry_aktywne.jpg" alt="Historia dla wszystkich pojazdów z filtrami" width="180"></td>
+  </tr>
+  <tr>
+    <td align="center">Wyróżniona opcja wszystkich pojazdów (4 w garażu) i zaokrąglony, odseparowany panel.</td>
+    <td align="center">Sortowanie i zakres dat bez duplikowania wyboru pojazdów z górnego selektora.</td>
+    <td align="center">Po wybraniu własnego okresu widać wybrany przedział bezpośrednio przed zastosowaniem.</td>
+    <td align="center">Aktywne filtry i daty w karcie podsumowania oraz etykiety konkretnych aut przy wpisach.</td>
+  </tr>
+</table>
+</div>
+
+<div align="center">
+<table>
+  <tr>
+    <th align="center" width="33%">Kalendarz zakresu dat MD3</th>
+    <th align="center" width="33%">Szczegóły miesiąca (Analizy)</th>
+    <th align="center" width="33%">Uprawnienia powiadomień</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/61_kalendarz_zakres_dat_md3.jpg" alt="Kalendarz zakresu dat MD3" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/64_analizy_szczegoly_miesiaca_arkusz.jpg" alt="Arkusz szczegółów miesiąca w Analizach" width="180"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/65_android_powiadomienia_systemowe_wlaczone.jpg" alt="Systemowe ustawienia powiadomień Android" width="180"></td>
+  </tr>
+  <tr>
+    <td align="center">Wspólny dialog z jednowierszowym nagłówkiem `Od - Do` używany w Historii i Analizach.</td>
+    <td align="center">Arkusz po kliknięciu słupka miesiąca: spalanie, kategorie i skok do Historii od najdroższych.</td>
+    <td align="center">Ekran systemowy Androida, do którego kieruje okresowe przypomnienie o uprawnieniach.</td>
   </tr>
 </table>
 </div>
@@ -1609,6 +1656,11 @@ Od szerokości `600 dp` dolny pasek zamienia się w boczny `NavigationRail`, a w
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/05_tablet_poziom_analizy_pojazd.jpg" alt="Analizy tablet poziom" width="460"></td>
   </tr>
   <tr>
+    <td align="center"><strong>Szczegóły miesiąca</strong></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/64_analizy_szczegoly_miesiaca_arkusz.jpg" alt="Szczegóły miesiąca telefon" width="200"></td>
+    <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/13_tablet_poziom_analizy_szczegoly_miesiaca.jpg" alt="Szczegóły miesiąca tablet dialog" width="460"></td>
+  </tr>
+  <tr>
     <td align="center"><strong>Więcej i Przypomnienia</strong></td>
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_telefon/42_przypomnienia_przebieg_i_data.jpg" alt="Przypomnienia telefon" width="200"></td>
     <td align="center"><img src="README/Zdjecia_diagramy/Zdjecia_tablet/09_tablet_poziom_wiecej_przypomnienia.jpg" alt="Więcej i Przypomnienia tablet" width="460"></td>
@@ -1630,7 +1682,7 @@ Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **
 2. Otwórz pobrany plik `.apk` na urządzeniu i potwierdź zgodę na instalację z przeglądarki lub menedżera plików.
    - _Uwaga dla urządzeń Huawei:_ przy instalacji spoza AppGallery system może wyświetlić ostrzeżenie bezpieczeństwa o braku weryfikacji w sklepie. Możesz je pominąć przyciskiem instalacji.
 3. Po pierwszym uruchomieniu pojawi się **12-krokowy instruktaż („Instruktor”)** pokazujący główne ekrany. Gdy dodasz już pojazd, możesz go włączyć ponownie w zakładce **Więcej → Instruktor**.
-4. Aplikacja służy do prowadzenia własnych pojazdów — na pustym ekranie startowym kliknij **Dodaj pojazd**, żeby zacząć od zera. Jeśli chcesz najpierw szybko przetestować wykresy i historię na gotowych danych, pobierz **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** i kliknij **Importuj historię (CSV)** na ekranie startowym (albo później **Więcej → Import z CSV** — import scala nowe pojazdy i wpisy).
+4. Aplikacja służy do prowadzenia własnych pojazdów. Na pustym ekranie startowym kliknij **Dodaj pojazd**, żeby zacząć od zera. Jeśli chcesz najpierw sprawdzić wykresy i historię na gotowych danych, pobierz **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** (377 wpisów z lat 2024-2026 dla 4 pojazdów: Toyota RAV4 PHEV, Skoda Octavia LPG+PB95, Volkswagen Golf TDI i Yamaha MT-07) i kliknij **Importuj historię (CSV)** na ekranie startowym albo później **Więcej → Import z CSV**. Import scala nowe pojazdy i wpisy bez kasowania istniejących.
 
 ### 9.2. Uruchomienie i budowanie projektu (dla dewelopera)
 
@@ -1679,6 +1731,8 @@ Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **
    python test_receipt_parser.py
    ```
 
+   Zestaw testów JVM obejmuje między innymi `RecurrenceScheduleTest` (w tym `activeForForecastKeepsSeparateSeriesWithSameTotal`), `HistoryFilterTest`, `AnalyticsMonthBreakdownTest`, `PermissionCheckPolicyTest` oraz testy Compose z Robolectric w `HistoryAndAnalyticsDrillDownTest`.
+
 6. **Budowanie podpisanego Release (opcjonalne):** plik `MotoLog/keystore.properties` nie jest przechowywany w repozytorium. Do własnej kompilacji produkcyjnej możesz dodać lokalny `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) albo użyć standardowego wariantu `assembleDebug`.
 
 #### Najczęstsze problemy na świeżym środowisku
@@ -1692,7 +1746,7 @@ Jeśli chcesz wyłącznie przetestować lub używać aplikacji na telefonie z **
 
 ## 10. Podsumowanie
 
-W ramach projektu opracowano kompletną dokumentację oraz gotową aplikację mobilną MotoLog od analizy problemu i przeglądu istniejących rozwiązań, przez wymagania biznesowe (`WF-01`–`WF-17`, `WNF-01`–`WNF-06`) oraz reguły (`RB-01`–`RB-07`), modele UML i bazę Room w trzeciej postaci normalnej, aż po w pełni funkcjonalny interfejs w Material Design 3.
+W ramach projektu powstała działająca aplikacja mobilna MotoLog na Androida oraz dokumentacja opisująca jej ostateczną architekturę, bazę Room (v3), kluczowe mechanizmy (dwufazowy zasięg, OCR paragonów offline, CSV i przypomnienia) oraz interfejs w Material Design 3. Część analityczna (wymagania `WF-01`–`WF-17`, `WNF-01`–`WNF-06`, reguły `RB-01`–`RB-07` i diagramy UML) została przeniesiona z etapu projektowania i dopasowana do tego, jak aplikacja faktycznie działa.
 
 ### 10.1. Najważniejsze decyzje projektowe
 
@@ -1710,9 +1764,50 @@ Przyjęty model lokalny oznacza, że dane zapisane na jednym telefonie nie synch
 - dopasowanie powiadomień do wymogów Androida 13+ i Google Play (rezygnacja z `SCHEDULE_EXACT_ALARM`, pytanie o uprawnienie dopiero przy konfiguracji alertów),
 - dwufazowe wyliczanie zasięgu w hybrydach PHEV i autach z LPG, atomowość importu CSV w jednej transakcji Room oraz odchudzenie APK przez migrację ikon na Material Symbols.
 
-**Dalsze kroki:**
+### 10.3. Rozwój po zakończeniu projektu uczelnianego
 
-- pełne tłumaczenie angielskiej wersji dokumentacji ([README.en.md](README.en.md)).
+Diagramy UML z rozdziału 3 oraz schematy z rozdziału 5 (`Projekt_PUM_MotoLog.simp`) zostają jako archiwalny zapis stanu na koniec projektu na studiach. Kolejne zmiany powstały już podczas rozwijania aplikacji na własne potrzeby, bez przebudowywania gotowych diagramów i bez zmian w schemacie bazy Room v3.
+
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th align="left">Kod</th>
+      <th align="left">Rodzaj zmiany</th>
+      <th align="left">Opis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>UC-P1</code> / <code>WF-P1</code></td>
+      <td>Zmodyfikowany (<code>UC07</code>, <code>WF-06</code>)</td>
+      <td>Historia z 7 kategoriami filtrów (doszły <em>Leasing</em> i <em>Inne</em>), arkuszem sortowania (4 tryby) i zakresu dat (<code>MotoLogDateRangeDialog</code>), przeprojektowanym selektorem pojazdu MD3 z opcją <em>Wszystkie pojazdy</em>, etykietami aut na wpisach oraz podsumowaniem aktywnych filtrów w karcie <em>WIDOCZNE WPISY</em>. Rozwinięty selektor zwija się przed otwarciem filtrów.</td>
+    </tr>
+    <tr>
+      <td><code>UC-P2</code> / <code>WF-P2</code></td>
+      <td>Nowy (rozszerza <code>UC09</code>, <code>WF-09</code>)</td>
+      <td>Klikalne słupki miesięcy i dni na wykresie <em>Koszty w czasie</em> w Analizach. Otwierają adaptacyjne okno szczegółów (arkusz ~88% na telefonie, wyśrodkowany dialog na tablecie) z kosztem, spalaniem per paliwo oraz udziałem pojazdów i kategorii. Kliknięcie kategorii lub auta przechodzi do Historii posortowanej od najdroższych (<code>COST_DESC</code>).</td>
+    </tr>
+    <tr>
+      <td><code>UC-P3</code> / <code>WF-P3</code></td>
+      <td>Nowy (rozszerza <code>UC18</code>, <code>WF-17</code>)</td>
+      <td>Okresowe sprawdzanie brakujących uprawnień (<code>PermissionCheckDialog</code>) co 30 dni lub 300 uruchomień z wyjaśnieniem po co są zgody, przejściem do ustawień systemowych i opcją <em>Nie pokazuj więcej</em>.</td>
+    </tr>
+    <tr>
+      <td><code>RB-P1</code></td>
+      <td>Nowa reguła</td>
+      <td>Komunikat o uprawnieniach nie pojawia się przy pierwszym starcie, w trakcie instruktażu ani wtedy, gdy wszystkie wymagane uprawnienia są już włączone.</td>
+    </tr>
+    <tr>
+      <td><code>RB-P2</code></td>
+      <td>Korekta prognozy</td>
+      <td>W <code>RecurrenceSchedule.activeForForecast</code> serie rat leasingu grupowane są po pojeździe, liczbie rat i znormalizowanej nazwie wydatku, więc dwie osobne umowy o tej samej liczbie rat nie znikają z prognozy.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Dodatkowo zaktualizowano kroki instruktażu (<em>Wybór pojazdu</em>, <em>Filtry w historii</em> i <em>Analizy</em>), ujednolicono kalendarz zakresu dat w Historii i Analizach oraz dodano animacje respektujące ustawienie <code>reduceMotion</code>.
 
 ---
 
@@ -1720,13 +1815,53 @@ Przyjęty model lokalny oznacza, że dane zapisane na jednym telefonie nie synch
 
 ### 11.1. Materiały dodatkowe i prompty
 
-- **Prompty projektu:** pełna sekwencja promptów opisująca tworzenie aplikacji od zera, projekt bazy, testy OCR, układ adaptacyjny oraz dokumentację znajduje się w pliku **[README/prompt.txt](README/prompt.txt)** (<a href="README/prompt.txt" target="_blank">otwórz prompt.txt w nowej karcie</a>).
+- **Prompty projektu:** wybrane, najważniejsze prompty użyte podczas tworzenia aplikacji, bazy, testów OCR, układu adaptacyjnego oraz zmian powydaniowych znajdują się w pliku **[README/prompt.txt](README/prompt.txt)** (<a href="README/prompt.txt" target="_blank">otwórz prompt.txt w nowej karcie</a>). Nie udało się zebrać pełnej historii wszystkich rozmów, bo zacząłem je spisywać dopiero po części prac, więc jest to tylko to, co udało się odtworzyć i dopisać na bieżąco.
 - **Schemat bazy danych (DBML):** pełna definicja 11 tabel Room v3 z kluczami i indeksami znajduje się w pliku **[README/dbdiagram.txt](README/dbdiagram.txt)**.
 - **Projekt UML i makiet (Software Ideas Modeler):** wszystkie diagramy i makiety w wersji polskiej oraz angielskiej (`*_en`) znajdują się w pliku **[README/Projekt_PUM_MotoLog.simp](README/Projekt_PUM_MotoLog.simp)**.
 - **Testowy zestaw OCR (Python):** skrypty generujące 600 paragonów i testy dokładności leżą w katalogu **[README/ocr_testy/](README/ocr_testy/)**.
 - **Wstępne szkice MD3:** ręcznie rozrysowane ekrany na telefony i tablet znajdują się w **[README/Zdjecia_diagramy/Dominik Kuraś.pdf](README/Zdjecia_diagramy/Dominik%20Kura%C5%9B.pdf)**.
 
-### 11.2. Prywatność i Twoje dane
+### 11.2. Wykorzystane modele AI
+
+Aplikacja i dokumentacja powstawały z pomocą kilku modeli językowych. Po udostępnieniu orkiestratora głównym koordynatorem został Gemini Neon, a mniejsze modele wykonywały konkretne zadania wdrożeniowe lub audytowe.
+
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th align="left">Model</th>
+      <th align="left">Szacowany udział</th>
+      <th align="left">Do czego służył</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Gemini Neon (Orchestrator)</strong></td>
+      <td>Główny koordynator</td>
+      <td>Planowanie prac, rozdzielanie zadań i zarządzanie mniejszymi modelami (przez pewien czas także DeepSeek 4.1 Flash).</td>
+    </tr>
+    <tr>
+      <td><strong>Gemini Hydrogen</strong></td>
+      <td>ok. 30%</td>
+      <td>Znaczna część implementacji aplikacji.</td>
+    </tr>
+    <tr>
+      <td><strong>Gemini Helium</strong></td>
+      <td>Najnowsze poprawki</td>
+      <td>Większość bieżących i szybkich poprawek w ostatnim etapie.</td>
+    </tr>
+    <tr>
+      <td><strong>DeepSeek 4.1 Flash / Pro</strong></td>
+      <td>ok. 10-20%</td>
+      <td>Planowanie, testowanie i audyty (wersja 4.1 Flash była też przez chwilę kierowana przez orkiestratora Neon).</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Podczas prac nie korzystano z modeli Gemini Carbon, Gemini Argon, Anthropic ani OpenAI.
+
+### 11.3. Prywatność i Twoje dane
 
 - Cała historia pojazdów, tankowań, wydatków, przypomnień i zdjęć pozostaje lokalnie w pamięci urządzenia (`android:allowBackup="false"`, wykluczenia w `backup_rules.xml` oraz `data_extraction_rules.xml`).
 - Aplikacja nie wymaga zakładania konta, nie zawiera reklam ani trackerów analitycznych, a model OCR (ML Kit v2) działa offline.

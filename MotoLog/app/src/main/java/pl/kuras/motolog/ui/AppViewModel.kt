@@ -19,6 +19,7 @@ import pl.kuras.motolog.data.repository.CsvImporter
 import pl.kuras.motolog.domain.logic.CsvCodec
 import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
 import pl.kuras.motolog.domain.logic.OdometerStage
+import pl.kuras.motolog.domain.logic.PermissionCheckPolicy
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
 import pl.kuras.motolog.domain.model.InspectionInfo
@@ -48,6 +49,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _importingCsv = MutableStateFlow(false)
     val importingCsv: StateFlow<Boolean> = _importingCsv.asStateFlow()
+
+    private val _showPermissionCheck = MutableStateFlow(false)
+    val showPermissionCheck: StateFlow<Boolean> = _showPermissionCheck.asStateFlow()
+    private var launchEvaluated = false
 
     val vehicles: StateFlow<List<Vehicle>> = repository.vehicles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -391,5 +396,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearMessage() {
         _message.value = null
+    }
+
+    fun evaluatePermissionCheckOnLaunch(hasMissingPermission: Boolean) {
+        if (launchEvaluated) return
+        launchEvaluated = true
+        viewModelScope.launch {
+            val today = DateUtils.todayEpochDay()
+            val updated = settings.recordAppLaunch(today)
+            if (PermissionCheckPolicy.shouldShowPrompt(updated, hasMissingPermission, today)) {
+                _showPermissionCheck.value = true
+            }
+        }
+    }
+
+    fun dismissPermissionCheck(neverShowAgain: Boolean) {
+        _showPermissionCheck.value = false
+        viewModelScope.launch {
+            settings.dismissPermissionPrompt(DateUtils.todayEpochDay(), neverShowAgain)
+        }
     }
 }

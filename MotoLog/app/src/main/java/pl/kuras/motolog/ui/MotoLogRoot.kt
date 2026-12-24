@@ -63,10 +63,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import pl.kuras.motolog.domain.logic.HistoryFilterPreset
 import pl.kuras.motolog.domain.model.Entry
 import pl.kuras.motolog.domain.model.ExpenseCategory
+import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
+import pl.kuras.motolog.ui.components.PermissionCheckDialog
 import pl.kuras.motolog.ui.components.TutorialOverlay
 import pl.kuras.motolog.ui.components.TutorialTargetRegistry
 import pl.kuras.motolog.ui.components.LocalTutorialTargetRegistry
@@ -189,10 +192,17 @@ private fun MainNavigation(vm: AppViewModel) {
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     var showTutorialOverlay by rememberSaveable { mutableStateOf(false) }
+    var pendingHistoryPreset by remember { mutableStateOf<HistoryFilterPreset?>(null) }
     val tutorialRegistry = remember { TutorialTargetRegistry() }
     val currentLang by vm.appLanguage.collectAsStateWithLifecycle()
     val currentTheme by vm.themeMode.collectAsStateWithLifecycle()
+    val showPermissionCheck by vm.showPermissionCheck.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(Unit) {
+        vm.evaluatePermissionCheckOnLaunch(hasMissingPermission = !Notifications.hasPermission(context))
+    }
 
     LaunchedEffect(message) {
         val text = message
@@ -361,14 +371,20 @@ private fun MainNavigation(vm: AppViewModel) {
                         onEditEntry = { entry -> editEntry(entry) },
                         onDeleteEntry = { id -> vm.deleteEntry(id) },
                         onAddVehicle = { navController.navigate(Routes.vehicle()) },
-                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) }
+                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) },
+                        pendingPreset = pendingHistoryPreset,
+                        onConsumePreset = { pendingHistoryPreset = null }
                     )
                 }
                 composable(Routes.ANALYTICS) {
                     AnalyticsScreen(
                         vm = vm,
                         onAddVehicle = { navController.navigate(Routes.vehicle()) },
-                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) }
+                        onEditVehicle = { vehicleId -> navController.navigate(Routes.vehicle(vehicleId)) },
+                        onDrillDownToHistory = { preset ->
+                            pendingHistoryPreset = preset
+                            navController.navigate(Routes.HISTORY) { launchSingleTop = true }
+                        }
                     )
                 }
                 composable(Routes.REMINDERS) {
@@ -458,6 +474,14 @@ private fun MainNavigation(vm: AppViewModel) {
             )
         }
     }
+    }
+
+    if (showPermissionCheck && !showTutorialOverlay) {
+        PermissionCheckDialog(
+            notificationsMissing = !Notifications.hasPermission(context),
+            onOpenNotifications = { Notifications.openNotificationSettings(context) },
+            onDismiss = { neverShowAgain -> vm.dismissPermissionCheck(neverShowAgain) }
+        )
     }
 
     if (showAdd) {

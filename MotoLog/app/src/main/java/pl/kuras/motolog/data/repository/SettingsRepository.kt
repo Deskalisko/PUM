@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import pl.kuras.motolog.domain.logic.PermissionCheckState
 import pl.kuras.motolog.ui.i18n.AccessibilitySettings
 import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.ThemeMode
@@ -34,6 +35,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val accLargeTouchKey = booleanPreferencesKey("acc_large_touch")
     private val accSimpleGesturesKey = booleanPreferencesKey("acc_simple_gestures")
     private val notifiedOdometerKeysKey = stringSetPreferencesKey("notified_odometer_keys")
+    private val permissionCheckDismissedKey = booleanPreferencesKey("permission_check_dismissed_forever")
+    private val permissionCheckLastDayKey = longPreferencesKey("permission_check_last_day")
+    private val permissionCheckLaunchesKey = intPreferencesKey("permission_check_launches")
 
     val activeVehicleId: Flow<Long?> = dataStore.data.map { it[activeVehicleKey] }
     val reminderLeadDays: Flow<Int> = dataStore.data.map { it[leadDaysKey] ?: 7 }
@@ -43,6 +47,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val notificationPermissionAsked: Flow<Boolean> = dataStore.data.map { it[notificationPermissionAskedKey] ?: false }
     val onboardingCompleted: Flow<Boolean> = dataStore.data.map { it[onboardingKey] ?: false }
     val notifiedOdometerKeys: Flow<Set<String>> = dataStore.data.map { it[notifiedOdometerKeysKey] ?: emptySet() }
+    val permissionCheckState: Flow<PermissionCheckState> = dataStore.data.map { prefs ->
+        PermissionCheckState(
+            dismissedForever = prefs[permissionCheckDismissedKey] ?: false,
+            lastPromptEpochDay = prefs[permissionCheckLastDayKey],
+            launchesSincePrompt = prefs[permissionCheckLaunchesKey] ?: 0
+        )
+    }
     val appLanguage: Flow<AppLanguage> = dataStore.data.map { prefs ->
         runCatching { AppLanguage.valueOf(prefs[appLanguageKey] ?: "") }.getOrDefault(AppLanguage.PL)
     }
@@ -135,5 +146,35 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun clearOdometerAlertsNotified() {
         dataStore.edit { prefs -> prefs.remove(notifiedOdometerKeysKey) }
+    }
+
+    suspend fun recordAppLaunch(todayEpochDay: Long): PermissionCheckState {
+        var result = PermissionCheckState()
+        dataStore.edit { prefs ->
+            val dismissed = prefs[permissionCheckDismissedKey] ?: false
+            val existingDay = prefs[permissionCheckLastDayKey]
+            val launches = (prefs[permissionCheckLaunchesKey] ?: 0) + 1
+            val effectiveDay = existingDay ?: todayEpochDay
+            if (existingDay == null) {
+                prefs[permissionCheckLastDayKey] = effectiveDay
+            }
+            prefs[permissionCheckLaunchesKey] = launches
+            result = PermissionCheckState(
+                dismissedForever = dismissed,
+                lastPromptEpochDay = effectiveDay,
+                launchesSincePrompt = launches
+            )
+        }
+        return result
+    }
+
+    suspend fun dismissPermissionPrompt(todayEpochDay: Long, neverShowAgain: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[permissionCheckLastDayKey] = todayEpochDay
+            prefs[permissionCheckLaunchesKey] = 0
+            if (neverShowAgain) {
+                prefs[permissionCheckDismissedKey] = true
+            }
+        }
     }
 }
