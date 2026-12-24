@@ -70,6 +70,7 @@ import pl.kuras.motolog.notifications.Notifications
 import pl.kuras.motolog.ui.components.AdaptiveWindowContainer
 import pl.kuras.motolog.ui.components.LocalWindowWidthClass
 import pl.kuras.motolog.ui.components.PermissionCheckDialog
+import pl.kuras.motolog.ui.components.ShortcutVehiclePickerDialog
 import pl.kuras.motolog.ui.components.TutorialOverlay
 import pl.kuras.motolog.ui.components.TutorialTargetRegistry
 import pl.kuras.motolog.ui.components.LocalTutorialTargetRegistry
@@ -95,6 +96,8 @@ import pl.kuras.motolog.ui.screen.RemindersScreen
 import pl.kuras.motolog.ui.screen.SettingsScreen
 import pl.kuras.motolog.ui.screen.EmptyGarageScreen
 import pl.kuras.motolog.ui.screen.VehicleFormScreen
+import pl.kuras.motolog.widget.LaunchRequest
+import pl.kuras.motolog.widget.LaunchTarget
 
 object Routes {
     const val HOME = "home"
@@ -103,13 +106,14 @@ object Routes {
     const val REMINDERS = "reminders"
     const val MORE = "more"
     const val CALCULATOR = "calculator"
-    const val FUEL = "fuel?entryId={entryId}"
+    const val FUEL = "fuel?entryId={entryId}&autoScan={autoScan}"
     const val EXPENSE = "expense/{category}?entryId={entryId}"
     const val VEHICLE = "vehicle?vehicleId={vehicleId}"
     const val SETTINGS = "settings"
     const val TUTORIAL = "tutorial"
 
-    fun fuel(entryId: Long? = null): String = "fuel?entryId=" + (entryId ?: -1L)
+    fun fuel(entryId: Long? = null, autoScan: Boolean = false): String =
+        "fuel?entryId=" + (entryId ?: -1L) + "&autoScan=" + autoScan
     fun expense(category: ExpenseCategory, entryId: Long? = null): String = "expense/" + category.name + "?entryId=" + (entryId ?: -1L)
     fun vehicle(vehicleId: Long? = null): String = "vehicle?vehicleId=" + (vehicleId ?: -1L)
 }
@@ -125,7 +129,11 @@ private fun tabIndex(route: String?): Int = when (route) {
 }
 
 @Composable
-fun MotoLogRoot(vm: AppViewModel = viewModel()) {
+fun MotoLogRoot(
+    vm: AppViewModel = viewModel(),
+    launchRequest: LaunchRequest? = null,
+    onLaunchRequestConsumed: () -> Unit = {}
+) {
     val onboarding by vm.onboardingCompleted.collectAsStateWithLifecycle()
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val language by vm.appLanguage.collectAsStateWithLifecycle()
@@ -174,7 +182,11 @@ fun MotoLogRoot(vm: AppViewModel = viewModel()) {
                         onThemeChange = { vm.setThemeMode(it) }
                     )
                     vehicles.isEmpty() -> EmptyGarageScreen(vm = vm)
-                    else -> MainNavigation(vm)
+                    else -> MainNavigation(
+                        vm = vm,
+                        launchRequest = launchRequest,
+                        onLaunchRequestConsumed = onLaunchRequestConsumed
+                    )
                 }
             }
         }
@@ -183,7 +195,11 @@ fun MotoLogRoot(vm: AppViewModel = viewModel()) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MainNavigation(vm: AppViewModel) {
+private fun MainNavigation(
+    vm: AppViewModel,
+    launchRequest: LaunchRequest?,
+    onLaunchRequestConsumed: () -> Unit
+) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: Routes.HOME
@@ -192,16 +208,48 @@ private fun MainNavigation(vm: AppViewModel) {
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     var showTutorialOverlay by rememberSaveable { mutableStateOf(false) }
+    var pendingShortcutTarget by rememberSaveable { mutableStateOf<LaunchTarget?>(null) }
     var pendingHistoryPreset by remember { mutableStateOf<HistoryFilterPreset?>(null) }
     val tutorialRegistry = remember { TutorialTargetRegistry() }
     val currentLang by vm.appLanguage.collectAsStateWithLifecycle()
     val currentTheme by vm.themeMode.collectAsStateWithLifecycle()
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
+    val activeVehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val showPermissionCheck by vm.showPermissionCheck.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val addSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    fun openLaunchTarget(target: LaunchTarget) {
+        when (target) {
+            LaunchTarget.ADD_REFUELING -> {
+                navController.navigate(Routes.fuel()) { launchSingleTop = true }
+            }
+            LaunchTarget.SCAN_RECEIPT -> {
+                navController.navigate(Routes.fuel(autoScan = true)) { launchSingleTop = true }
+            }
+            LaunchTarget.ADD_EXPENSE -> {
+                showCategoryPicker = true
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         vm.evaluatePermissionCheckOnLaunch(hasMissingPermission = !Notifications.hasPermission(context))
+    }
+
+    LaunchedEffect(launchRequest, vehicles.size) {
+        val req = launchRequest ?: return@LaunchedEffect
+        if (vehicles.isEmpty()) return@LaunchedEffect
+        if (req.vehicleId != null) {
+            vm.selectVehicle(req.vehicleId)
+            openLaunchTarget(req.target)
+        } else if (vehicles.size == 1) {
+            vm.selectVehicle(vehicles.first().id)
+            openLaunchTarget(req.target)
+        } else {
+            pendingShortcutTarget = req.target
+        }
+        onLaunchRequestConsumed()
     }
 
     LaunchedEffect(message) {
@@ -426,10 +474,20 @@ private fun MainNavigation(vm: AppViewModel) {
                 }
                 composable(
                     Routes.FUEL,
-                    arguments = listOf(navArgument("entryId") { type = NavType.LongType; defaultValue = -1L })
+                    arguments = listOf(
+                        navArgument("entryId") { type = NavType.LongType; defaultValue = -1L },
+                        navArgument("autoScan") { type = NavType.BoolType; defaultValue = false }
+                    )
                 ) { backStackEntry ->
                     val entryId = backStackEntry.arguments?.getLong("entryId")?.takeIf { it > 0 }
-                    FuelFormScreen(vm = vm, entryId = entryId, onDone = { navController.popBackStack() }, onBack = { navController.popBackStack() })
+                    val autoScan = backStackEntry.arguments?.getBoolean("autoScan") ?: false
+                    FuelFormScreen(
+                        vm = vm,
+                        entryId = entryId,
+                        autoScan = autoScan,
+                        onDone = { navController.popBackStack() },
+                        onBack = { navController.popBackStack() }
+                    )
                 }
                 composable(
                     Routes.EXPENSE,
@@ -476,11 +534,24 @@ private fun MainNavigation(vm: AppViewModel) {
     }
     }
 
-    if (showPermissionCheck && !showTutorialOverlay) {
+    if (showPermissionCheck && !showTutorialOverlay && pendingShortcutTarget == null) {
         PermissionCheckDialog(
             notificationsMissing = !Notifications.hasPermission(context),
             onOpenNotifications = { Notifications.openNotificationSettings(context) },
             onDismiss = { neverShowAgain -> vm.dismissPermissionCheck(neverShowAgain) }
+        )
+    }
+
+    pendingShortcutTarget?.let { target ->
+        ShortcutVehiclePickerDialog(
+            vehicles = vehicles,
+            activeVehicleId = activeVehicle?.id,
+            onSelect = { vehicleId ->
+                pendingShortcutTarget = null
+                vm.selectVehicle(vehicleId)
+                openLaunchTarget(target)
+            },
+            onDismiss = { pendingShortcutTarget = null }
         )
     }
 

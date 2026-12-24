@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">MotoLog</string>
+    <string name="widget_description">Quickly log refuelings and expenses and check estimated range.</string>
+    <string name="widget_error_text">Could not load MotoLog widget. Tap to open the app.</string>
+    <string name="shortcut_refueling_short">+ Refuel</string>
+    <string name="shortcut_refueling_long">Add refueling</string>
+    <string name="shortcut_scan_short">Scan receipt</string>
+    <string name="shortcut_scan_long">Scan fuel receipt (OCR)</string>
+    <string name="shortcut_expense_short">+ Expense</string>
+    <string name="shortcut_expense_long">Add expense</string>
+</resources>

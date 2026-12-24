@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "pl.kuras.motolog"
-        minSdk = 31
+        minSdk = 33
         targetSdk = 37
         versionCode = 2
         versionName = "1.0.1"
@@ -92,6 +92,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.coil.compose)

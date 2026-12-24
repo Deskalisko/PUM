@@ -107,7 +107,8 @@ private data class SpotlightStep(
     val targetKey: String,
     val fallbackTopFraction: Float,
     val fallbackHeightDp: Float,
-    val isSetupStep: Boolean = false
+    val isSetupStep: Boolean = false,
+    val isWidgetPreviewStep: Boolean = false
 )
 
 private val TUTORIAL_STEPS = listOf(
@@ -231,6 +232,17 @@ private val TUTORIAL_STEPS = listOf(
         targetKey = "target_settings_content",
         fallbackTopFraction = 0.12f,
         fallbackHeightDp = 300f
+    ),
+    SpotlightStep(
+        titlePl = "Widżet i szybkie skróty",
+        titleEn = "Widget and quick shortcuts",
+        descriptionPl = "Na pulpicie telefonu możesz dodać widżet MotoLog i dopisywać tankowania albo wydatki jednym kliknięciem. Jeśli masz kilka aut, przewijaj je na widżecie w górę i w dół. Po przytrzymaniu ikony aplikacji wyskoczą też szybkie skróty, w tym skanowanie paragonu.",
+        descriptionEn = "Add the MotoLog widget to your home screen to log refuelings or expenses in one tap. With multiple vehicles, scroll up and down right on the widget. Long-press the app icon for quick shortcuts, including receipt scanning.",
+        route = Routes.HOME,
+        targetKey = "target_widget_preview",
+        fallbackTopFraction = 0.24f,
+        fallbackHeightDp = 150f,
+        isWidgetPreviewStep = true
     )
 )
 
@@ -296,6 +308,7 @@ fun TutorialOverlay(
             (animatedBottom - animatedTop).coerceAtLeast(10f)
         )
 
+        val isCenteredStep = currentStep.isSetupStep || currentStep.isWidgetPreviewStep
         val outlineColor = MaterialTheme.colorScheme.primary
         Canvas(
             modifier = Modifier
@@ -303,7 +316,7 @@ fun TutorialOverlay(
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         ) {
             drawRect(color = Color.Black.copy(alpha = 0.80f))
-            if (!currentStep.isSetupStep) {
+            if (!isCenteredStep) {
                 drawRoundRect(
                     color = Color.Transparent,
                     topLeft = spotlightTopLeft,
@@ -321,9 +334,9 @@ fun TutorialOverlay(
             }
         }
 
-        val isTargetNearBottom = !currentStep.isSetupStep && inflatedRect.center.y > screenHeightPx * 0.60f
+        val isTargetNearBottom = !isCenteredStep && inflatedRect.center.y > screenHeightPx * 0.60f
         val cardAlignment = when {
-            currentStep.isSetupStep -> Alignment.Center
+            isCenteredStep -> Alignment.Center
             isTargetNearBottom -> Alignment.TopCenter
             else -> Alignment.BottomCenter
         }
@@ -334,8 +347,8 @@ fun TutorialOverlay(
                 .padding(
                     start = 16.dp,
                     end = 16.dp,
-                    top = if (currentStep.isSetupStep) 24.dp else if (isTargetNearBottom) 56.dp else 0.dp,
-                    bottom = if (currentStep.isSetupStep) 24.dp else if (!isTargetNearBottom) 36.dp else 0.dp
+                    top = if (isCenteredStep) 24.dp else if (isTargetNearBottom) 56.dp else 0.dp,
+                    bottom = if (isCenteredStep) 24.dp else if (!isTargetNearBottom) 36.dp else 0.dp
                 ),
             contentAlignment = cardAlignment
         ) {
@@ -391,7 +404,145 @@ fun TutorialOverlay(
                         transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(180)) },
                         label = "tutorial_step_content"
                     ) { step ->
-                        if (step.isSetupStep) {
+                        if (step.isWidgetPreviewStep) {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(
+                                    text = tr(step.titlePl, step.titleEn),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = tr(step.descriptionPl, step.descriptionEn),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                // Mockup of the 4x1 home-screen widget
+                                Card(
+                                    shape = RoundedCornerShape(22.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    ),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = "Toyota RAV4",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text(
+                                                    text = "~485 km",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(30.dp)
+                                                        .clip(RoundedCornerShape(15.dp))
+                                                        .background(Color(0xFFBDF56F)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = tr("+ Tankowanie", "+ Refuel"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = Color(0xFF17270B)
+                                                    )
+                                                }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(30.dp)
+                                                        .clip(RoundedCornerShape(15.dp))
+                                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = tr("+ Wydatek", "+ Expense"),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Spacer(Modifier.width(8.dp))
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            repeat(3) { idx ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            if (idx == 0) MaterialTheme.colorScheme.primary
+                                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                                        )
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    listOf(
+                                        Pair(MotoIcons.LocalGasStation, tr("Tankowanie", "Refuel")),
+                                        Pair(MotoIcons.PhotoCamera, tr("Skanuj", "Scan")),
+                                        Pair(MotoIcons.ReceiptLong, tr("Wydatek", "Expense"))
+                                    ).forEach { (iconRes, label) ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(36.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    painterResource(iconRes),
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (step.isSetupStep) {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text(
                                     text = tr(step.titlePl, step.titleEn),

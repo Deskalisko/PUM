@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_refueling"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_refueling"
+        android:shortcutShortLabel="@string/shortcut_refueling_short"
+        android:shortcutLongLabel="@string/shortcut_refueling_long">
+        <intent
+            android:action="pl.kuras.motolog.action.ADD_REFUELING"
+            android:targetPackage="pl.kuras.motolog"
+            android:targetClass="pl.kuras.motolog.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="scan_receipt"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan_short"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="pl.kuras.motolog.action.SCAN_RECEIPT"
+            android:targetPackage="pl.kuras.motolog"
+            android:targetClass="pl.kuras.motolog.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="add_expense"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_expense"
+        android:shortcutShortLabel="@string/shortcut_expense_short"
+        android:shortcutLongLabel="@string/shortcut_expense_long">
+        <intent
+            android:action="pl.kuras.motolog.action.ADD_EXPENSE"
+            android:targetPackage="pl.kuras.motolog"
+            android:targetClass="pl.kuras.motolog.MainActivity" />
+    </shortcut>
+</shortcuts>

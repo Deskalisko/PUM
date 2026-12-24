@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">MotoLog</string>
+    <string name="widget_description">Szybkie dodawanie tankowań i wydatków oraz bieżący przewidywany zasięg.</string>
+    <string name="widget_error_text">Nie udało się wczytać widżetu MotoLog. Dotknij, aby otworzyć aplikację.</string>
+    <string name="shortcut_refueling_short">+ Tankowanie</string>
+    <string name="shortcut_refueling_long">Dodaj tankowanie</string>
+    <string name="shortcut_scan_short">Skanuj paragon</string>
+    <string name="shortcut_scan_long">Skanuj paragon paliwowy (OCR)</string>
+    <string name="shortcut_expense_short">+ Wydatek</string>
+    <string name="shortcut_expense_long">Dodaj wydatek</string>
 </resources>

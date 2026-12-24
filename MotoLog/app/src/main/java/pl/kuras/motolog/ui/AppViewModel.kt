@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import pl.kuras.motolog.MotoLogApp
 import pl.kuras.motolog.common.DateUtils
 import pl.kuras.motolog.data.repository.CsvImporter
+import pl.kuras.motolog.data.repository.SettingsRepository
 import pl.kuras.motolog.domain.logic.CsvCodec
 import pl.kuras.motolog.domain.logic.OdometerReminderEvaluator
 import pl.kuras.motolog.domain.logic.OdometerStage
@@ -36,6 +37,7 @@ import pl.kuras.motolog.ui.i18n.AppLanguage
 import pl.kuras.motolog.ui.i18n.ThemeMode
 import pl.kuras.motolog.ui.i18n.UiScale
 import pl.kuras.motolog.ui.i18n.tr
+import pl.kuras.motolog.widget.MotoLogAppWidget
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -54,8 +56,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val showPermissionCheck: StateFlow<Boolean> = _showPermissionCheck.asStateFlow()
     private var launchEvaluated = false
 
-    val vehicles: StateFlow<List<Vehicle>> = repository.vehicles
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val vehicles: StateFlow<List<Vehicle>> = combine(
+        repository.vehicles,
+        settings.recentVehicleIds
+    ) { list, recentIds ->
+        SettingsRepository.orderByRecent(list, recentIds)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val activeId: StateFlow<Long?> = settings.activeVehicleId
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -105,7 +111,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AccessibilitySettings())
 
     fun selectVehicle(id: Long) {
-        viewModelScope.launch { settings.setActiveVehicle(id) }
+        viewModelScope.launch {
+            settings.setActiveVehicle(id)
+            MotoLogAppWidget.refreshAll(getApplication())
+        }
     }
 
     fun saveVehicle(vehicle: Vehicle, onDone: () -> Unit = {}) {
@@ -113,6 +122,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val id = repository.saveVehicle(vehicle)
             if (vehicle.id == 0L) settings.setActiveVehicle(id)
             checkOdometerReminders(id)
+            MotoLogAppWidget.refreshAll(getApplication())
             _message.value = tr(appLanguage.value, "Pojazd został zapisany", "Vehicle saved")
             onDone()
         }
@@ -130,6 +140,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching { java.io.File(existingPhoto).delete() }
             }
             settings.setActiveVehicle(null)
+            MotoLogAppWidget.refreshAll(app)
             _message.value = tr(appLanguage.value, "Pojazd został usunięty", "Vehicle deleted")
             onDone()
         }
@@ -144,6 +155,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             settings.clearOdometerAlertsNotified()
             java.io.File(app.filesDir, "vehicles").deleteRecursively()
             java.io.File(app.cacheDir, "ocr").deleteRecursively()
+            MotoLogAppWidget.refreshAll(app)
             _message.value = tr(appLanguage.value, "Wszystkie dane zostały usunięte", "All data deleted")
             onDone()
         }
@@ -178,6 +190,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 skippedPrevious = skippedPrevious
             )
             checkOdometerReminders(vehicleId)
+            MotoLogAppWidget.refreshAll(getApplication())
             _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
@@ -225,6 +238,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 repository.remindersForEntry(savedId).forEach { ReminderScheduler.schedule(app, it) }
             }
             checkOdometerReminders(vehicleId)
+            MotoLogAppWidget.refreshAll(app)
             _message.value = tr(appLanguage.value, "Wpis został zapisany", "Entry saved")
             onDone()
         }
@@ -274,6 +288,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val app = getApplication<Application>()
             repository.remindersForEntry(id).forEach { ReminderScheduler.cancel(app, it.id) }
             repository.deleteEntry(id)
+            MotoLogAppWidget.refreshAll(app)
             _message.value = tr(appLanguage.value, "Wpis został usunięty", "Entry deleted")
             onDone()
         }
@@ -299,7 +314,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setAppLanguage(language: AppLanguage) {
-        viewModelScope.launch { settings.setAppLanguage(language) }
+        viewModelScope.launch {
+            settings.setAppLanguage(language)
+            MotoLogAppWidget.refreshAll(getApplication())
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -376,6 +394,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     "Import: " + parts.joinToString(", ")
                 }
                 rescheduleReminders()
+                MotoLogAppWidget.refreshAll(getApplication())
             } catch (error: Exception) {
                 val lang = appLanguage.value
                 _message.value = tr(lang, "Błąd importu: ", "Import error: ") + (error.message ?: tr(lang, "nieznany", "unknown"))

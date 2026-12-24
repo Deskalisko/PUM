@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:minWidth="@dimen/motolog_widget_min_width"
+    android:minHeight="@dimen/motolog_widget_min_height"
+    android:minResizeWidth="@dimen/motolog_widget_min_resize_width"
+    android:minResizeHeight="@dimen/motolog_widget_min_resize_height"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

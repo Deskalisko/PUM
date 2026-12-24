@@ -19,6 +19,7 @@ import pl.kuras.motolog.ui.i18n.UiScale
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     private val activeVehicleKey = longPreferencesKey("active_vehicle_id")
+    private val recentVehicleIdsKey = stringPreferencesKey("recent_vehicle_ids")
     private val leadDaysKey = intPreferencesKey("reminder_lead_days")
     private val hourKey = intPreferencesKey("reminder_hour")
     private val minuteKey = intPreferencesKey("reminder_minute")
@@ -40,6 +41,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private val permissionCheckLaunchesKey = intPreferencesKey("permission_check_launches")
 
     val activeVehicleId: Flow<Long?> = dataStore.data.map { it[activeVehicleKey] }
+    val recentVehicleIds: Flow<List<Long>> = dataStore.data.map { prefs ->
+        parseRecentIds(prefs[recentVehicleIdsKey])
+    }
     val reminderLeadDays: Flow<Int> = dataStore.data.map { it[leadDaysKey] ?: 7 }
     val reminderHour: Flow<Int> = dataStore.data.map { it[hourKey] ?: 9 }
     val reminderMinute: Flow<Int> = dataStore.data.map { it[minuteKey] ?: 0 }
@@ -76,7 +80,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setActiveVehicle(id: Long?) {
         dataStore.edit { prefs ->
-            if (id == null) prefs.remove(activeVehicleKey) else prefs[activeVehicleKey] = id
+            if (id == null) {
+                prefs.remove(activeVehicleKey)
+            } else {
+                prefs[activeVehicleKey] = id
+                val current = parseRecentIds(prefs[recentVehicleIdsKey])
+                val updated = (listOf(id) + current.filterNot { it == id }).take(MAX_RECENT_VEHICLES)
+                prefs[recentVehicleIdsKey] = updated.joinToString(",")
+            }
         }
     }
 
@@ -175,6 +186,22 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             if (neverShowAgain) {
                 prefs[permissionCheckDismissedKey] = true
             }
+        }
+    }
+
+    companion object {
+        private const val MAX_RECENT_VEHICLES = 50
+
+        private fun parseRecentIds(raw: String?): List<Long> =
+            raw?.split(",")?.mapNotNull { it.trim().toLongOrNull() }?.distinct().orEmpty()
+
+        fun orderByRecent(
+            vehicles: List<pl.kuras.motolog.domain.model.Vehicle>,
+            recentIds: List<Long>
+        ): List<pl.kuras.motolog.domain.model.Vehicle> {
+            if (recentIds.isEmpty() || vehicles.size <= 1) return vehicles
+            val order = recentIds.withIndex().associate { (index, id) -> id to index }
+            return vehicles.sortedBy { order[it.id] ?: Int.MAX_VALUE }
         }
     }
 }

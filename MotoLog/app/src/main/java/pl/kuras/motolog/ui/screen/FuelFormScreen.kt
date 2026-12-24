@@ -73,7 +73,13 @@ import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack: () -> Unit) {
+fun FuelFormScreen(
+    vm: AppViewModel,
+    entryId: Long?,
+    onDone: () -> Unit,
+    onBack: () -> Unit,
+    autoScan: Boolean = false
+) {
     val vehicle by vm.activeVehicle.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
     val existing = remember(entryId, entries) { entries.firstOrNull { it.id == entryId } }
@@ -223,6 +229,14 @@ fun FuelFormScreen(vm: AppViewModel, entryId: Long?, onDone: () -> Unit, onBack:
     if (vehicleValue == null) {
         Text(tr("Brak pojazdu.", "No vehicle."))
         return
+    }
+
+    var autoScanTriggered by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(autoScan) {
+        if (autoScan && entryId == null && !autoScanTriggered) {
+            autoScanTriggered = true
+            launchScan()
+        }
     }
 
     var attemptedSubmit by remember { mutableStateOf(false) }
