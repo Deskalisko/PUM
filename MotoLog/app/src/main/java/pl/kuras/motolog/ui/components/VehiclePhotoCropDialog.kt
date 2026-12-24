@@ -239,10 +239,11 @@ fun VehiclePhotoCropDialog(
                             if (bmp != null) {
                                 Modifier.pointerInput(bmp) {
                                     detectTransformGestures { _, pan, zoom, _ ->
+                                        val currentViewport = viewportPx.toFloat()
                                         applyTransform(
                                             newScale = scale * zoom,
-                                            newOffsetX = offsetX + pan.x,
-                                            newOffsetY = offsetY + pan.y
+                                            newOffsetX = offsetXNorm * currentViewport + pan.x,
+                                            newOffsetY = offsetYNorm * currentViewport + pan.y
                                         )
                                     }
                                 }

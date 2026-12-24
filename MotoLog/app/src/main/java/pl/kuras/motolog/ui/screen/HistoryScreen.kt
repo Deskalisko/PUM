@@ -523,9 +523,21 @@ fun HistoryScreen(
     }
 
     if (showFiltersSheet) {
+        val filterSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val closeFiltersSheet: () -> Unit = {
+            if (reduceMotion) {
+                showFiltersSheet = false
+            } else {
+                scope.launch { filterSheetState.hide() }.invokeOnCompletion {
+                    if (!filterSheetState.isVisible) {
+                        showFiltersSheet = false
+                    }
+                }
+            }
+        }
         ModalBottomSheet(
             onDismissRequest = { showFiltersSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = filterSheetState,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             HistoryFilterSheetContent(
@@ -534,20 +546,20 @@ fun HistoryScreen(
                 initialCustomFrom = customFrom,
                 initialCustomTo = customTo,
                 isEn = isEn,
-                onDismiss = { showFiltersSheet = false },
+                onDismiss = closeFiltersSheet,
                 onReset = {
                     sortOrderName = HistorySortOrder.NEWEST.name
                     datePresetName = HistoryDatePreset.ALL.name
                     customFrom = null
                     customTo = null
-                    showFiltersSheet = false
+                    closeFiltersSheet()
                 },
                 onApply = { newSort, newPreset, newFrom, newTo ->
                     sortOrderName = newSort.name
                     datePresetName = newPreset.name
                     customFrom = newFrom
                     customTo = newTo
-                    showFiltersSheet = false
+                    closeFiltersSheet()
                 }
             )
         }
@@ -838,7 +850,7 @@ internal fun EntryDetailPane(
                 DetailLine(tr("Ilość", "Amount"), String.format(locale, "%.2f", ref.amount) + " " + unit)
                 DetailLine(tr("Cena jednostkowa", "Unit price"), DateUtils.formatMoney(ref.unitPrice))
                 consumption?.let {
-                    DetailLine(tr("Średnie spalanie", "Avg. consumption"), String.format(locale, "%.1f %s/100 km", it, unit))
+                    DetailLine(tr("Średnie zużycie", "Avg. consumption"), String.format(locale, "%.1f %s/100 km", it, unit))
                 }
                 DetailLine(tr("Do pełna", "Full tank"), if (ref.full) tr("Tak", "Yes") else tr("Nie", "No"))
                 if (ref.skippedPrevious) {
