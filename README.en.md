@@ -1676,12 +1676,12 @@ This section covers two paths: installing the ready-made app on a phone, and run
 
 ### 9.1. Running the app (for users)
 
-If you only want to test or use the app on a phone running **Android 12.0 (API 31)** or newer:
+If you only want to test or use the app on a phone running **Android 13.0 (API 33)** or newer:
 
 1. Download the latest signed Release APK: **[Download app-release.apk](https://github.com/Deskalisko/PUM/releases/latest/download/app-release.apk)** (all releases: [GitHub Releases](https://github.com/Deskalisko/PUM/releases/)).
 1. Open the downloaded `.apk` file on your device and allow installation from your browser or file manager.
    - _Note for Huawei devices:_ when installing outside AppGallery, the system may display a security warning about no store verification. You can bypass it using the install button.
-1. On first launch, the **12-step tutorial ("Guide")** starts and walks through the main screens. Once you have added a vehicle, you can replay it anytime under **More → Guide**.
+1. On first launch, the **13-step tutorial ("Guide")** starts and walks through the main screens plus the home-screen widget and app shortcuts. Once you have added a vehicle, you can replay it anytime under **More → Guide**.
 1. MotoLog is built for tracking your own vehicles. On the empty start screen, tap **Add vehicle** to start fresh. If you want to test charts and history with sample data first, download **[motolog_demo_flota.csv](https://github.com/Deskalisko/PUM/releases/latest/download/motolog_demo_flota.csv)** (377 entries from 2024 to 2026 across 4 vehicles: Toyota RAV4 PHEV, Skoda Octavia LPG+PB95, Volkswagen Golf TDI, and Yamaha MT-07) and tap **Import history (CSV)** on the start screen or later **More → Import from CSV**. Import merges new vehicles and entries without erasing existing ones.
 
 ### 9.2. Running and building the project (for developers)
@@ -1692,10 +1692,10 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 | :------------------------------ | :-------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
 | **Android Studio**              | Supporting AGP 9.5+                                 | Official IDE for builds, emulator, and Compose previews. [Download Android Studio](https://developer.android.com/studio)            |
 | **JDK**                         | 17–24                                               | Required to run Gradle (bytecode target is Java 11). Android Studio includes a bundled JBR.                                         |
-| **Android SDK**                 | `compileSdk` / `targetSdk` **37** (`minSdk` **31**) | Installed via _SDK Manager_ inside Android Studio.                                                                                  |
+| **Android SDK**                 | `compileSdk` / `targetSdk` **37** (`minSdk` **33**) | Installed via _SDK Manager_ inside Android Studio.                                                                                  |
 | **Gradle (Wrapper)**            | **9.9.1**                                           | Included in the repository (`gradlew` / `gradlew.bat`); no separate installation needed.                                            |
 | **AGP / Kotlin / KSP**          | **9.5.1** / **2.2.10** / **2.2.10-2.0.2**           | Downloaded automatically during project sync (`MotoLog/gradle/libs.versions.toml`).                                                 |
-| **Room / Compose BOM / ML Kit** | **2.7.0** / **2026.02.01** / **16.0.1**             | Main dependencies fetched from Maven Central / Google Maven.                                                                        |
+| **Room / Compose BOM / ML Kit / Glance** | **2.7.0** / **2026.02.01** / **16.0.1** / **1.3.0-alpha02** | Main dependencies fetched from Maven Central / Google Maven.                                                                        |
 | **Python 3** _(optional)_       | 3.10+                                               | Only needed to run the OCR receipt generator and tests in `README/ocr_testy/`. [Download Python](https://www.python.org/downloads/) |
 
 #### Step-by-step environment setup
@@ -1708,7 +1708,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
 2. **Open in Android Studio:** select **File → Open** and choose the `MotoLog` directory (the one containing `settings.gradle.kts` and `gradlew.bat`).
 3. **Download SDK and sync:** on first open, Android Studio creates `local.properties` with your local Android SDK path and runs _Gradle Sync_. If sync reports missing **SDK Platform 37**, install it under **Tools → SDK Manager → SDK Platforms**.
 4. **Run on a phone or emulator:**
-   - In Android Studio, pick an emulator running **Android 12+ (API 31+)** or connect a physical device with USB debugging enabled and click **Run**.
+   - In Android Studio, pick an emulator running **Android 13+ (API 33+)** or connect a physical device with USB debugging enabled and click **Run**.
    - From the command line:
      ```powershell
      cd MotoLog
@@ -1731,7 +1731,7 @@ If you only want to test or use the app on a phone running **Android 12.0 (API 3
    python test_receipt_parser.py
    ```
 
-   The JVM test suite includes `RecurrenceScheduleTest` (including `activeForForecastKeepsSeparateSeriesWithSameTotal`), `HistoryFilterTest`, `AnalyticsMonthBreakdownTest`, `PermissionCheckPolicyTest`, and Compose + Robolectric tests in `HistoryAndAnalyticsDrillDownTest`.
+   The JVM test suite includes `RecurrenceScheduleTest` (including `activeForForecastKeepsSeparateSeriesWithSameTotal`), `HistoryFilterTest`, `AnalyticsMonthBreakdownTest`, `PermissionCheckPolicyTest`, `MotoLogWidgetStateTest`, and Compose + Robolectric tests in `HistoryAndAnalyticsDrillDownTest`.
 
 6. **Build a signed Release (optional):** `MotoLog/keystore.properties` is not tracked in the repository. For your own production build, add a local `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or use the standard `assembleDebug` variant.
 
@@ -1768,7 +1768,7 @@ The local-first model means data saved on one phone does not sync automatically 
 
 ### 10.3. Post-project evolution
 
-The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog.simp`) stay frozen as a snapshot of the app at the end of the university project. Later changes were added during personal use without redrawing those diagrams or changing the Room v3 database schema.
+The final version submitted for the university course is release **`v1.0.2`** (Android 12+, API 31). The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog.simp`) stay frozen as a snapshot of that release. All later versions (**`v1.0.3`** and newer) are personal development for my own use, without redrawing those diagrams or changing the Room v3 database schema (`dbdiagram.txt` stays up to date).
 
 <div align="center">
 <table>
@@ -1783,7 +1783,7 @@ The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog
     <tr>
       <td><code>UC-P1</code> / <code>WF-P1</code></td>
       <td>Modified (<code>UC07</code>, <code>WF-06</code>)</td>
-      <td>History with 7 category filters (added <em>Leasing</em> and <em>Other</em>), a minimalist sheet for sorting (4 modes) and date ranges (<code>MotoLogDateRangeDialog</code>), a redesigned MD3 vehicle selector with <em>All vehicles</em>, vehicle badges on entries, and an active filter summary inside the <em>VISIBLE ENTRIES</em> card. The expanded selector collapses before the filter sheet opens.</td>
+      <td>History with 7 category filters (added <em>Leasing</em> and <em>Other</em>), a minimalist sheet for sorting (4 modes) and date ranges (<code>MotoLogDateRangeDialog</code>), vehicle badges on entries, and an active filter summary inside the <em>VISIBLE ENTRIES</em> card. The expanded selector collapses before the filter sheet opens.</td>
     </tr>
     <tr>
       <td><code>UC-P2</code> / <code>WF-P2</code></td>
@@ -1796,6 +1796,16 @@ The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog
       <td>Periodic check for missing permissions (<code>PermissionCheckDialog</code>) every 30 days or 300 launches explaining what the permission does, linking to system settings, and offering a <em>Don't show again</em> option.</td>
     </tr>
     <tr>
+      <td><code>UC-P4</code> / <code>WF-P4</code></td>
+      <td>New (personal release <code>v1.0.4+</code>)</td>
+      <td>4×1 home-screen widget (Jetpack Glance <code>1.3.0-alpha02</code>, resizable down to <code>180 dp</code>) with vertical scrolling across vehicle cards (native snap-scrolling on Android 17), live estimated range, and <em>+ Refuel</em> / <em>+ Expense</em> buttons. The new 13th tutorial step covers the widget and shortcuts.</td>
+    </tr>
+    <tr>
+      <td><code>UC-P5</code> / <code>WF-P5</code></td>
+      <td>New (personal release <code>v1.0.4+</code>)</td>
+      <td>App Shortcuts on long-press of the MotoLog icon (<em>+ Refuel</em>, <em>Scan receipt</em> with automatic OCR camera launch, and <em>+ Expense</em>) using custom icons matching the app palette. With multiple vehicles, they open a minimal <em>Select vehicle</em> dialog (no Cancel/Continue buttons: tapping a vehicle opens the form directly).</td>
+    </tr>
+    <tr>
       <td><code>RB-P1</code></td>
       <td>New rule</td>
       <td>The permission reminder never shows on first launch, during the guided tutorial, or when all required permissions are already granted.</td>
@@ -1805,11 +1815,23 @@ The UML diagrams in Chapter 3 and the schemas in Chapter 5 (`Projekt_PUM_MotoLog
       <td>Forecast fix</td>
       <td>In <code>RecurrenceSchedule.activeForForecast</code>, leasing installment series are grouped by vehicle, installment count, and normalized expense name so two separate contracts with the same number of installments stay in the forecast.</td>
     </tr>
+    <tr>
+      <td><code>RB-P3</code></td>
+      <td>New rule (personal release <code>v1.0.4+</code>)</td>
+      <td>Vehicles in the selector (throughout the app and on the widget) are always ordered by most recently used (MRU, DataStore key <code>recent_vehicle_ids</code>). The selector is one unified MD3 card without repeating the active vehicle in the list below; after tapping another car, it collapses smoothly first and only then promotes the selection to the top.</td>
+    </tr>
+    <tr>
+      <td><code>WNF-P1</code></td>
+      <td>Requirement change (personal release <code>v1.0.4+</code>)</td>
+      <td>Minimum Android version bumped from Android 12 (API 31) to <strong>Android 13 (API 33)</strong> for native monochrome icons and consistent notification permissions. Added a new adaptive app icon (range gauge mark, monochrome layer, and splash logo) with <code>512×512</code> sources in <code>MotoLog/assets/icon/</code>.</td>
+    </tr>
   </tbody>
 </table>
 </div>
 
-Tutorial steps (<em>Vehicle selector</em>, <em>History filters</em>, and <em>Analytics</em>) were also updated, the date range picker was unified across History and Analytics, and animations respect the <code>reduceMotion</code> setting.
+Planned for later (not designed or built yet): **OCR for expenses** (such as workshop invoices and insurance receipts).
+
+Tutorial steps (<em>Vehicle selector</em>, <em>History filters</em>, <em>Analytics</em>, and the new 13th step <em>Widget and app shortcuts</em>) were updated, the date range picker was unified across History and Analytics, dead code was cleaned up, and widget refreshes run on demand via DataStore revision state with no persistent background observers.
 
 ---
 
