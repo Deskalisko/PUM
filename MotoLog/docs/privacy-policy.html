@@ -3,103 +3,580 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Polityka prywatności — MotoLog</title>
+    <meta name="color-scheme" content="dark light">
+    <title>Polityka prywatności: MotoLog</title>
     <style>
+        :root {
+            --bg: #070907;
+            --surface: #101510;
+            --surface-2: #161c15;
+            --surface-3: #1e251c;
+            --outline: #384236;
+            --text: #f2f6ee;
+            --muted: #a8b4a4;
+            --accent: #bdf56f;
+            --accent-bg: #2b471a;
+            --accent-text: #17270b;
+            --blue: #8bd9f8;
+            --blue-bg: #123a47;
+            --purple: #d8bcfa;
+            --purple-bg: #3e3052;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+        }
+
+        [data-theme="light"] {
+            --bg: #f7faf2;
+            --surface: #ffffff;
+            --surface-2: #f1f5ec;
+            --surface-3: #e5eae0;
+            --outline: #c3c8bc;
+            --text: #181d15;
+            --muted: #43493e;
+            --accent: #356800;
+            --accent-bg: #c6f77b;
+            --accent-text: #0e2000;
+            --blue: #00658b;
+            --blue-bg: #c2e8ff;
+            --purple: #674ea7;
+            --purple-bg: #eaddff;
+            --shadow: 0 2px 10px rgba(24, 29, 21, 0.04);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                --bg: #f7faf2;
+                --surface: #ffffff;
+                --surface-2: #f1f5ec;
+                --surface-3: #e5eae0;
+                --outline: #c3c8bc;
+                --text: #181d15;
+                --muted: #43493e;
+                --accent: #356800;
+                --accent-bg: #c6f77b;
+                --accent-text: #0e2000;
+                --blue: #00658b;
+                --blue-bg: #c2e8ff;
+                --purple: #674ea7;
+                --purple-bg: #eaddff;
+                --shadow: 0 2px 10px rgba(24, 29, 21, 0.04);
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            line-height: 1.6;
-            max-width: 680px;
-            margin: 3rem auto;
-            padding: 0 1.25rem;
-            color: #1c1e1a;
-            background: #ffffff;
-        }
-        header {
-            border-bottom: 1px solid #e2e5de;
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-        }
-        h1 {
-            font-size: 1.65rem;
-            margin: 0 0 0.35rem 0;
-            color: #11130f;
-        }
-        .meta {
             margin: 0;
-            font-size: 0.9rem;
-            color: #5a6056;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.65;
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
         }
+
+        .page {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 1.75rem 1.25rem 4rem;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 650;
+            font-size: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        }
+
+        .theme-btn {
+            appearance: none;
+            border: 1px solid var(--outline);
+            background: var(--surface-2);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.42rem 0.85rem;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 140ms ease, border-color 140ms ease;
+        }
+
+        .theme-btn:hover {
+            background: var(--surface-3);
+        }
+
+        .theme-btn:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        header.hero {
+            padding-bottom: 1.75rem;
+            border-bottom: 1px solid var(--outline);
+            margin-bottom: 1.75rem;
+        }
+
+        .meta {
+            margin: 0 0 0.75rem;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        h1 {
+            margin: 0 0 0.85rem;
+            font-size: clamp(1.85rem, 4vw, 2.35rem);
+            line-height: 1.15;
+            letter-spacing: -0.025em;
+            font-weight: 700;
+        }
+
+        .lead {
+            margin: 0;
+            font-size: 1.05rem;
+            color: var(--muted);
+            max-width: 66ch;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin: 0 0 2.25rem;
+        }
+
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.05rem;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 0.94rem;
+            margin-bottom: 0.2rem;
+            color: var(--text);
+        }
+
+        .summary-card span {
+            display: block;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: var(--muted);
+        }
+
+        nav.toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 2.5rem;
+        }
+
+        nav.toc a {
+            font-size: 0.84rem;
+            color: var(--muted);
+            text-decoration: none;
+            background: var(--surface-2);
+            border: 1px solid var(--outline);
+            padding: 0.34rem 0.72rem;
+            border-radius: 999px;
+            transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+        }
+
+        nav.toc a:hover {
+            color: var(--text);
+            border-color: var(--accent);
+            background: var(--surface-3);
+        }
+
+        section {
+            margin-bottom: 2.5rem;
+            scroll-margin-top: 1.5rem;
+        }
+
         h2 {
-            font-size: 1.1rem;
-            margin-top: 1.75rem;
-            margin-bottom: 0.5rem;
-            color: #11130f;
+            font-size: 1.28rem;
+            line-height: 1.3;
+            letter-spacing: -0.015em;
+            margin: 0 0 0.8rem;
+            color: var(--text);
         }
-        p, li {
-            font-size: 0.96rem;
+
+        p {
+            margin: 0 0 0.95rem;
+            font-size: 0.98rem;
+            max-width: 70ch;
         }
-        ul {
-            padding-left: 1.25rem;
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow);
         }
-        li {
-            margin-bottom: 0.35rem;
+
+        .data-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
         }
+
+        .data-list li {
+            padding: 0.72rem 0;
+            border-bottom: 1px solid color-mix(in srgb, var(--outline) 60%, transparent);
+            font-size: 0.95rem;
+        }
+
+        .data-list li:first-child {
+            padding-top: 0.15rem;
+        }
+
+        .data-list li:last-child {
+            padding-bottom: 0.15rem;
+            border-bottom: none;
+        }
+
+        .data-list strong {
+            color: var(--text);
+        }
+
+        .data-list span {
+            color: var(--muted);
+        }
+
+        .perm-list {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .perm-card {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: var(--radius-md);
+            padding: 1.05rem 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .perm-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.45rem;
+        }
+
+        .perm-head code {
+            font-size: 0.86rem;
+            font-weight: 600;
+            background: var(--surface-3);
+            padding: 0.2rem 0.5rem;
+            border-radius: 7px;
+        }
+
+        .badge {
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.2rem 0.58rem;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+
+        .badge-local {
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+
+        .badge-blue {
+            background: var(--blue-bg);
+            color: var(--blue);
+        }
+
+        .badge-purple {
+            background: var(--purple-bg);
+            color: var(--purple);
+        }
+
+        .perm-card p {
+            margin: 0;
+            font-size: 0.94rem;
+            color: var(--muted);
+        }
+
         code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
             font-size: 0.88em;
-            background: #f3f5f0;
-            padding: 0.1rem 0.3rem;
-            border-radius: 3px;
+            background: var(--surface-2);
+            color: var(--text);
+            padding: 0.12rem 0.34rem;
+            border-radius: 5px;
         }
+
         a {
-            color: #2f5e16;
+            color: var(--accent);
+            text-underline-offset: 3px;
         }
-        @media (prefers-color-scheme: dark) {
-            body { color: #e2e4de; background: #121411; }
-            header { border-bottom-color: #2a2e26; }
-            h1, h2 { color: #f2f4ee; }
-            .meta { color: #9ea498; }
-            code { background: #1e221b; }
-            a { color: #9cd65c; }
+
+        a:hover {
+            opacity: 0.88;
+        }
+
+        .callout {
+            background: var(--surface-2);
+            border: 1px solid var(--outline);
+            border-left: 3px solid var(--purple);
+            border-radius: var(--radius-sm);
+            padding: 0.9rem 1.05rem;
+            font-size: 0.93rem;
+            color: var(--muted);
+            margin-top: 0.9rem;
+        }
+
+        .callout strong {
+            color: var(--text);
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 1.35rem;
+            border-top: 1px solid var(--outline);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        footer .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                padding: 1.25rem 1rem 3rem;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                padding: 1.05rem 1.1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            .theme-btn, nav.toc a {
+                transition: none;
+            }
         }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Polityka prywatności — MotoLog</h1>
-        <p class="meta">Aktualizacja: 15 grudnia 2026 r.</p>
-    </header>
+    <div class="page">
+        <div class="topbar">
+            <a class="brand" href="https://github.com/Deskalisko/PUM">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
+                        <path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
+                        <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9m-6-6h15m-6 0V6"></path>
+                    </svg>
+                </span>
+                <span>MotoLog</span>
+            </a>
+            <button type="button" class="theme-btn" id="themeToggle" aria-label="Przełącz motyw strony">
+                <span id="themeIcon" aria-hidden="true"></span>
+                <span id="themeLabel">Motyw</span>
+            </button>
+        </div>
 
-    <p>MotoLog działa lokalnie na urządzeniu użytkownika. Aplikacja nie zakłada kont, nie wyświetla reklam, nie używa analityki i nie wysyła w tle żadnych danych na serwery zewnętrzne.</p>
+        <header class="hero">
+            <p class="meta">Ostatnia aktualizacja: 24 grudnia 2026 r.</p>
+            <h1>Polityka prywatności MotoLog</h1>
+            <p class="lead">MotoLog przechowuje wszystkie Twoje dane lokalnie na telefonie. Nie wymaga zakładania konta, nie wyświetla reklam, nie używa analityki i nie wysyła nic w tle na zewnętrzne serwery.</p>
+        </header>
 
-    <h2>1. Zakres danych zapisywanych w aplikacji</h2>
-    <p>Wszystkie wprowadzone informacje trafiają wyłącznie do lokalnej bazy SQLite (<code>motolog.db</code>) oraz preferencji aplikacji (DataStore) w pamięci wewnętrznej urządzenia:</p>
-    <ul>
-        <li>profile pojazdów (marka, model, numer rejestracyjny, rocznik, przebieg początkowy, źródła zasilania oraz opcjonalna miniatura zdjęcia),</li>
-        <li>historia tankowań i ładowań (data, przebieg, ilość paliwa/energii, cena jednostkowa, koszt, notatka),</li>
-        <li>wydatki i płatności cykliczne (polisy, przeglądy, serwisy, raty leasingowe, inne koszty wraz z harmonogramem powtarzania),</li>
-        <li>przypomnienia (tytuł, data i godzina powiadomienia),</li>
-        <li>ustawienia aplikacji (wybrany pojazd, język interfejsu, skala interfejsu, domyślne wyprzedzenie i godzina przypomnień).</li>
-    </ul>
+        <div class="summary-grid" role="list" aria-label="Najważniejsze zasady">
+            <div class="summary-card" role="listitem">
+                <strong>Lokalna baza SQLite</strong>
+                <span>Pojazdy, tankowania, wydatki i zdjęcia zostają wyłącznie w pamięci urządzenia.</span>
+            </div>
+            <div class="summary-card" role="listitem">
+                <strong>OCR działa offline</strong>
+                <span>Paragony analizuje wbudowany model Google ML Kit bez połączenia z siecią.</span>
+            </div>
+            <div class="summary-card" role="listitem">
+                <strong>Bez kont i śledzenia</strong>
+                <span>Jedyne połączenie sieciowe to ręczne zgłoszenie błędu w zakładce Więcej.</span>
+            </div>
+        </div>
 
-    <h2>2. Aparat, zdjęcia i rozpoznawanie tekstu (OCR)</h2>
-    <p>Odczyt paragonów w formularzu tankowania korzysta z wbudowanego modelu Google ML Kit Text Recognition w trybie offline. Zdjęcie paragonu jest zapisywane tymczasowo w prywatnym katalogu cache aplikacji i usuwane od razu po odczytaniu danych lub anulowaniu operacji.</p>
-    <p>Zdjęcia pojazdów wybierane są przez systemowy selektor Androida (Photo Picker), bez dostępu aplikacji do pozostałych plików w galerii. Wykadrowana miniatura zapisywana jest wyłącznie w prywatnym katalogu aplikacji.</p>
+        <nav class="toc" aria-label="Spis sekcji">
+            <a href="#zakres">Zapisywane dane</a>
+            <a href="#ocr">Aparat i OCR</a>
+            <a href="#uprawnienia">Uprawnienia</a>
+            <a href="#kopia">Kopia, CSV i usuwanie</a>
+            <a href="#kontakt">Kontakt</a>
+        </nav>
 
-    <h2>3. Uprawnienia systemu Android</h2>
-    <p>Aplikacja korzysta z minimalnego zestawu uprawnień:</p>
-    <ul>
-        <li><code>POST_NOTIFICATIONS</code> — wyświetlanie lokalnych przypomnień o terminach.</li>
-        <li><code>RECEIVE_BOOT_COMPLETED</code> — ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia.</li>
-        <li><code>USE_BIOMETRIC</code> — opcjonalne potwierdzenie tożsamości (biometria lub blokada ekranu urządzenia) przed trwałym usunięciem wszystkich danych w Ustawieniach; weryfikacja odbywa się wyłącznie po stronie systemu Android, a aplikacja nie ma dostępu do danych biometrycznych i ich nie zapisuje.</li>
-        <li><code>INTERNET</code> — używane wyłącznie wtedy, gdy użytkownik dobrowolnie wyśle zgłoszenie błędu w zakładce „Więcej → Zgłoś problem” (przesyłany jest opis problemu, podstawowe dane urządzenia oraz opcjonalny zrzut ekranu).</li>
-    </ul>
+        <main>
+            <section id="zakres">
+                <h2>1. Jakie dane zapisuje aplikacja</h2>
+                <p>Wszystkie wprowadzone informacje trafiają do lokalnej bazy Room / SQLite (<code>motolog.db</code>) oraz preferencji Jetpack DataStore w prywatnej pamięci aplikacji:</p>
+                <div class="panel">
+                    <ul class="data-list">
+                        <li><strong>Profile pojazdów:</strong> <span>marka, model, numer rejestracyjny, rocznik, przebieg początkowy, źródła zasilania oraz opcjonalna wykadrowana miniatura zdjęcia.</span></li>
+                        <li><strong>Tankowania i ładowania:</strong> <span>data, przebieg, ilość paliwa lub energii, cena jednostkowa, koszt całkowity i notatka.</span></li>
+                        <li><strong>Wydatki i płatności cykliczne:</strong> <span>polisy, przeglądy, serwisy, raty leasingowe oraz inne koszty wraz z harmonogramem powtarzania.</span></li>
+                        <li><strong>Przypomnienia:</strong> <span>nazwa, data i godzina alertu (oraz lokalne znaczniki powiadomień przebiegowych).</span></li>
+                        <li><strong>Ustawienia aplikacji:</strong> <span>wybrany pojazd, język (PL/EN), motyw (systemowy, jasny, ciemny), skala interfejsu, opcje dostępności, domyślne wyprzedzenie i godzina przypomnień oraz lokalny licznik uruchomień i data ostatniego pytania o uprawnienia.</span></li>
+                    </ul>
+                </div>
+            </section>
 
-    <h2>4. Kopia zapasowa, eksport CSV i usuwanie danych</h2>
-    <p>Automatyczna kopia zapasowa systemu Android jest wyłączona (<code>allowBackup="false"</code>). Dane można wyeksportować do pliku CSV lub zaimportować z pliku CSV za pomocą systemowego selektora plików.</p>
-    <p>Pojedyncze wpisy, przypomnienia, całe pojazdy oraz komplet danych (opcja „Usuń wszelkie dane” w Ustawieniach, zabezpieczona biometrią lub blokadą ekranu) można usunąć bezpośrednio w aplikacji. Odinstalowanie MotoLog trwale usuwa wszystkie lokalne dane z urządzenia.</p>
+            <section id="ocr">
+                <h2>2. Aparat, zdjęcia i odczyt paragonów (OCR)</h2>
+                <p>Skanowanie paragonów w formularzu tankowania używa wbudowanego modelu Google ML Kit Text Recognition v2 w trybie offline. Tymczasowe zdjęcie paragonu trafia do prywatnego katalogu cache aplikacji i jest usuwane od razu po odczytaniu tekstu albo anulowaniu skanowania.</p>
+                <p>Zdjęcia pojazdów wybierasz przez systemowy selektor Androida (Photo Picker), więc aplikacja nie prosi o dostęp do całej galerii. Po wykadrowaniu gotowa miniatura 1:1 zapisywana jest wyłącznie w prywatnym katalogu aplikacji.</p>
+            </section>
 
-    <h2>5. Kontakt</h2>
-    <p>Pytania dotyczące prywatności i działania aplikacji można zgłaszać w repozytorium projektu: <a href="https://github.com/Deskalisko/PUM/issues">github.com/Deskalisko/PUM/issues</a>.</p>
+            <section id="uprawnienia">
+                <h2>3. Uprawnienia systemu Android</h2>
+                <p>MotoLog korzysta z minimalnego zestawu uprawnień potrzebnych do działania funkcji:</p>
+                <div class="perm-list">
+                    <div class="perm-card">
+                        <div class="perm-head">
+                            <code>POST_NOTIFICATIONS</code>
+                            <span class="badge badge-local">Lokalnie</span>
+                        </div>
+                        <p>Wyświetlanie lokalnych przypomnień o terminach i zbliżającym się przebiegu serwisowym. Jeśli powiadomienia są wyłączone, aplikacja może okresowo (nie częściej niż co 30 dni lub 300 uruchomień) zapytać, czy chcesz je włączyć. Ten komunikat można wyłączyć na stałe opcją <em>Nie pokazuj więcej</em>.</p>
+                    </div>
+                    <div class="perm-card">
+                        <div class="perm-head">
+                            <code>RECEIVE_BOOT_COMPLETED</code>
+                            <span class="badge badge-local">Lokalnie</span>
+                        </div>
+                        <p>Ponowne zaplanowanie lokalnych alarmów w <code>AlarmManager</code> po restarcie urządzenia.</p>
+                    </div>
+                    <div class="perm-card">
+                        <div class="perm-head">
+                            <code>USE_BIOMETRIC</code>
+                            <span class="badge badge-blue">Przez AndroidX</span>
+                        </div>
+                        <p>Uprawnienie dołączane przez bibliotekę <code>androidx.biometric</code> (nie jest wpisane ręcznie w manifeście). Służy do opcjonalnego potwierdzenia tożsamości (biometria lub blokada ekranu) przed trwałym wyczyszczeniem danych w Ustawieniach. Weryfikację wykonuje wyłącznie system Android, a aplikacja nie ma dostępu do danych biometrycznych.</p>
+                    </div>
+                    <div class="perm-card">
+                        <div class="perm-head">
+                            <code>INTERNET</code>
+                            <span class="badge badge-purple">Opcjonalnie</span>
+                        </div>
+                        <p>Używane wyłącznie wtedy, gdy sam zdecydujesz się wysłać zgłoszenie błędu w zakładce <strong>Więcej → Zgłoś problem</strong>. Wysyłane są wtedy: tytuł i opis problemu, podstawowe dane techniczne (wersja aplikacji, producent i model urządzenia, wersja Androida) oraz maksymalnie 2 wybrane przez Ciebie zrzuty ekranu.</p>
+                    </div>
+                </div>
+                <div class="callout">
+                    <strong>Uwaga dotycząca zgłoszeń błędów:</strong> formularz w zakładce <em>Więcej → Zgłoś problem</em> przesyła dane przez Cloudflare Worker i tworzy publiczne zgłoszenie w repozytorium GitHub Issues. Nie dołączaj do opisu ani zrzutów ekranu prywatnych danych, których nie chcesz upublicznić.
+                </div>
+            </section>
+
+            <section id="kopia">
+                <h2>4. Kopia zapasowa, eksport CSV i usuwanie danych</h2>
+                <p>Automatyczna kopia zapasowa Androida jest wyłączona (<code>allowBackup="false"</code>, z wykluczeniami w regułach backupu). Swoje dane możesz w dowolnej chwili wyeksportować do pliku CSV lub zaimportować z pliku CSV przez systemowy selektor plików (Storage Access Framework), bez uprawnień do pamięci telefonu.</p>
+                <p>Pojedyncze wpisy, przypomnienia, wybrane pojazdy oraz cały zestaw danych (opcja <strong>Usuń wszystkie dane</strong> w Ustawieniach, zabezpieczona biometrią lub blokadą ekranu) usuniesz bezpośrednio w aplikacji. Odinstalowanie MotoLog trwale usuwa wszystkie lokalne dane z urządzenia.</p>
+            </section>
+
+            <section id="kontakt">
+                <h2>5. Kontakt</h2>
+                <p>Pytania dotyczące prywatności lub działania aplikacji możesz zgłosić w repozytorium projektu: <a href="https://github.com/Deskalisko/PUM/issues">github.com/Deskalisko/PUM/issues</a>.</p>
+            </section>
+        </main>
+
+        <footer>
+            <span>MotoLog · aplikacja lokalna dla Androida</span>
+            <div class="links">
+                <a href="https://github.com/Deskalisko/PUM">Repozytorium</a>
+                <a href="https://github.com/Deskalisko/PUM/releases/latest">Najnowsze wydanie</a>
+                <a href="https://github.com/Deskalisko/PUM/issues">Zgłoszenia</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById("themeToggle");
+            var label = document.getElementById("themeLabel");
+            var icon = document.getElementById("themeIcon");
+            var stored = null;
+            try { stored = localStorage.getItem("motolog-privacy-theme"); } catch (e) {}
+
+            function systemTheme() {
+                return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+            }
+
+            function apply(mode) {
+                if (mode === "light" || mode === "dark") {
+                    root.setAttribute("data-theme", mode);
+                } else {
+                    root.removeAttribute("data-theme");
+                }
+                var active = root.getAttribute("data-theme") || systemTheme();
+                label.textContent = active === "dark" ? "Jasny" : "Ciemny";
+                icon.textContent = active === "dark" ? "☀" : "☾";
+            }
+
+            apply(stored);
+
+            btn.addEventListener("click", function () {
+                var current = root.getAttribute("data-theme") || systemTheme();
+                var next = current === "dark" ? "light" : "dark";
+                try { localStorage.setItem("motolog-privacy-theme", next); } catch (e) {}
+                apply(next);
+            });
+        })();
+    </script>
 </body>
 </html>
