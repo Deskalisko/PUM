@@ -10,7 +10,8 @@ data class ConsumptionPoint(
     val consumption: Double,
     val fromDate: Long = date,
     val distanceKm: Long = 0L,
-    val amount: Double = 0.0
+    val amount: Double = 0.0,
+    val fromOdometer: Long = odometer - distanceKm
 )
 
 data class ConsumptionResult(

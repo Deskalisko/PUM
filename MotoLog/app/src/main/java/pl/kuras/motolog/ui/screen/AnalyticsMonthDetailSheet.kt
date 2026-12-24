@@ -251,7 +251,7 @@ internal fun AnalyticsMonthDetailContent(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                tr("Paliwo i spalanie", "Fuel & consumption"),
+                                tr("Paliwo i zużycie", "Fuel & consumption"),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f)
                             )

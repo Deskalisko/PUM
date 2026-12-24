@@ -66,6 +66,7 @@ import pl.kuras.motolog.domain.logic.AnalyticsMonthBreakdown
 import pl.kuras.motolog.domain.logic.AnalyticsPeriod
 import pl.kuras.motolog.ui.icons.MotoIcons
 import pl.kuras.motolog.domain.logic.ConsumptionCalculator
+import pl.kuras.motolog.domain.logic.ConsumptionSegmentCalculator
 import pl.kuras.motolog.domain.logic.ForecastCalculator
 import pl.kuras.motolog.domain.logic.HistoryCategoryFilter
 import pl.kuras.motolog.domain.logic.HistoryFilterPreset
@@ -103,7 +104,8 @@ private data class ChartBar(
     val value: Double,
     val startEpoch: Long? = null,
     val endEpoch: Long? = null,
-    val isSingleMonth: Boolean = true
+    val isSingleMonth: Boolean = true,
+    val entryId: Long? = null
 )
 
 private data class PlannedItem(val name: String, val vehicleName: String, val date: LocalDate, val cost: Long)
@@ -123,7 +125,8 @@ fun AnalyticsScreen(
     vm: AppViewModel,
     onAddVehicle: () -> Unit = {},
     onEditVehicle: (Long) -> Unit = {},
-    onDrillDownToHistory: (HistoryFilterPreset) -> Unit = {}
+    onDrillDownToHistory: (HistoryFilterPreset) -> Unit = {},
+    onEditEntry: (Entry) -> Unit = {}
 ) {
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val allEntries by vm.allEntries.collectAsStateWithLifecycle()
@@ -133,6 +136,7 @@ fun AnalyticsScreen(
     var scopeAll by rememberSaveable { mutableStateOf(false) }
     var rangeMode by rememberSaveable { mutableIntStateOf(6) }
     var customFrom by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedConsumptionEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var customTo by rememberSaveable { mutableStateOf<Long?>(null) }
     var showCustom by rememberSaveable { mutableStateOf(false) }
     var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -257,7 +261,8 @@ fun AnalyticsScreen(
                 ChartBar(
                     label = date.format(DateTimeFormatter.ofPattern("MM-dd", locale)),
                     display = String.format(locale, "%.1f", point.consumption),
-                    value = point.consumption
+                    value = point.consumption,
+                    entryId = point.entryId
                 )
             }
     }
@@ -380,7 +385,8 @@ fun AnalyticsScreen(
                                     fuelAverage = fuelAverage,
                                     fuelKindOptions = fuelKindOptions,
                                     onSelectSource = { sourceIndex = it },
-                                    fuelBars = fuelBars
+                                    fuelBars = fuelBars,
+                                    onBarClick = { bar -> selectedConsumptionEntryId = bar.entryId }
                                 )
                             }
                         }
@@ -458,7 +464,8 @@ fun AnalyticsScreen(
                         fuelAverage = fuelAverage,
                         fuelKindOptions = fuelKindOptions,
                         onSelectSource = { sourceIndex = it },
-                        fuelBars = fuelBars
+                        fuelBars = fuelBars,
+                        onBarClick = { bar -> selectedConsumptionEntryId = bar.entryId }
                     )
                 }
             }
@@ -572,6 +579,30 @@ fun AnalyticsScreen(
                 )
             }
         )
+    }
+
+    val selConsumptionId = selectedConsumptionEntryId
+    val selVehicle = active
+    if (selConsumptionId != null && selVehicle != null && !scopeAll) {
+        val selPoint = fuelPoints.points.firstOrNull { it.entryId == selConsumptionId }
+        val detail = remember(selPoint, selVehicle, allEntries) {
+            if (selPoint == null) null
+            else ConsumptionSegmentCalculator.build(
+                vehicle = selVehicle,
+                vehicleEntries = allEntries.filter { it.vehicleId == selVehicle.id },
+                point = selPoint
+            )
+        }
+        if (detail != null) {
+            AnalyticsConsumptionDetailOverlay(
+                detail = detail,
+                onDismiss = { selectedConsumptionEntryId = null },
+                onEditEntry = { entry ->
+                    selectedConsumptionEntryId = null
+                    onEditEntry(entry)
+                }
+            )
+        }
     }
 }
 
@@ -833,7 +864,8 @@ private fun AnalyticsFuelUsageCard(
     fuelAverage: Double?,
     fuelKindOptions: List<FuelKind>,
     onSelectSource: (Int) -> Unit,
-    fuelBars: List<ChartBar>
+    fuelBars: List<ChartBar>,
+    onBarClick: (ChartBar) -> Unit = {}
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.large) {
         val isEn = LocalAppLanguage.current == AppLanguage.EN
@@ -873,7 +905,7 @@ private fun AnalyticsFuelUsageCard(
             Spacer(Modifier.height(10.dp))
             if (fuelBars.isEmpty()) {
                 Text(
-                    tr("Brak danych o spalaniu w tym zakresie.", "No consumption data in this range."),
+                    tr("Brak danych o zużyciu w tym zakresie.", "No consumption data in this range."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -882,7 +914,8 @@ private fun AnalyticsFuelUsageCard(
                     bars = fuelBars,
                     highlightLast = false,
                     highlightColor = MaterialTheme.colorScheme.primary,
-                    barUseGradient = true
+                    barUseGradient = true,
+                    onBarClick = onBarClick
                 )
             }
         }

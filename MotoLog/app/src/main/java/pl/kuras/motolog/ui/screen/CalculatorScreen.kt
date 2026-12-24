@@ -504,8 +504,8 @@ private fun QuickSimulationSection(
                 )
                 TextButton(onClick = { showConsumptionEditor = !showConsumptionEditor }) {
                     Text(
-                        if (showConsumptionEditor) tr("Ukryj spalanie", "Hide avg")
-                        else tr("Zmień spalanie", "Edit avg")
+                        if (showConsumptionEditor) tr("Ukryj zużycie", "Hide avg")
+                        else tr("Zmień zużycie", "Edit avg")
                     )
                 }
             }
@@ -634,7 +634,7 @@ private fun TripPlannerCard(
                 FilledCalcField(
                     value = consumptionText,
                     onValueChange = { consumptionText = it },
-                    label = tr("Spalanie", "Avg"),
+                    label = tr("Zużycie", "Avg"),
                     suffix = "/100",
                     isError = consInvalid || isInconsistent,
                     keyboardType = KeyboardType.Decimal,
@@ -695,7 +695,7 @@ private fun TripPlannerCard(
                         headlineValue = String.format(locale, "%.0f km", computedDistance)
                     }
                     cons == null && computedConsumption != null -> {
-                        headlineLabel = tr("Wyliczone spalanie", "Calculated consumption")
+                        headlineLabel = tr("Wyliczone zużycie", "Calculated consumption")
                         headlineValue = String.format(locale, "%.2f /100 km", computedConsumption)
                     }
                     else -> {

@@ -464,11 +464,11 @@ fun FuelFormScreen(
                             "Calculated from ${DateUtils.formatKm(liveConsumption.distanceKm)}"
                         )
                         !full -> tr(
-                            "Zaznacz \"Tankowanie do pełna\", aby wyliczyć spalanie",
+                            "Zaznacz \"Tankowanie do pełna\", aby wyliczyć zużycie",
                             "Enable \"Full tank\" to calculate consumption"
                         )
                         skipped -> tr(
-                            "Wyłącz \"Pominięto ostatnie tankowanie\", aby wyliczyć spalanie",
+                            "Wyłącz \"Pominięto ostatnie tankowanie\", aby wyliczyć zużycie",
                             "Disable \"Skipped previous\" to calculate consumption"
                         )
                         prevFullOdo == null -> tr(
@@ -487,7 +487,7 @@ fun FuelFormScreen(
                     FormTextField(
                         value = avgValue,
                         onValueChange = {},
-                        label = tr("Średnie spalanie", "Avg. consumption"),
+                        label = tr("Średnie zużycie", "Avg. consumption"),
                         modifier = Modifier.fillMaxWidth(),
                         suffix = "$unit/100 km",
                         enabled = false,
